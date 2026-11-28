@@ -29,13 +29,24 @@ export function productionCosts(
 }
 
 export type ProductionInput =
-  "cultivatedHectares" | "fertilizedHectares" | "preparedHectares";
+  "cultivatedHectares" | "fertilizedHectares" | "preparedHectares" | "settlers";
 
-/** Largest whole hectares for one production input that keeps the plan within
- * Budget, holding the other choices fixed (reduced cultivation also limits
- * fertilization, as in the plan controls). It is capped by the land available
- * to that input and is 0 when the rest of the plan is already unaffordable. */
-export function affordableHectares(
+/** Most newcomers the Budget could fund on its own, ignoring the rest of the
+ * plan: the upper end of the affordable search. */
+function settlerLimit(state: GameState, config: GameConfig): number {
+  return config.settlementCostPerPerson > 0
+    ? Math.floor(
+        Math.max(0, state.budgetCoins) / config.settlementCostPerPerson,
+      )
+    : Math.floor(state.population);
+}
+
+/** Largest whole amount (hectares, or newcomers for Settlement) for one
+ * production input that keeps the plan within Budget, holding the other
+ * choices fixed (reduced cultivation also limits fertilization, as in the plan
+ * controls). It is capped by the land available to that input and is 0 when
+ * the rest of the plan is already unaffordable. */
+export function affordableAmount(
   state: GameState,
   plan: PlayerPlan,
   input: ProductionInput,
@@ -46,7 +57,9 @@ export function affordableHectares(
       ? state.preparedLandHectares
       : input === "fertilizedHectares"
         ? plan.cultivatedHectares
-        : state.arableLandHectares - state.preparedLandHectares,
+        : input === "preparedHectares"
+          ? state.arableLandHectares - state.preparedLandHectares
+          : settlerLimit(state, config),
   );
   const fits = (hectares: number) =>
     productionCosts(
@@ -61,7 +74,7 @@ export function affordableHectares(
       config,
     ).affordable;
   if (limit <= 0 || !fits(0)) return 0;
-  // Spending only grows with hectares, so search for the affordable boundary.
+  // Spending only grows with the amount, so search for the affordable boundary.
   let low = 0;
   let high = limit;
   while (low < high) {
@@ -75,7 +88,8 @@ export function affordableHectares(
 /** Where a production slider's track ends. Cultivate and Fertilize span their
  * land. Prepare ends at the affordable maximum (at least 1 ha while
  * unprepared land remains), because all unprepared land would leave the
- * affordable part only a few pixels wide; the number input still accepts any
+ * affordable part only a few pixels wide; Settlement likewise ends at the
+ * affordable newcomers (at least 1). The number input still accepts any
  * amount and reports an overspend. */
 export function sliderMaximum(
   state: GameState,
@@ -86,11 +100,13 @@ export function sliderMaximum(
   if (input === "cultivatedHectares")
     return Math.floor(state.preparedLandHectares);
   if (input === "fertilizedHectares") return plan.cultivatedHectares;
+  if (input === "settlers")
+    return Math.max(1, affordableAmount(state, plan, input, config));
   const unprepared = Math.floor(
     state.arableLandHectares - state.preparedLandHectares,
   );
   if (unprepared <= 0) return 0;
-  return Math.max(1, affordableHectares(state, plan, input, config));
+  return Math.max(1, affordableAmount(state, plan, input, config));
 }
 
 export function beginTurn(

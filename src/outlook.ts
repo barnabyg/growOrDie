@@ -1,4 +1,5 @@
 import type { GameConfig } from "./config.js";
+import { settlerCount } from "./economy.js";
 import { estimateHarvestTons } from "./simulation.js";
 import { TOLERANCE } from "./tolerance.js";
 import type { GameState, PlayerPlan } from "./types.js";
@@ -104,9 +105,11 @@ export function landOutlook(
 ): LandOutlook {
   const seeds = state.ownedTechnologies.includes("highYieldSeeds");
   const tonsPerHectare = estimateHarvestTons(config, 1, 1, seeds);
-  // Population grows exactly as the simulation grows it in a fed Year.
+  // Population grows exactly as the simulation grows it in a fed Year,
+  // including any Settlement newcomers.
   const nextConsumptionTons =
-    Math.round(state.population * (1 + config.populationGrowthRate)) *
+    (Math.round(state.population * (1 + config.populationGrowthRate)) +
+      settlerCount(plan)) *
     config.consumptionPerPerson;
   const preparedHectares = state.preparedLandHectares + plan.preparedHectares;
   const peopleFed =

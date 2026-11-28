@@ -20,7 +20,7 @@ import { restartWarning } from "./restart.js";
 import { fixedStorageText, storageRangeText } from "./storage-range.js";
 import { GameSound } from "./sound.js";
 import {
-  affordableHectares,
+  affordableAmount,
   beginTurn,
   finishTurn,
   productionCosts,
@@ -405,7 +405,7 @@ function productionLimits(
     return {
       id,
       input,
-      max: affordableHectares(state, plan, input, CONFIG),
+      max: affordableAmount(state, plan, input, CONFIG),
       value: plan[input],
     };
   });

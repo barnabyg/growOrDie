@@ -41,19 +41,44 @@ export function planCosts(
     0,
   );
   const upkeep = storageTons * rates.upkeep;
+  const settlement = settlerCount(plan) * config.settlementCostPerPerson;
+  const civic = civicUpkeep(state, config);
+  const production =
+    seeds + fertilizer + preparation + technologies + settlement;
   return {
     seeds,
     fertilizer,
     preparation,
     technologies,
+    settlement,
+    civic,
     upkeep,
-    production: seeds + fertilizer + preparation + technologies,
-    total: seeds + fertilizer + preparation + technologies + upkeep,
+    production,
+    total: production + civic + upkeep,
   };
 }
 
-/** Old saves may have debt or unavoidable retained-food upkeep. Zero discretionary
- * spending remains playable; only that mandatory bill may increase existing debt. */
+/** Whole newcomers a plan funds; fractions are floored and negatives ignored. */
+export function settlerCount(plan: Pick<PlayerPlan, "settlers">): number {
+  const settlers = plan.settlers ?? 0;
+  return Number.isFinite(settlers) ? Math.max(0, Math.floor(settlers)) : 0;
+}
+
+/** This Turn's mandatory Civic upkeep: only people above the founding
+ * population are charged, so the opening is unaffected. */
+export function civicUpkeep(
+  state: Pick<GameState, "population">,
+  config: GameConfig,
+): number {
+  return (
+    Math.max(0, state.population - config.startingPopulation) *
+    config.civicUpkeepPerPerson
+  );
+}
+
+/** Old saves may have debt; Civic upkeep and upkeep on retained food are
+ * unavoidable. Zero discretionary spending remains playable; only that
+ * mandatory bill may increase existing debt. */
 export function isAffordable(
   state: GameState,
   costs: ReturnType<typeof planCosts>,
@@ -61,7 +86,8 @@ export function isAffordable(
   config: GameConfig,
 ): boolean {
   const mandatoryUpkeep =
-    mandatoryStorageTons * economyRates(state, config).upkeep;
+    mandatoryStorageTons * economyRates(state, config).upkeep +
+    civicUpkeep(state, config);
   return (
     costs.total <= Math.max(state.budgetCoins, mandatoryUpkeep) + TOLERANCE &&
     costs.production <=

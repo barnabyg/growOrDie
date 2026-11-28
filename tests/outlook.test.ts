@@ -143,6 +143,20 @@ describe("land outlook", () => {
       expect(next.state.population * CONFIG.consumptionPerPerson).toBe(1408);
   });
 
+  it("counts Settlement newcomers in next Year's Consumption", () => {
+    const state = {
+      ...createNewGame(CONFIG),
+      storageTons: 500,
+      budgetCoins: 30_000,
+    };
+    const settled = { ...plan, settlers: 120.6 };
+    const outlook = landOutlook(state, settled, CONFIG);
+    expect(outlook.nextConsumptionTons).toBe(1_170);
+    const next = resolveTurn(state, settled, 1, CONFIG);
+    if (next.report.famine === "none")
+      expect(next.state.population * CONFIG.consumptionPerPerson).toBe(1_170);
+  });
+
   it("says how many people prepared land feeds when fully fertilized", () => {
     const outlook = landOutlook(createNewGame(CONFIG), plan, CONFIG);
     expect(outlook.preparedHectares).toBe(400);

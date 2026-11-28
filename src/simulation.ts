@@ -1,4 +1,9 @@
-import { economyRates, isAffordable, planCosts } from "./economy.js";
+import {
+  economyRates,
+  isAffordable,
+  planCosts,
+  settlerCount,
+} from "./economy.js";
 import { createRng } from "./rng.js";
 import { eventProbabilities, type GameConfig } from "./config.js";
 import type {
@@ -144,13 +149,17 @@ export function resolveTurn(
   const availableFoodTons =
     harvestTons + (state.storageTons - storageDestroyedTons);
 
+  // Settlement newcomers join on top of ordinary growth, only in a fed Year.
+  const settlers = settlerCount(plan);
   let famine: FamineSeverity;
   let populationEnd: number;
+  let settlersArrived = 0;
   if (availableFoodTons >= consumptionTons) {
     famine = "none";
-    populationEnd = Math.round(
-      state.population * (1 + config.populationGrowthRate),
-    );
+    settlersArrived = settlers;
+    populationEnd =
+      Math.round(state.population * (1 + config.populationGrowthRate)) +
+      settlersArrived;
   } else if (availableFoodTons <= 0) {
     famine = "total";
     populationEnd = 0;
@@ -235,7 +244,13 @@ export function resolveTurn(
 
   const costs = planCosts(
     state,
-    { ...plan, cultivatedHectares, fertilizedHectares, preparedHectares },
+    {
+      ...plan,
+      cultivatedHectares,
+      fertilizedHectares,
+      preparedHectares,
+      settlers,
+    },
     storageTons,
     config,
   );
@@ -244,7 +259,7 @@ export function resolveTurn(
     state.storageTons - storageDestroyedTons - consumptionTons,
   );
   if (!isAffordable(state, costs, mandatoryStorageTons, config))
-    throw new Error("Plan exceeds available budget including storage upkeep");
+    throw new Error("Plan exceeds available budget including mandatory upkeep");
   const seedCostCoins = costs.seeds;
   const fertilizerCostCoins = costs.fertilizer;
   const landPrepCostCoins = costs.preparation;
@@ -271,6 +286,9 @@ export function resolveTurn(
     storageUpkeepCoins,
     technologiesPurchased: purchasedTechnologies,
     technologyCostCoins,
+    settlementCostCoins: costs.settlement,
+    settlersArrived,
+    civicUpkeepCoins: costs.civic,
     event,
     storageDestroyedTons,
     exportTons,

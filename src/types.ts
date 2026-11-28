@@ -18,6 +18,7 @@ export interface PlayerPlan {
   preparedHectares: number; // new land prepared this turn; cultivable from the next Turn
   storeTons: number; // how much of this Turn's Surplus to keep in Storage; the rest auto-exports
   purchaseTechnologies?: TechnologyId[]; // one-off Technologies bought this Turn; their effects start next Turn
+  settlers?: number; // newcomers funded by Settlement this Turn; they join at Year end only without Famine
 }
 
 export type TechnologyId =
@@ -55,7 +56,10 @@ export interface YearReport {
   exportTons: number; // un-stored Surplus, sold automatically at the current World price
   exportPriceCoins: number; // coins/ton actually paid for this Turn's exports (World price, or the shocked price)
   exportIncomeCoins: number; // exportTons x this Turn's World price
-  budgetSpentCoins: number; // everything deducted from this Turn's Budget (seeds + fertilizer + land prep + storage upkeep + Technologies)
+  settlementCostCoins?: number; // Settlement paid this Turn; absent in reports saved before Settlement existed
+  settlersArrived?: number; // newcomers who joined at Year end (0 in a Famine Year)
+  civicUpkeepCoins?: number; // Civic upkeep paid this Turn for people above the founding population
+  budgetSpentCoins: number; // everything deducted from this Turn's Budget (seeds + fertilizer + land prep + Settlement + Civic upkeep + storage upkeep + Technologies)
   budgetRevenueCoins: number; // tax + export income refilling next Turn's Budget
   budgetCarryOverCoins: number; // unspent balance carried into next Turn
 }

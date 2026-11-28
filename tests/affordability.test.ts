@@ -3,7 +3,7 @@ import { CONFIG } from "../src/config.js";
 import { createNewGame, resolveTurn } from "../src/simulation.js";
 import { isAffordable, planCosts } from "../src/economy.js";
 import {
-  affordableHectares,
+  affordableAmount,
   productionCosts,
   sliderMaximum,
 } from "../src/turn.js";
@@ -60,31 +60,25 @@ describe("affordable hectares for one production input", () => {
   };
   const empty = { ...suggested, cultivatedHectares: 0, fertilizedHectares: 0 };
   it("keeps the other choices and fits the remaining Budget", () => {
+    expect(affordableAmount(year1, suggested, "preparedHectares", CONFIG)).toBe(
+      33,
+    );
     expect(
-      affordableHectares(year1, suggested, "preparedHectares", CONFIG),
-    ).toBe(33);
-    expect(
-      affordableHectares(year1, suggested, "cultivatedHectares", CONFIG),
+      affordableAmount(year1, suggested, "cultivatedHectares", CONFIG),
     ).toBe(400);
     expect(
-      affordableHectares(year1, suggested, "fertilizedHectares", CONFIG),
+      affordableAmount(year1, suggested, "fertilizedHectares", CONFIG),
     ).toBe(400);
   });
   it("returns zero when the rest of the plan already exceeds the Budget", () => {
     const plan = { ...suggested, preparedHectares: 100 };
-    expect(affordableHectares(year1, plan, "cultivatedHectares", CONFIG)).toBe(
-      0,
-    );
-    expect(affordableHectares(year1, plan, "fertilizedHectares", CONFIG)).toBe(
-      0,
-    );
-    expect(affordableHectares(year1, plan, "preparedHectares", CONFIG)).toBe(
-      33,
-    );
+    expect(affordableAmount(year1, plan, "cultivatedHectares", CONFIG)).toBe(0);
+    expect(affordableAmount(year1, plan, "fertilizedHectares", CONFIG)).toBe(0);
+    expect(affordableAmount(year1, plan, "preparedHectares", CONFIG)).toBe(33);
   });
   it("lets fertilization fall with reduced cultivation", () => {
     const plan = { ...suggested, preparedHectares: 60 };
-    expect(affordableHectares(year1, plan, "cultivatedHectares", CONFIG)).toBe(
+    expect(affordableAmount(year1, plan, "cultivatedHectares", CONFIG)).toBe(
       80,
     );
     const at = { ...plan, cultivatedHectares: 80, fertilizedHectares: 80 };
@@ -95,34 +89,32 @@ describe("affordable hectares for one production input", () => {
   it("is limited by available land", () => {
     const rich = { ...year1, budgetCoins: 1_000_000 };
     const plan = { ...suggested, cultivatedHectares: 250 };
-    expect(affordableHectares(rich, plan, "cultivatedHectares", CONFIG)).toBe(
+    expect(affordableAmount(rich, plan, "cultivatedHectares", CONFIG)).toBe(
       400,
     );
-    expect(affordableHectares(rich, plan, "fertilizedHectares", CONFIG)).toBe(
+    expect(affordableAmount(rich, plan, "fertilizedHectares", CONFIG)).toBe(
       250,
     );
-    expect(affordableHectares(rich, plan, "preparedHectares", CONFIG)).toBe(
-      1600,
-    );
+    expect(affordableAmount(rich, plan, "preparedHectares", CONFIG)).toBe(1600);
   });
   it("reserves mandatory upkeep and includes Technology purchases and discounts", () => {
     const stocked = { ...year1, storageTons: 2000 };
-    expect(affordableHectares(stocked, empty, "preparedHectares", CONFIG)).toBe(
+    expect(affordableAmount(stocked, empty, "preparedHectares", CONFIG)).toBe(
       50,
     );
     const buying = { ...empty, purchaseTechnologies: ["irrigation" as const] };
-    expect(affordableHectares(year1, buying, "preparedHectares", CONFIG)).toBe(
+    expect(affordableAmount(year1, buying, "preparedHectares", CONFIG)).toBe(
       33,
     );
     const surveyed = { ...year1, ownedTechnologies: ["landSurvey" as const] };
-    expect(
-      affordableHectares(surveyed, empty, "preparedHectares", CONFIG),
-    ).toBe(133);
+    expect(affordableAmount(surveyed, empty, "preparedHectares", CONFIG)).toBe(
+      133,
+    );
   });
   it("matches the Resolve gate exactly at the boundary", () => {
     for (const budgetCoins of [1234, 2500, 3999]) {
       const state = { ...year1, budgetCoins };
-      const max = affordableHectares(state, empty, "preparedHectares", CONFIG);
+      const max = affordableAmount(state, empty, "preparedHectares", CONFIG);
       const at = { ...empty, preparedHectares: max };
       const over = { ...empty, preparedHectares: max + 1 };
       expect(productionCosts(state, at, CONFIG).affordable).toBe(true);
@@ -147,7 +139,7 @@ describe("production slider range", () => {
 
   it("keeps at least 1 ha of Prepare track while unprepared land remains", () => {
     const state = { ...createNewGame(CONFIG), budgetCoins: 2_000 };
-    expect(affordableHectares(state, opening, "preparedHectares", CONFIG)).toBe(
+    expect(affordableAmount(state, opening, "preparedHectares", CONFIG)).toBe(
       0,
     );
     expect(sliderMaximum(state, opening, "preparedHectares", CONFIG)).toBe(1);
@@ -172,5 +164,25 @@ describe("production slider range", () => {
     expect(sliderMaximum(state, opening, "fertilizedHectares", CONFIG)).toBe(
       400,
     );
+  });
+
+  it("ends the Settlement slider at the newcomers the rest of the plan leaves affordable", () => {
+    // 20,000 - 800 seeds - 1,200 fertilizer - 600 Civic upkeep = 17,400 coins.
+    const state = {
+      ...createNewGame(CONFIG),
+      population: 1_200,
+      budgetCoins: 20_000,
+    };
+    const plan = { ...opening, fertilizedHectares: 400 };
+    const config = {
+      ...CONFIG,
+      civicUpkeepPerPerson: 3,
+      settlementCostPerPerson: 200,
+    };
+    expect(affordableAmount(state, plan, "settlers", config)).toBe(87);
+    expect(sliderMaximum(state, plan, "settlers", config)).toBe(87);
+    const broke = { ...state, budgetCoins: 2_600 };
+    expect(affordableAmount(broke, plan, "settlers", config)).toBe(0);
+    expect(sliderMaximum(broke, plan, "settlers", config)).toBe(1);
   });
 });

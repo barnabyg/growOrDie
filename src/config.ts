@@ -35,6 +35,8 @@ export interface GameConfig {
   tradeRoutesPriceMultiplier: number; // this Turn's export price multiplier with Trade routes owned
   landSurveyCostMultiplier: number; // land preparation cost multiplier with Land survey owned
   fertilizerWorksCostMultiplier: number; // fertilizer cost multiplier with Fertilizer works owned
+  civicUpkeepPerPerson: number; // mandatory coins per person above the starting population, charged each Turn at commitment
+  settlementCostPerPerson: number; // coins per newcomer funded by Settlement
 }
 
 export const CONFIG: GameConfig = {
@@ -77,6 +79,8 @@ export const CONFIG: GameConfig = {
   tradeRoutesPriceMultiplier: 1.2,
   landSurveyCostMultiplier: 0.5,
   fertilizerWorksCostMultiplier: 0.5,
+  civicUpkeepPerPerson: 3,
+  settlementCostPerPerson: 200,
 };
 
 // All four event probabilities are authoritative. Accept ordinary floating-point

@@ -191,6 +191,21 @@ function isYearReport(value: unknown): value is YearReport {
   ];
   if (!nonnegative.every((key) => isFiniteNumber(raw[key]) && raw[key] >= 0))
     return false;
+  // Reports saved before Settlement and Civic upkeep existed omit these fields.
+  const optional = [
+    "settlementCostCoins",
+    "settlersArrived",
+    "civicUpkeepCoins",
+  ];
+  if (
+    !optional.every(
+      (key) =>
+        raw[key] === undefined || (isFiniteNumber(raw[key]) && raw[key] >= 0),
+    ) ||
+    (raw.settlersArrived !== undefined &&
+      !Number.isInteger(raw.settlersArrived))
+  )
+    return false;
   return (
     Number.isInteger(raw.year) &&
     Number(raw.year) > 0 &&
@@ -230,6 +245,14 @@ function parsePending(value: unknown, opening: GameState): PendingTurn | null {
   ];
   if (!planFields.every((key) => isFiniteNumber(plan[key]) && plan[key] >= 0))
     return null;
+  if (
+    plan.settlers !== undefined &&
+    (!isFiniteNumber(plan.settlers) || plan.settlers < 0)
+  )
+    return null;
+  const settlers = Math.floor(Number(plan.settlers ?? 0));
+  const arrived = report.settlersArrived ?? 0;
+  if (arrived !== (report.famine === "none" ? settlers : 0)) return null;
   if (
     Number(plan.cultivatedHectares) > opening.preparedLandHectares ||
     Number(plan.fertilizedHectares) > Number(plan.cultivatedHectares) ||
@@ -278,7 +301,9 @@ function parsePending(value: unknown, opening: GameState): PendingTurn | null {
     report.fertilizerCostCoins +
     report.landPrepCostCoins +
     report.storageUpkeepCoins +
-    report.technologyCostCoins;
+    report.technologyCostCoins +
+    (report.settlementCostCoins ?? 0) +
+    (report.civicUpkeepCoins ?? 0);
   const expectedMinimum = Math.max(
     0,
     opening.storageTons - report.storageDestroyedTons - report.consumptionTons,

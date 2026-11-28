@@ -1138,7 +1138,11 @@ describe("resolveTurn — score", () => {
   it("keeps the previous Score when a Turn ends below it", () => {
     // 2_100 grows to 2_205 (Storage covers Consumption), then the harvest no longer does.
     const grown = resolveTurn(
-      baselineState({ population: 2_100, storageTons: 1_500 }),
+      baselineState({
+        population: 2_100,
+        storageTons: 1_500,
+        budgetCoins: 20_000,
+      }),
       {
         cultivatedHectares: 400,
         fertilizedHectares: 0,
@@ -1204,7 +1208,11 @@ describe("resolveTurn — milestones", () => {
   it("does not re-fire a Milestone already passed", () => {
     // Population starts above 2_000 and ends at 2_205: no new doubling crossed.
     const result = resolveTurn(
-      baselineState({ population: 2_100, storageTons: 1_300 }),
+      baselineState({
+        population: 2_100,
+        storageTons: 1_300,
+        budgetCoins: 20_000,
+      }),
       {
         cultivatedHectares: 400,
         fertilizedHectares: 0,
@@ -1279,7 +1287,11 @@ describe("resolveTurn — milestones", () => {
   it("celebrates the quadruple Milestone at four times the starting value", () => {
     // Storage covers Consumption: 3_900 -> 4_095, crossing 4_000 (but not re-crossing 2_000).
     const result = resolveTurn(
-      baselineState({ population: 3_900, storageTons: 3_200 }),
+      baselineState({
+        population: 3_900,
+        storageTons: 3_200,
+        budgetCoins: 20_000,
+      }),
       {
         cultivatedHectares: 400,
         fertilizedHectares: 0,
@@ -1395,5 +1407,133 @@ describe("finalYear", () => {
 
   it("is the last Year played once the run has Collapsed", () => {
     expect(finalYear({ year: 4, collapsed: true })).toBe(3);
+  });
+});
+
+describe("resolveTurn — Settlement", () => {
+  // Calm weather: every seed is an ordinary Year.
+  const settling = {
+    ...CONFIG,
+    settlementCostPerPerson: 20,
+    eventNothingProbability: 1,
+    eventDroughtProbability: 0,
+    eventFloodProbability: 0,
+    eventPriceShockProbability: 0,
+  };
+  const fedPlan: PlayerPlan = {
+    cultivatedHectares: 400,
+    fertilizedHectares: 400,
+    preparedHectares: 0,
+    storeTons: 0,
+  };
+
+  it("charges the newcomers' price and adds them on top of ordinary growth in a fed Year", () => {
+    // 1_600 t feeds 1_000 people.
+    const result = resolveTurn(
+      baselineState({ budgetCoins: 10_000 }),
+      { ...fedPlan, settlers: 100 },
+      5,
+      settling,
+    );
+    expect(result.report.famine).toBe("none");
+    expect(result.report.settlementCostCoins).toBe(2_000);
+    expect(result.report.settlersArrived).toBe(100);
+    expect(result.state.population).toBe(1_150); // 1_000 + 5% + 100
+    expect(result.report.budgetCarryOverCoins).toBe(10_000 - 2_000 - 2_000);
+  });
+
+  it("spends the money but brings nobody in a Famine Year", () => {
+    const result = resolveTurn(
+      baselineState({ budgetCoins: 10_000 }),
+      { ...fedPlan, fertilizedHectares: 0, settlers: 100 },
+      12345,
+      settling,
+    );
+    expect(result.report.famine).toBe("partial");
+    expect(result.report.settlementCostCoins).toBe(2_000);
+    expect(result.report.settlersArrived).toBe(0);
+    expect(result.state.population).toBe(800);
+  });
+
+  it("floors fractional newcomers and ignores negative ones", () => {
+    const fractional = resolveTurn(
+      baselineState({ budgetCoins: 10_000 }),
+      { ...fedPlan, settlers: 10.7 },
+      5,
+      settling,
+    );
+    expect(fractional.report.settlersArrived).toBe(10);
+    expect(fractional.report.settlementCostCoins).toBe(200);
+    const negative = resolveTurn(
+      baselineState({ budgetCoins: 10_000 }),
+      { ...fedPlan, settlers: -5 },
+      5,
+      settling,
+    );
+    expect(negative.report.settlementCostCoins).toBe(0);
+    expect(negative.state.population).toBe(1_050);
+  });
+
+  it("celebrates a Milestone reached with newcomers", () => {
+    const result = resolveTurn(
+      baselineState({
+        population: 1_800,
+        storageTons: 1_000,
+        budgetCoins: 10_000,
+      }),
+      { ...fedPlan, settlers: 200 },
+      5,
+      settling,
+    );
+    expect(result.state.population).toBe(2_090);
+    expect(result.report.milestoneLevel).toBe(1);
+  });
+});
+
+describe("resolveTurn — Civic upkeep", () => {
+  const civic = { ...CONFIG, civicUpkeepPerPerson: 3 };
+  const plan: PlayerPlan = {
+    cultivatedHectares: 400,
+    fertilizedHectares: 400,
+    preparedHectares: 0,
+    storeTons: 0,
+  };
+
+  it("charges nothing for the founding population", () => {
+    const result = resolveTurn(baselineState(), plan, 5, civic);
+    expect(result.report.civicUpkeepCoins).toBe(0);
+  });
+
+  it("charges each person above the founding population at commitment", () => {
+    const result = resolveTurn(
+      baselineState({ population: 1_200, storageTons: 0, budgetCoins: 5_000 }),
+      plan,
+      5,
+      civic,
+    );
+    expect(result.report.civicUpkeepCoins).toBe(600);
+    expect(result.report.budgetSpentCoins).toBe(2_000 + 600);
+    expect(result.report.budgetCarryOverCoins).toBe(5_000 - 2_600);
+  });
+
+  it("reserves Civic upkeep before any production spending", () => {
+    expect(() =>
+      resolveTurn(
+        baselineState({ population: 1_200, budgetCoins: 2_000 }),
+        plan,
+        5,
+        civic,
+      ),
+    ).toThrow("budget");
+  });
+
+  it("may run a short Budget into debt rather than skip the bill", () => {
+    const result = resolveTurn(
+      baselineState({ population: 1_200, budgetCoins: 100 }),
+      { ...plan, cultivatedHectares: 0, fertilizedHectares: 0 },
+      5,
+      civic,
+    );
+    expect(result.report.budgetCarryOverCoins).toBe(-500);
   });
 });
