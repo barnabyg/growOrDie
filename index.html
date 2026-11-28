@@ -1714,6 +1714,9 @@
         .content > section,
         .planning-grid,
         #technologies {
+          /* Positioned, so absolutely placed screen-reader text inside a
+             scrolled column stays in it instead of lengthening the page. */
+          position: relative;
           min-height: 0;
           overflow-y: auto;
           scrollbar-width: thin;
