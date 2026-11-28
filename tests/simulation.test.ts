@@ -1218,6 +1218,46 @@ describe("resolveTurn — milestones", () => {
     expect(result.report.milestoneLevel).toBeNull();
   });
 
+  it("does not re-fire a Milestone regained after a Famine dip", () => {
+    // Population once reached 2,100, fell to 1,999 and grows back to 2,099:
+    // the 2,000 doubling was already celebrated.
+    const result = resolveTurn(
+      baselineState({
+        population: 1_999,
+        highestPopulation: 2_100,
+        storageTons: 1_200,
+      }),
+      {
+        cultivatedHectares: 400,
+        fertilizedHectares: 0,
+        preparedHectares: 0,
+        storeTons: 0,
+      },
+      12345,
+      CONFIG,
+    );
+    expect(result.report.populationEnd).toBe(2_099);
+    expect(result.report.milestoneLevel).toBeNull();
+  });
+
+  it("celebrates a new doubling above the previous peak after a Famine dip", () => {
+    const fast = { ...CONFIG, populationGrowthRate: 4 };
+    const result = resolveTurn(
+      baselineState({ highestPopulation: 3_000, storageTons: 700 }),
+      {
+        cultivatedHectares: 400,
+        fertilizedHectares: 0,
+        preparedHectares: 0,
+        storeTons: 0,
+      },
+      12345,
+      fast,
+    );
+    // 1,000 grows to 5,000: 2,000 was passed before, 4,000 is new.
+    expect(result.report.populationEnd).toBe(5_000);
+    expect(result.report.milestoneLevel).toBe(2);
+  });
+
   it("celebrates the higher Milestone when a Turn crosses several doublings", () => {
     // A fast-growth config takes 1_000 -> 5_000 in one Turn, crossing both 2_000 and 4_000.
     const fast = { ...CONFIG, populationGrowthRate: 4 };

@@ -162,13 +162,15 @@ export function resolveTurn(
   }
 
   // A Milestone fires when the Turn ends at or beyond a doubling of the starting
-  // population (x2, x4, x8...) that it started below. If one Turn crosses several
-  // doublings, only the highest newly reached level is celebrated.
+  // population (x2, x4, x8...) that the run had never reached before, so regaining
+  // a doubling after a Famine dip is not celebrated twice. If one Turn crosses
+  // several doublings, only the highest newly reached level is celebrated.
+  const previousPeak = Math.max(state.population, state.highestPopulation);
   let milestoneLevel: number | null = null;
   for (let level = 1; ; level++) {
     const threshold = config.startingPopulation * 2 ** level;
     if (threshold > populationEnd) break;
-    if (state.population < threshold) milestoneLevel = level;
+    if (previousPeak < threshold) milestoneLevel = level;
   }
 
   // Collapse ends the run: a total Famine (population zero) takes priority,
