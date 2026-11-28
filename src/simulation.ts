@@ -1,4 +1,10 @@
-import { economyRates, isAffordable, planCosts } from "./economy.js";
+import {
+  economyRates,
+  isAffordable,
+  planCosts,
+  reclaimableHectares,
+  settlerCount,
+} from "./economy.js";
 import { createRng } from "./rng.js";
 import { eventProbabilities, type GameConfig } from "./config.js";
 import type {
@@ -104,6 +110,10 @@ export function resolveTurn(
     ),
   );
 
+  // Land reclamation opens once all Arable land is prepared; like preparation,
+  // the new hectares are cultivable from the next Turn, whatever the weather.
+  const reclaimedHectares = reclaimableHectares(state, plan);
+
   // Technologies are one-off purchases: the cost hits this Turn's Budget, but every
   // effect applies from the following Turn — all effects below read the previously
   // owned set. Already-owned (or duplicated) entries are ignored and never re-charged.
@@ -144,13 +154,17 @@ export function resolveTurn(
   const availableFoodTons =
     harvestTons + (state.storageTons - storageDestroyedTons);
 
+  // Settlement newcomers join on top of ordinary growth, only in a fed Year.
+  const settlers = settlerCount(plan);
   let famine: FamineSeverity;
   let populationEnd: number;
+  let settlersArrived = 0;
   if (availableFoodTons >= consumptionTons) {
     famine = "none";
-    populationEnd = Math.round(
-      state.population * (1 + config.populationGrowthRate),
-    );
+    settlersArrived = settlers;
+    populationEnd =
+      Math.round(state.population * (1 + config.populationGrowthRate)) +
+      settlersArrived;
   } else if (availableFoodTons <= 0) {
     famine = "total";
     populationEnd = 0;
@@ -235,7 +249,14 @@ export function resolveTurn(
 
   const costs = planCosts(
     state,
-    { ...plan, cultivatedHectares, fertilizedHectares, preparedHectares },
+    {
+      ...plan,
+      cultivatedHectares,
+      fertilizedHectares,
+      preparedHectares,
+      settlers,
+      reclaimedHectares,
+    },
     storageTons,
     config,
   );
@@ -244,7 +265,7 @@ export function resolveTurn(
     state.storageTons - storageDestroyedTons - consumptionTons,
   );
   if (!isAffordable(state, costs, mandatoryStorageTons, config))
-    throw new Error("Plan exceeds available budget including storage upkeep");
+    throw new Error("Plan exceeds available budget including mandatory upkeep");
   const seedCostCoins = costs.seeds;
   const fertilizerCostCoins = costs.fertilizer;
   const landPrepCostCoins = costs.preparation;
@@ -271,6 +292,11 @@ export function resolveTurn(
     storageUpkeepCoins,
     technologiesPurchased: purchasedTechnologies,
     technologyCostCoins,
+    settlementCostCoins: costs.settlement,
+    settlersArrived,
+    civicUpkeepCoins: costs.civic,
+    reclamationCostCoins: costs.reclamation,
+    reclaimedHectares,
     event,
     storageDestroyedTons,
     exportTons,
@@ -287,8 +313,9 @@ export function resolveTurn(
     highestPopulation: Math.max(state.highestPopulation, populationEnd),
     collapsed: collapseCause !== null,
     collapseCause,
-    arableLandHectares: state.arableLandHectares,
-    preparedLandHectares: state.preparedLandHectares + preparedHectares,
+    arableLandHectares: state.arableLandHectares + reclaimedHectares,
+    preparedLandHectares:
+      state.preparedLandHectares + preparedHectares + reclaimedHectares,
     storageTons,
     budgetCoins: revenueCoins + carryOverCoins,
     worldPrice: nextWorldPrice,

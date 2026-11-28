@@ -726,3 +726,94 @@ test("total famine finishes once, remains collapsed on reload, and restart clear
   await expect(page.locator("#confirm-btn")).toBeEnabled();
   expect((await saved(page)).eventLog).toHaveLength(0);
 });
+
+test("Settlement and Civic upkeep are priced in the plan and charged in the Year report", async ({
+  page,
+}) => {
+  // Seed 5 opens with an ordinary Year: 1,600 t feeds 1,200 people.
+  await loadFixture(page, {
+    state: { population: 1200, highestPopulation: 1200, budgetCoins: 20000 },
+  });
+  await page.locator("#plan-hectares").fill("400");
+  await page.locator("#plan-fertilizer").fill("400");
+  await expect(page.locator("#plan-settle")).toHaveValue("0");
+  await expect(page.locator("#plan-settle-price")).toHaveText(
+    "200 coins/person",
+  );
+  // 20,000 - 800 seeds - 1,200 fertilizer - 600 Civic upkeep = 17,400: 87 newcomers.
+  await expect(page.locator("#plan-settle-affordable")).toHaveText(
+    "Up to 87 newcomers affordable",
+  );
+  await page.locator("#plan-settle").fill("200");
+  await expect(page.locator("#plan-settle-error")).toHaveText(
+    "Over Budget: at most 87 newcomers are affordable with the rest of this plan.",
+  );
+  await expect(page.locator("#confirm-btn")).toBeDisabled();
+  await page.locator("#plan-settle").fill("30");
+  await expect(page.locator("#plan-settle-error")).toBeHidden();
+  await page.locator("#budget-summary summary").click();
+  await expect(page.locator("#plan-settle-cost")).toHaveText("6,000 coins");
+  await expect(page.locator("#plan-civic-cost")).toHaveText("600 coins");
+  await expect(page.locator("#plan-total-cost")).toHaveText("8,600 coins");
+  await expect(page.locator("#forecast-next-year")).toHaveText(
+    "Next Year: about 1,290 t Consumption if everyone is fed",
+  );
+  await page.locator("#confirm-btn").click();
+  await expect(page.locator("#allocation")).toBeVisible();
+  await page.locator("#allocate-btn").click();
+  await expect(page.locator("#report-pop-change")).toHaveText(
+    "1,200 → 1,290 (+90, incl. 30 newcomers)",
+  );
+  await expect(page.locator("#report-settlement")).toHaveText(
+    "-6,000 coins (30 newcomers)",
+  );
+  await expect(page.locator("#report-civic")).toHaveText("-600 coins");
+  await expect(page.locator("#stat-population")).toHaveText("1,290");
+  // Settlement is a one-Year choice: the next plan starts from zero again.
+  await expect(page.locator("#plan-settle")).toHaveValue("0");
+  await page.reload();
+  await expect(page.locator("#report-settlement")).toHaveText(
+    "-6,000 coins (30 newcomers)",
+  );
+});
+
+test("Land reclamation replaces preparation once the land is full and is charged in the Year report", async ({
+  page,
+}) => {
+  // Seed 5 opens with an ordinary Year; all 400 Arable hectares are prepared.
+  await loadFixture(page, {
+    state: { arableLandHectares: 400, budgetCoins: 20000 },
+  });
+  await page.locator("#plan-hectares").fill("400");
+  await page.locator("#plan-fertilizer").fill("400");
+  await expect(page.locator("#plan-prep")).toBeHidden();
+  await expect(page.locator("#plan-reclaim")).toBeVisible();
+  await expect(page.locator("#plan-reclaim-price")).toHaveText("150 coins/ha");
+  await expect(page.locator("#plan-reclaim-step")).toHaveText("1 coin");
+  // 20,000 - 800 seeds - 1,200 fertilizer = 18,000: 92 ha at 150, 151 … coins.
+  await expect(page.locator("#plan-reclaim-affordable")).toHaveText(
+    "Up to 92 ha affordable",
+  );
+  await page.locator("#plan-reclaim").fill("500");
+  await expect(page.locator("#plan-reclaim-error")).toHaveText(
+    "Over Budget: at most 92 ha is affordable with the rest of this plan.",
+  );
+  await expect(page.locator("#confirm-btn")).toBeDisabled();
+  await page.locator("#plan-reclaim").fill("50");
+  await page.locator("#budget-summary summary").click();
+  // 50 ha at 150 … 199 coins.
+  await expect(page.locator("#plan-reclaim-cost")).toHaveText("8,725 coins");
+  await expect(page.locator("#plan-total-cost")).toHaveText("10,725 coins");
+  await page.locator("#confirm-btn").click();
+  await expect(page.locator("#allocation")).toBeVisible();
+  await page.locator("#allocate-btn").click();
+  await expect(page.locator("#report-reclamation")).toHaveText(
+    "-8,725 coins (50 ha)",
+  );
+  await expect(page.locator("#plan-max")).toHaveText("450");
+  await expect(page.locator("#plan-reclaim")).toHaveValue("0");
+  await page.reload();
+  await expect(page.locator("#report-reclamation")).toHaveText(
+    "-8,725 coins (50 ha)",
+  );
+});

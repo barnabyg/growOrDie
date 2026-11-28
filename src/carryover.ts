@@ -4,7 +4,7 @@
 import type { GameConfig } from "./config.js";
 import { economyRates } from "./economy.js";
 import type { EventLogEntry } from "./persistence.js";
-import { affordableHectares } from "./turn.js";
+import { affordableAmount } from "./turn.js";
 import type { GameState, PlayerPlan } from "./types.js";
 import { TOLERANCE } from "./tolerance.js";
 
@@ -84,11 +84,11 @@ export function carriedPlan(
   };
   const cultivatedHectares = Math.min(
     unfertilized.cultivatedHectares,
-    affordableHectares(state, unfertilized, "cultivatedHectares", config),
+    affordableAmount(state, unfertilized, "cultivatedHectares", config),
   );
   const fertilizedHectares = Math.min(
     previous.fertilizedHectares,
-    affordableHectares(
+    affordableAmount(
       state,
       { ...unfertilized, cultivatedHectares },
       "fertilizedHectares",

@@ -1021,7 +1021,15 @@ test("the plan looks one Year ahead: next Year's Consumption and the land needed
     "Fully fertilized, 512 ha next Year feeds 2,048 people",
   );
 
-  // With every hectare prepared the warning stays rather than falling silent.
+  // Even all arable land falls short: say so, and point at reclamation.
+  await fixture(page, {
+    state: { population: 20000, highestPopulation: 20000, budgetCoins: 50000 },
+  });
+  await expect(keepUp).toHaveText(
+    "Even all Arable land, fully fertilized, cannot grow next Year's Consumption; once it is all prepared you can reclaim more",
+  );
+
+  // With every hectare prepared, Reclaim land takes over the outlook.
   await fixture(page, {
     state: {
       population: 8000,
@@ -1030,8 +1038,16 @@ test("the plan looks one Year ahead: next Year's Consumption and the land needed
       budgetCoins: 50000,
     },
   });
-  await expect(keepUp).toHaveText(
-    "Even all arable land, fully fertilized, cannot grow next Year's Consumption",
+  await expect(page.locator("#plan-prep")).toBeHidden();
+  const reclaimKeepUp = page.locator("#plan-reclaim-keep-up");
+  // 8,000 people grow to 8,400: 2,000 ha grow 8,000 t, so 100 ha more.
+  await expect(reclaimKeepUp).toHaveText(
+    "Reclaim at least 100 ha this Year to keep up",
+  );
+  await page.locator("#plan-reclaim").fill("100");
+  await expect(reclaimKeepUp).toBeHidden();
+  await expect(page.locator("#plan-reclaim-capacity")).toHaveText(
+    "Fully fertilized, 2,100 ha next Year feeds 8,400 people",
   );
 });
 

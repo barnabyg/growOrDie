@@ -1,6 +1,7 @@
 import {
   famineLabel,
   formatCount,
+  newcomers,
   people,
   signedCount,
   tons,
@@ -100,9 +101,15 @@ export function surplusTerms(
   return terms.join(" ");
 }
 
-/** Population before and after the Year with its signed change, e.g. "1,000 → 1,050 (+50)". */
+/** Population before and after the Year with its signed change, e.g.
+ * "1,000 → 1,050 (+50)", naming any Settlement newcomers within it. */
 export function populationTransition(
-  report: Pick<YearReport, "populationStart" | "populationEnd">,
+  report: Pick<
+    YearReport,
+    "populationStart" | "populationEnd" | "settlersArrived"
+  >,
 ): string {
-  return `${formatCount(report.populationStart)} → ${formatCount(report.populationEnd)} (${signedCount(report.populationEnd - report.populationStart)})`;
+  const arrived = report.settlersArrived ?? 0;
+  const settled = arrived > 0 ? `, incl. ${newcomers(arrived)}` : "";
+  return `${formatCount(report.populationStart)} → ${formatCount(report.populationEnd)} (${signedCount(report.populationEnd - report.populationStart)}${settled})`;
 }

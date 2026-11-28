@@ -210,3 +210,239 @@ explain their opening risk before resolving it.
 - The hands-on run's random seed is not displayed by the game; its observable
   Event trail and decisions are recorded, while exact seed reproduction comes
   from the automated study.
+
+## Follow-up: late-game pressure (#102)
+
+Issue #102 confirmed finding 2 in blind play: by Year 9 the plan never changed
+and the Budget passed 2,000,000 coins. [ADR 0004](adr/0004-late-game-pressure.md)
+records the intended pressure before tuning: cash should buy Score from Year 10
+to 40, a large country should cost money every Year, a fully fertilized policy
+that spends its spare cash should end Year 40 below **100,000 coins**, and a
+strong player should reach the first Milestone around Year 10–14.
+
+Two mechanics implement it, both in the configuration block:
+
+- **Civic upkeep:** 3 coins a Year for each person above the founding 1,000, a
+  mandatory bill at commitment. The opening pays nothing.
+- **Settlement:** 200 coins for each newcomer. Newcomers join at the end of a
+  Year without Famine, on top of ordinary growth; in a Famine Year the money is
+  spent and nobody comes.
+
+### Method changes
+
+The study keeps the same ten seeds, 40-Year horizon and policies, and adds a
+Settlement rule to each: after the rest of its plan, a policy spends spare cash
+on newcomers, but only as many as next Year's ordinary, fully fertilized
+Harvest on the land prepared by then can feed (90% of it for Reserve, 80% for
+Lean, all of it otherwise), and it keeps a cash reserve of one Year's spending
+(half a Year for Growth and No Technology, a quarter for Lean) plus the upkeep on
+its Storage target. A new **Growth, no Settlement** counterfactual plays Growth
+without ever settling. The JSON now also reports Settlement and Civic upkeep
+spent, newcomers, every Milestone Year, the highest final Budget and Famine
+Years after Year 10. `BALANCE_OVERRIDES` takes JSON configuration overrides for
+tuning sweeps without editing the source:
+
+```powershell
+$env:BALANCE_OVERRIDES = '{"civicUpkeepPerPerson":3,"settlementCostPerPerson":200}'
+node scripts/balance-study.js > balance-study.json
+Remove-Item Env:BALANCE_OVERRIDES
+```
+
+### Tuning sweep
+
+Mean final Budget of the Growth policy and its mean first Milestone Year, from
+the sweep run on 28 November 2026 (all other spending policies follow the same
+trend):
+
+| Civic upkeep (coins/person) | Settlement 10 | Settlement 50 | Settlement 100 | Settlement 200 | Settlement 300 |
+| --------------------------: | ------------- | ------------- | -------------- | -------------- | -------------- |
+|                           2 | 536,052; 6.2  | 116,420; 7.3  | 75,481; 8.3    | —              | —              |
+|                           3 | 254,114; 6.2  | 88,502; 7.3   | 76,818; 8.3    | 75,605; 9.8    | 74,736; 10.7   |
+|                         3.5 | 150,844; 6.2  | 83,397; 7.4   | 78,666; 8.3    | 76,759; 9.8    | 76,830; 10.7   |
+
+Cheap Settlement brings the first Milestone in Year 3–6, far ahead of the
+intended pace; Civic upkeep below 3 coins leaves the mature economy in profit.
+3 coins and 200 coins meet both targets with the least change to the opening.
+
+### Results
+
+| Policy                | Reached 40 Years | Mean peak population | Mean final Budget | Highest final Budget | Milestones (2,000 / 4,000 / 8,000): runs, mean Year | Newcomers, mean | Famine Years after Year 10 | Bad-Event outcomes              |
+| --------------------- | ---------------: | -------------------: | ----------------: | -------------------: | --------------------------------------------------- | --------------: | -------------------------: | ------------------------------- |
+| Reserve               |            10/10 |                8,147 |            68,771 |              112,951 | 10, 11.0 / 10, 20.7 / 7, 36.1                       |           1,336 |                         25 | 100 absorbed + 14 recovered/126 |
+| Reserve, no Storage   |            10/10 |                6,765 |            63,343 |               91,660 | 10, 10.2 / 10, 21.8 / 1, 38.0                       |           2,720 |                         47 | 75 absorbed + 30 recovered/126  |
+| Growth                |            10/10 |               11,931 |            75,605 |              120,057 | 10, 9.8 / 10, 14.7 / 10, 22.3                       |           6,285 |                         46 | 75 absorbed + 26 recovered/126  |
+| Export                |            10/10 |               10,725 |            90,939 |              133,446 | 10, 9.9 / 10, 16.8 / 10, 29.0                       |           4,532 |                         40 | 78 absorbed + 30 recovered/126  |
+| Lean                  |             8/10 |                5,429 |            29,035 |               54,983 | 8, 17.3 / 8, 27.9 / 1, 40.0                         |           1,436 |                         18 | 71 absorbed + 12 recovered/103  |
+| No Technology         |            10/10 |                5,410 |            51,341 |               79,793 | 10, 13.8 / 10, 28.4 / 0                             |           2,122 |                         59 | 55 absorbed + 54 recovered/126  |
+| Growth, no Settlement |            10/10 |                5,722 |         2,992,008 |            3,888,258 | 10, 19.2 / 10, 33.5 / 0                             |               0 |                          0 | 116 absorbed + 10 recovered/126 |
+
+Compared with the #26 study:
+
+- **Cash now has a use.** Every policy that settles ends Year 40 with a mean
+  Budget between 29,035 and 90,939 coins, down from 0.8–3.2 million. What is
+  left is mostly the cash reserve each policy deliberately keeps. Single runs
+  of Reserve, Growth and Export end between 112,951 and 133,446 coins, so the
+  100,000-coin target holds for policy means, not for every seed.
+- **Score rewards spending.** Growth's mean peak rose from 5,722 to 11,931 and
+  Reserve's from 6,415 to 8,147. The fully fertilized policies with
+  Technology reach the first Milestone by Year 10–11 instead of 17–19 (No
+  Technology by 13.8, Lean by 17.3), and Growth and Export reach 8,000 people in
+  every run. The opening barely moves: Year 1 of every run repeats its #26
+  plan, and 61 of 70 Year 2 plans do too. In the other nine, Year 2's 150
+  coins of Civic upkeep delay Growth's Land survey by a Year (three runs), or
+  a policy settles 1–23 newcomers with spare coins (six runs).
+- **The land and Events matter again.** Settling policies now run near what
+  their land can feed, so Droughts and Floods cost people again. In #26 the
+  fully fertilized policies came through 97–121 of 126 bad Events without
+  losing anyone; now 55–100 do, and each settling policy records 18–59 Famine
+  Years after Year 10 across its ten runs. Storage regains value: Reserve
+  absorbs 100 bad Events against 75 without Storage.
+- **Hoarding is still possible, but now costs Score.** Growth without
+  Settlement ends with almost the same cash as before (Civic upkeep takes only
+  176,347 coins over 40 Years from its small population) and peaks at half of
+  Growth's population. Final Budget is still not part of the
+  Score, so this is a dominated strategy rather than a balance failure; a
+  player who ignores Settlement meets the #26 late game.
+
+### Blind play
+
+Three blind play runs on 28 November 2026 (`gpt-6-luna`, prompt
+`blind-player-v2`, 30 Years each) used seed 5, the seed of the #102 run, and
+seeds 43 and 2026. The #102 run used `blind-player-v1`, so its "learned"
+answers are not compared here; its plan and Budget are.
+
+| Seed | Peak population | Population at Year 31 | Budget at Year 31 | Years 11–30 with a new Settlement amount | Last Settlement | Famine after Year 10                      |
+| ---: | --------------: | --------------------: | ----------------: | ---------------------------------------: | --------------: | ----------------------------------------- |
+|    5 |          10,940 |                10,940 |           199,332 |                                       10 |         Year 20 | Partial Famines in Years 25 and 26        |
+|   43 |          11,345 |                11,345 |          190,991¹ |                                       14 |         Year 26 | None; Year 31 forecasts Drought shortfall |
+| 2026 |          10,597 |                 9,450 |           232,508 |                                       10 |         Year 28 | Year 29 Drought: 10,597 → 9,000 people    |
+
+¹ Carry-over of 145,611 coins plus 45,380 coins of tax; the player kept all of
+Year 30's surplus, so there was no export income.
+
+The #102 run on seed 5 reached 4,324 people with 2,236,376 coins and changed
+nothing in its plan after Year 10. Now every run chose a new number of
+newcomers in 10–14 of Years 11–30, weighing it against the food outlook and
+the Budget, and every run chose Storage amounts against Drought and Flood
+forecasts in the last ten Years. Populations near what 2,000 ha can feed made
+Droughts cost people again.
+
+Findings:
+
+- **Cash piles up again once the land is full.** Settlement stops when next
+  Year's Harvest cannot feed more people, around Year 20–28. From then on tax
+  still exceeds Civic upkeep (4 against 3 coins a person), exports add more,
+  and the Budget grows again. Every run ended above 100,000 coins at Year 31,
+  about a tenth of the #102 run's Budget but above the ADR's target. The
+  deterministic study policies stay under it on average because they keep a
+  fixed cash reserve and settle up to the land's limit every Year.
+- **Old food is eaten first, and that surprised a player.** In seed 2026 the
+  player kept 5,115 t in Year 27, then chose to keep no new surplus in Year
+  28, expecting the old reserve to stay. Because Consumption draws on opening
+  Storage before the new Harvest, the reserve was gone, and the Year 29
+  Drought caused a Famine. This is existing behaviour, but the late game now
+  makes it matter.
+- **Budget arithmetic at allocation was hard to follow.** The same player could
+  not reconcile next Year's Budget with spending and carry-over because the
+  allocation screen does not show tax revenue on its own.
+- **Players asked whether the weather scenarios include owned Technologies**
+  (seed 5) and to separate this Year's surplus allocation from Storage carried
+  over (seed 43).
+
+### Land reclamation
+
+The blind play above showed cash piling up once all 2,000 ha were prepared, so
+[ADR 0004](adr/0004-late-game-pressure.md) adds **Land reclamation**: once
+every Arable hectare is prepared, the player can pay to add land that is both
+Arable and prepared at the end of the Year. The first hectare costs 150 coins,
+and every hectare already reclaimed adds 1 coin to the price of the next.
+
+The study gives every policy that settles a reclamation rule: once the land is
+full, it spends whatever spare cash Settlement left, beyond its reserve, on
+reclaimed land, which the next Year's Settlement fills. A new **Growth, reclaim
+only** counterfactual plays Growth, never settles, but reclaims land with its
+spare cash. The JSON now also reports hectares reclaimed and their cost, the
+Year the land filled, and the final carry-over: the coins left unspent at the
+end of Year 40, before that Year's tax and export income.
+
+Results with reclamation, compared with a flat 150-coin price
+(`BALANCE_OVERRIDES='{"landReclamationCostIncreasePerHectare":0}'`):
+
+| Policy                | Land full (runs, mean Year) | Hectares reclaimed, mean (highest) | Mean peak population | Mean final Budget | Highest final Budget | Mean (highest) final carry-over | Flat price: mean final Budget |
+| --------------------- | --------------------------- | ---------------------------------: | -------------------: | ----------------: | -------------------: | ------------------------------: | ----------------------------: |
+| Reserve               | 0                           |                              0 (0) |                8,147 |            68,771 |              112,951 |                 39,868 (81,007) |                        68,771 |
+| Reserve, no Storage   | 0                           |                              0 (0) |                6,765 |            63,343 |               91,660 |                 21,083 (34,128) |                        63,343 |
+| Growth                | 10, 19.0                    |                          141 (239) |               12,188 |            80,740 |              124,986 |                 16,895 (20,516) |                        83,645 |
+| Export                | 10, 34.5                    |                           28 (202) |               10,799 |            92,197 |              133,446 |                 32,593 (44,296) |                        93,029 |
+| Lean                  | 8, 34.3                     |                              0 (0) |                5,429 |            29,035 |               54,983 |                   4,447 (7,949) |                        29,035 |
+| No Technology         | 10, 34.7                    |                              0 (0) |                5,410 |            51,341 |               79,793 |                  9,852 (12,429) |                        51,341 |
+| Growth, no Settlement | 10, 19.0                    |                              0 (0) |                5,722 |         2,992,008 |            3,888,258 |           2,898,428 (3,758,469) |                     2,992,008 |
+| Growth, reclaim only  | 10, 19.0                    |                      3,228 (3,886) |                5,722 |           344,586 |              509,466 |                 17,372 (18,792) |                   176,803,156 |
+
+Findings:
+
+- **The study policies barely need it.** Most fill the land only in Years 34–35,
+  or never, and a settling economy near its land runs close to break-even (4
+  coins of tax against 3 of Civic upkeep and about 0.6 of seed and fertilizer
+  a person), so there is little spare cash to reclaim with. Growth fills its
+  land by Year 19 and reclaims 141 ha on average; its mean peak rises from
+  11,931 to 12,188 people and its mean final Budget from 75,605 to 80,740
+  coins. Export reclaims 28 ha (peak 10,799, Budget 92,197); the other
+  policies reclaim nothing and their figures in the Results table above are
+  unchanged.
+- **The price has to rise.** A fully fertilized hectare exports 35–68 coins of
+  food a Year and needs nobody to farm it. At a flat 150 coins, Growth,
+  reclaim only, reinvests its exports into 2.9 million hectares and ends Year
+  40 with 177 million coins on average. With the rising price it reclaims
+  3,228 ha and ends with 344,586: about a tenth of Growth, no Settlement's
+  Budget, with the same peak population of 5,722. Steps of 0.5, 2 and 4 coins
+  left that Budget at 475,582, 261,989 and 211,026 coins and changed at most
+  2,020 coins of Growth's mean final Budget; 1 coin keeps reclaimed land
+  affordable for a player who fills it with people.
+- **The 100,000-coin target is a carry-over target in practice.** The Budget a
+  Year opens with includes that Year's tax, about 4 coins a person, and export
+  income, so a country of 12,000 people opens each Year with about 50,000
+  coins however carefully it spends. Every settling policy ends Year 40 with
+  at most 81,007 coins unspent, but single runs of Reserve, Growth and Export
+  still open Year 41 with 112,951–133,446 coins.
+
+#### Blind play with Land reclamation
+
+Three more blind play runs (`gpt-6-luna`, prompt `blind-player-v2`, 30 Years,
+seeds 5, 43 and 2026) on the same build:
+
+| Seed | Land full from | Hectares reclaimed (Year) | Population at Year 31 | Budget at Year 31 | Years 11–30 with a new Settlement amount | Famine after Year 10 |
+| ---: | -------------- | ------------------------- | --------------------: | ----------------: | ---------------------------------------: | -------------------- |
+|    5 | Year 9         | none                      |                10,268 |            69,833 |                                       14 | Year 25 Flood        |
+|   43 | Year 24        | none                      |                 9,857 |            64,794 |                                       16 | None                 |
+| 2026 | Year 12        | 776 (23), 100 (29)        |                12,212 |           232,446 |                                       10 | Year 23 Flood        |
+
+Findings:
+
+- **Only one player reclaimed land, and the price did its job there.** In seed
+  2026 the player reclaimed 776 ha in Year 23 for 417,100 coins, the most it
+  could afford, then 100 ha in Year 29 at 926 coins a hectare for 97,550. Both
+  times it gave food security as the reason. The rising price is what kept the
+  second purchase small.
+- **Reclaimed land refilled the Budget through exports.** After reclamation,
+  seed 2026 farmed 2,776 ha for about 11,000 people and exported the
+  difference. Its expected Budget grew from 88,246 coins in Year 25 to 348,278
+  in Year 28, when it settled 1,000 newcomers. It ended Year 30 with 232,446
+  coins, against 232,508 in the earlier run on the same seed.
+- **The two players who did not reclaim ended below 100,000 coins**, but
+  because of their own choices, not reclamation. In seed 5 the player settled
+  500 newcomers in Year 30 and stored the whole surplus instead of exporting it.
+  In seed 43 the player kept settling up to the affordable limit. Both mention
+  Reclaim land in their plans and chose Settlement and Storage instead.
+- **Late-game decisions held up.** Each run chose a new Settlement amount in
+  10–16 of Years 11–30, and Floods still caused Famines after Year 10.
+- **New confusions:** In seed 43 the player could not see how the 92 newcomers
+  made up part of a +557 population change, because the chronicle shows only
+  the total. In seed 2026 the player took the plan's 43,702-coin spending for
+  seed and fertilizer alone, missing the mandatory Civic upkeep within it.
+
+Overall, Land reclamation gives cash a use once the land is full, and the rising
+price stops reclaimed land from compounding without limit. It does not stop a
+player who exports from accumulating cash, because export income itself is not
+limited. Holding the Budget under 100,000 coins for every player would take a
+limit on export income, which is outside ADR 0004's decision.

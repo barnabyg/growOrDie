@@ -44,20 +44,28 @@ hectares under the default configuration. Each Year has two decisions:
    fertilizer adds cost and multiplies Yield on the chosen hectares. Preparing
    land costs money once and makes it available for future cultivation.
    Technologies are one-off purchases whose benefits start next Year; click
-   anywhere on a Technology card to select it. The
-   preview includes mandatory upkeep for retained food and blocks unaffordable
+   anywhere on a Technology card to select it. **Settle newcomers** pays
+   200 coins a person to bring people in: they join at the end of the Year,
+   on top of ordinary growth, if nobody starves, and the money is spent even
+   if a Famine keeps them away. Every person above the founding 1,000 costs
+   3 coins of mandatory Civic upkeep a Year. Once all Arable land is
+   prepared, **Reclaim land** takes the place of **Prepare new land**: the
+   first hectare costs 150 coins, each hectare reclaimed adds 1 coin to the
+   price of the next, and the land is ready to cultivate next Year. The preview includes the
+   mandatory Civic upkeep and upkeep for retained food and blocks unaffordable
    commitments. Select **Resolve harvest** to commit the plan. If the ordinary
    forecast falls short of Consumption, the button turns to a warning such as
    **Resolve with 250 t shortfall**; resolving is still allowed.
    Year 1 opens with all prepared land cultivated and fertilized.
    From Year 2, cultivation and fertilization start at the previous Year's
    values, reduced if needed to fit prepared land and the Budget (fertilizer is
-   dropped before cultivation). Preparation and Technologies start at zero.
+   dropped before cultivation). Preparation, Land reclamation, Settlement and
+   Technologies start at zero.
    The plan also looks one Year ahead: the food outlook states next Year's
-   Consumption if everyone is fed, and **Prepare new land** says how many people
+   Consumption if everyone is fed, newcomers included, and **Prepare new land** says how many people
    the prepared land feeds when fully fertilized. When that falls short of next
-   Year's Consumption it suggests how much land to prepare this Year, because
-   new land only helps from next Year.
+   Year's Consumption it suggests how much land to prepare (or, once the land
+   is full, reclaim) this Year, because new land only helps from next Year.
 2. **Allocate the actual Surplus.** The game reveals one Event, Harvest,
    Consumption/Famine, available Surplus, and the applicable Export price.
    The Surplus is written out as a sum: Harvest plus opening Storage, less any
@@ -86,8 +94,8 @@ production input shows the most hectares affordable with the rest of the plan
 and explains an overspend beside the
 field that caused it, or on the Technology card when selecting that Technology
 did. Cultivate and Fertilize mark the unaffordable part of their sliders;
-the Prepare new land slider stops at the affordable maximum, while its number
-input accepts more and explains the overspend. Expand
+the Prepare new land, Reclaim land and Settle newcomers sliders stop at the affordable
+maximum, while their number inputs accept more and explain the overspend. Expand
 **Weather scenarios** for ordinary, Drought, and Flood food balances. These are
 possible outcomes, not a forecast of the hidden Event; they include opening
 Storage, Flood losses, and currently owned Technologies. Purchases and newly

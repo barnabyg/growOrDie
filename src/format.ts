@@ -63,7 +63,7 @@ export function preparedLand(current: number, arriving: number): string {
  * fixed decimals, "10.00 coins/t". */
 export function coinRate(
   n: number,
-  per: "t" | "ha",
+  per: "t" | "ha" | "person",
   fractionDigits?: number,
 ): string {
   const value =
@@ -85,6 +85,11 @@ export function famineLabel(famine: FamineSeverity): string {
 /** A count of people, e.g. "1 person", "1,600 people". */
 export function people(n: number): string {
   return `${formatCount(n)} ${Math.abs(n) === 1 ? "person" : "people"}`;
+}
+
+/** A count of Settlement newcomers, e.g. "1 newcomer" or "30 newcomers". */
+export function newcomers(n: number): string {
+  return `${formatCount(n)} ${n === 1 ? "newcomer" : "newcomers"}`;
 }
 
 /** A number of Turns, displayed in-game as Years, e.g. "1 Year", "6 Years". */

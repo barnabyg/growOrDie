@@ -1,4 +1,5 @@
 import type { GameConfig } from "./config.js";
+import { landIsFull, reclaimableHectares, settlerCount } from "./economy.js";
 import { estimateHarvestTons } from "./simulation.js";
 import { TOLERANCE } from "./tolerance.js";
 import type { GameState, PlayerPlan } from "./types.js";
@@ -85,15 +86,18 @@ export function foodBarLayout(
  * when fully fertilized, and the least land to prepare this Year to keep up. */
 export interface LandOutlook {
   nextConsumptionTons: number;
-  /** Prepared land next Year: today's plus this plan's preparation. */
+  /** Prepared land next Year: today's plus this plan's preparation and Land
+   * reclamation. */
   preparedHectares: number;
   /** People that land feeds when fully cultivated and fertilized. */
   peopleFed: number;
   /** Hectares to prepare this Year so prepared land covers next Year's
-   * Consumption; 0 when it already does, capped at unprepared land. */
+   * Consumption; 0 when it already does, capped at unprepared land. Once the
+   * land is full, these are the hectares to reclaim instead. */
   keepUpHectares: number;
-  /** True when even all arable land, fully fertilized, cannot grow next
-   * Year's Consumption, however much is prepared this Year. */
+  /** True when unprepared land remains but even all Arable land, fully
+   * fertilized, cannot grow next Year's Consumption, however much is prepared
+   * this Year. Land reclamation opens only once that land is prepared. */
   outgrowsLand: boolean;
 }
 
@@ -104,11 +108,16 @@ export function landOutlook(
 ): LandOutlook {
   const seeds = state.ownedTechnologies.includes("highYieldSeeds");
   const tonsPerHectare = estimateHarvestTons(config, 1, 1, seeds);
-  // Population grows exactly as the simulation grows it in a fed Year.
+  // Population grows exactly as the simulation grows it in a fed Year,
+  // including any Settlement newcomers.
   const nextConsumptionTons =
-    Math.round(state.population * (1 + config.populationGrowthRate)) *
+    (Math.round(state.population * (1 + config.populationGrowthRate)) +
+      settlerCount(plan)) *
     config.consumptionPerPerson;
-  const preparedHectares = state.preparedLandHectares + plan.preparedHectares;
+  const preparedHectares =
+    state.preparedLandHectares +
+    plan.preparedHectares +
+    reclaimableHectares(state, plan);
   const peopleFed =
     config.consumptionPerPerson > 0
       ? Math.floor(
@@ -117,17 +126,25 @@ export function landOutlook(
       : 0;
   const missingTons =
     nextConsumptionTons - state.preparedLandHectares * tonsPerHectare;
-  const unprepared = state.arableLandHectares - state.preparedLandHectares;
+  // Once the land is full, Land reclamation has no upper limit, so the
+  // hectares needed are not capped.
+  const full = landIsFull(state);
+  const available = full
+    ? Number.POSITIVE_INFINITY
+    : state.arableLandHectares - state.preparedLandHectares;
   const keepUpHectares =
     missingTons <= 0
       ? 0
       : tonsPerHectare > 0
         ? Math.min(
-            unprepared,
+            available,
             Math.ceil(missingTons / tonsPerHectare - TOLERANCE),
           )
-        : unprepared;
+        : full
+          ? 0
+          : available;
   const outgrowsLand =
+    !full &&
     nextConsumptionTons > state.arableLandHectares * tonsPerHectare + TOLERANCE;
   return {
     nextConsumptionTons,
