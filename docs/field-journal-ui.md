@@ -143,8 +143,15 @@ Population change ("+50 people"), or during Famine the food shortfall in tons
 Partial famine or Total famine), so Famine never relies on colour alone.
 Allocation states the Event once, with its icon, as supporting context. The
 remaining figures sit in a shared stat row at a readable size: Population,
-Harvest, Consumption, Surplus and export price during allocation; Population,
-peak, Storage and Budget in the Year report. Below the allocation stat row, one
+Harvest, Consumption, Surplus and export price during allocation. While
+planning, the Year report ("Year 6 report") is a compact strip rather than a
+second set of resources: one wrapping line with the headline, the Famine
+outcome, the Event with its icon and, only when Population has fallen below it,
+the Peak, then the details disclosure. Population, Storage and Budget stay in
+the header, so the strip repeats none of its figures and stays within about two
+lines at 1,280 px; after Collapse the full stat row (Population, Peak, Storage
+and Budget) returns because the header no longer tells the final Year's story.
+Below the allocation stat row, one
 line writes the Surplus as a sum of every term so it can be checked: Harvest
 plus opening Storage, less any Storage lost to a Flood and Consumption (for
 example "960 t Harvest + 2,000 t opening Storage - 500 t lost to Flood -

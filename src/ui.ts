@@ -668,6 +668,15 @@ function renderReport(result: TurnResult): void {
 
   el<HTMLElement>("report-year").textContent = String(report.year);
   el<HTMLElement>("report-event").textContent = eventSummary(report);
+  text("report-event-summary", eventSummary(report));
+  el<SVGUseElement>("report-event-icon").setAttribute(
+    "href",
+    `#icon-${eventIcon(report.event)}`,
+  );
+  // While planning the header shows Population, Storage and Budget; the full
+  // stat row returns after Collapse, when the header no longer tells the
+  // story of the final Year.
+  el<HTMLElement>("report-stats").hidden = !state.collapsed;
   el<HTMLElement>("report-harvest").textContent = tons(report.harvestTons);
   el<HTMLElement>("report-consumption").textContent = tons(
     report.consumptionTons,
@@ -692,6 +701,10 @@ function renderReport(result: TurnResult): void {
 
   text("report-population-summary", populationTransition(report));
   text("report-peak", formatCount(state.highestPopulation));
+  // Peak only adds information once Population has fallen below it; otherwise
+  // it repeats the header's Population.
+  el<HTMLElement>("report-peak-item").hidden =
+    !state.collapsed && state.highestPopulation === state.population;
   text("report-storage-summary", tons(state.storageTons));
   text("report-budget-summary", coins(state.budgetCoins));
   el<HTMLElement>("report-pop-change").textContent =

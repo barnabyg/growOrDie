@@ -1170,6 +1170,34 @@
         margin: 0.4rem 0 0;
         font-size: 0.95rem;
       }
+      /* The Year report's compact strip: lead, Famine outcome, Event and Peak
+         on one wrapping line, separated by dots. */
+      .report-strip {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        column-gap: 0.5rem;
+        row-gap: 0.2rem;
+      }
+      .report-strip > * + *::before {
+        content: "·" / "";
+        margin-right: 0.5rem;
+        color: var(--muted);
+        font-weight: 400;
+      }
+      .report-strip > .outcome-lead {
+        font-size: 1.35rem;
+      }
+      .report-strip > .outcome-context {
+        display: inline;
+      }
+      .report-event .icon {
+        width: 1.1rem;
+        height: 1.1rem;
+        margin-right: 0.3rem;
+        vertical-align: -0.15rem;
+        color: var(--gold);
+      }
       .outcome-event > .icon {
         flex: none;
         width: 1.5rem;
@@ -1182,6 +1210,9 @@
         flex-wrap: wrap;
         gap: 0.75rem 1.5rem;
         margin: 1rem 0;
+      }
+      .stat-row[hidden] {
+        display: none;
       }
       .stat-row > div {
         flex: 1 1 auto;
@@ -2746,21 +2777,26 @@
               <use href="#icon-people" />
             </svg>
             <h2 id="report-title">
-              Year report — Year <span id="report-year"></span>
+              Year <span id="report-year"></span> report
             </h2>
           </div>
-          <p class="outcome-headline" id="report-headline">
+          <!-- One compact line while planning: the header already shows
+               Population, Storage and Budget. -->
+          <p class="outcome-headline report-strip" id="report-headline">
             <span class="outcome-lead" id="report-outcome-lead"></span
-            ><span class="outcome-context" id="report-famine"></span>
+            ><span class="outcome-context" id="report-famine"></span
+            ><span class="report-event"
+              ><svg class="icon" aria-hidden="true">
+                <use id="report-event-icon" href="#icon-sun" /></svg
+              ><span id="report-event-summary"></span></span
+            ><span id="report-peak-item"
+              >Peak <strong id="report-peak"></strong
+            ></span>
           </p>
-          <dl class="stat-row">
+          <dl class="stat-row" id="report-stats">
             <div>
               <dt>Population</dt>
               <dd id="report-population-summary"></dd>
-            </div>
-            <div>
-              <dt>Peak</dt>
-              <dd id="report-peak"></dd>
             </div>
             <div>
               <dt>Storage</dt>
