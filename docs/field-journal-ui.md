@@ -105,7 +105,12 @@ Partial famine or Total famine), so Famine never relies on colour alone.
 Allocation states the Event once, with its icon, as supporting context. The
 remaining figures sit in a shared stat row at a readable size: Population,
 Harvest, Consumption, Surplus and export price during allocation; Population,
-peak, Storage and Budget in the Year report. Completed reports put detailed
+peak, Storage and Budget in the Year report. Below the allocation stat row, one
+line writes the Surplus as a sum of every term so it can be checked: Harvest
+plus opening Storage, less any Storage lost to a Flood and Consumption (for
+example "960 t Harvest + 2,000 t opening Storage - 500 t lost to Flood -
+1,000 t Consumption = 1,460 t Surplus"); a Famine ends the sum in a shortfall.
+Completed reports put detailed
 accounting behind an expandable disclosure.
 Windows at least 1,800 px wide use a full-screen, three-column arrangement
 instead; see [the responsive layout notes](mobile-layout.md#full-screen-layout-on-large-screens).
@@ -223,7 +228,9 @@ set `$env:PORT='0'` before starting and open the printed address.
    style (800 t plus 200 t Storage against 1,050 t); the button stays enabled.
    Restore 400 ha and edit inputs to check the label updates live.
 5. Use seed 29 with opening Storage of 2,000 t. The same production plan should
-   reveal a flood: 500 t destroyed, 960 t harvested and 1,460 t surplus. Minimum
+   reveal a flood: 500 t destroyed, 960 t harvested and 1,460 t surplus, with
+   the sum "960 t Harvest + 2,000 t opening Storage - 500 t lost to Flood -
+   1,000 t Consumption = 1,460 t Surplus" beneath the stat row. Minimum
    retention should be 500 t. Entering 499 should disable confirmation and hide
    stale preview totals. Retaining 600 t should export 860 t for 8,600 coins,
    charge 600 coins upkeep and leave a next Budget of 14,200 coins.

@@ -9,7 +9,11 @@ import type { FoodOutlook } from "./outlook.js";
 import { finishButton, resolveButton } from "./commit.js";
 import type { CommitButtonState } from "./commit.js";
 import { resourceHeader } from "./header.js";
-import { outcomeHeadline, populationTransition } from "./outcome.js";
+import {
+  outcomeHeadline,
+  populationTransition,
+  surplusTerms,
+} from "./outcome.js";
 import { restartWarning } from "./restart.js";
 import { GameSound } from "./sound.js";
 import {
@@ -528,6 +532,7 @@ function renderAllocation(): void {
   el<HTMLElement>("allocation-surplus").textContent = tons(
     Math.max(0, report.availableFoodTons - report.consumptionTons),
   );
+  text("allocation-surplus-terms", surplusTerms(report));
   el<HTMLElement>("allocation-price").textContent = coinRate(
     report.exportPriceCoins,
     "t",
