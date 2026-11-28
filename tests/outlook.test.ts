@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CONFIG } from "../src/config.js";
-import { foodBarLayout, foodOutlook } from "../src/outlook.js";
+import { foodBarLayout, foodOutlook, landOutlook } from "../src/outlook.js";
 import { createNewGame, resolveTurn } from "../src/simulation.js";
 import type { PlayerPlan } from "../src/types.js";
 
@@ -125,5 +125,74 @@ describe("food bar layout", () => {
       shortfallPercent: 0,
       consumptionPercent: 0,
     });
+  });
+});
+
+describe("land outlook", () => {
+  const growing = (population: number) => ({
+    ...createNewGame(CONFIG),
+    population,
+  });
+
+  it("states next Year's Consumption if everyone is fed, rounded as the simulation grows Population", () => {
+    const state = growing(1341);
+    const outlook = landOutlook(state, plan, CONFIG);
+    expect(outlook.nextConsumptionTons).toBe(1408);
+    const next = resolveTurn(state, plan, 1, CONFIG);
+    if (next.report.famine === "none")
+      expect(next.state.population * CONFIG.consumptionPerPerson).toBe(1408);
+  });
+
+  it("says how many people prepared land feeds when fully fertilized", () => {
+    const outlook = landOutlook(createNewGame(CONFIG), plan, CONFIG);
+    expect(outlook.preparedHectares).toBe(400);
+    expect(outlook.peopleFed).toBe(1600);
+    expect(outlook.keepUpHectares).toBe(0);
+  });
+
+  it("counts land prepared this Year towards next Year's capacity", () => {
+    const outlook = landOutlook(
+      createNewGame(CONFIG),
+      { ...plan, preparedHectares: 50 },
+      CONFIG,
+    );
+    expect(outlook.preparedHectares).toBe(450);
+    expect(outlook.peopleFed).toBe(1800);
+  });
+
+  it("names the preparation needed when next Year's Consumption outgrows prepared land", () => {
+    // 1,950 people grow to 2,048: 400 ha grow 1,600 t, 112 ha more cover 448 t.
+    const outlook = landOutlook(growing(1950), plan, CONFIG);
+    expect(outlook.nextConsumptionTons).toBe(2048);
+    expect(outlook.keepUpHectares).toBe(112);
+  });
+
+  it("uses owned High-yield seeds and tuned configuration", () => {
+    const config = { ...CONFIG, consumptionPerPerson: 2 };
+    const state = {
+      ...growing(1300),
+      ownedTechnologies: ["highYieldSeeds" as const],
+    };
+    const outlook = landOutlook(state, plan, config);
+    // 400 ha × 2 t × 2 × 1.5 = 2,400 t feeds 1,200 people eating 2 t each.
+    expect(outlook.peopleFed).toBe(1200);
+    expect(outlook.nextConsumptionTons).toBe(2730);
+    // 6 t per hectare: 330 t more needs 55 ha.
+    expect(outlook.keepUpHectares).toBe(55);
+  });
+
+  it("caps the preparation needed at the unprepared land", () => {
+    const outlook = landOutlook(growing(20_000), plan, CONFIG);
+    expect(outlook.keepUpHectares).toBe(1600);
+    expect(outlook.outgrowsLand).toBe(true);
+  });
+
+  it("still warns once no unprepared land is left", () => {
+    const state = { ...growing(8_000), preparedLandHectares: 2_000 };
+    const outlook = landOutlook(state, plan, CONFIG);
+    // 2,000 ha grow 8,000 t against 8,400 t next Year.
+    expect(outlook.keepUpHectares).toBe(0);
+    expect(outlook.outgrowsLand).toBe(true);
+    expect(landOutlook(growing(1950), plan, CONFIG).outgrowsLand).toBe(false);
   });
 });

@@ -120,7 +120,6 @@ test("headings carry no eyebrow labels that repeat them", async ({ page }) => {
       ).toHaveCount(0);
   };
   await check("plan");
-  await page.locator("#suggest-plan-btn").click();
   await page.locator("#confirm-btn").click();
   await check("allocation");
   await page.locator("#allocate-btn").click();
@@ -174,7 +173,6 @@ test("each panel has at most one helper line and How to play holds the explanati
   };
   await check("plan");
   await absent("plan");
-  await page.locator("#suggest-plan-btn").click();
   await page.locator("#confirm-btn").click();
   await check("allocation");
   await absent("allocation");
@@ -200,7 +198,7 @@ test("each panel has at most one helper line and How to play holds the explanati
     /mandatory upkeep/i,
     /Only new Harvest can be exported/,
     /Export\s+income funds future investment/,
-    /Reloading resumes/,
+    /reloading resumes/,
   ])
     await expect(help, String(text)).toContainText(text);
 });
@@ -210,11 +208,9 @@ test("on mobile in Year 2 no label butts against the Cultivate field", async ({
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await fixture(page);
-  await page.locator("#suggest-plan-btn").click();
   await page.locator("#confirm-btn").click();
   await page.locator("#allocate-btn").click();
   await expect(page.locator("#stat-year")).toHaveText("2");
-  await expect(page.locator("#first-plan")).toBeHidden();
   // The nearest visible text above the Cultivate label leaves clear space.
   const gap = await page.evaluate(() => {
     const label = document.querySelector('label[for="plan-hectares"]');
@@ -233,4 +229,79 @@ test("on mobile in Year 2 no label butts against the Cultivate field", async ({
     return top - Math.max(...above);
   });
   expect(gap).toBeGreaterThanOrEqual(12);
+});
+
+for (const width of [390, 1280]) {
+  test(`at ${width}px a fresh run orients a new player until the first Harvest`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await fixture(page);
+    const card = page.locator("#empty-history");
+    await expect(card).toBeVisible();
+    await expect(card.getByRole("heading")).toHaveText("How this works");
+    await expect(card.locator("li")).toHaveText([
+      "Feed everyone and Population grows 5% a Year; a shortfall means Famine.",
+      "Fertilizer multiplies Yield ×2 for 3 coins/ha.",
+      "New land and Technologies pay off next Year.",
+    ]);
+    // The card stands in for the empty chronicle rather than adding a heading.
+    await expect(page.locator("#history-title")).toBeHidden();
+    const cardBox = await card.boundingBox();
+    if (width === 390) {
+      // On a phone it is within the first screen, before the plan.
+      expect(cardBox.y + cardBox.height).toBeLessThanOrEqual(844);
+      const plan = await page.locator("#plan-title").boundingBox();
+      expect(cardBox.y).toBeLessThan(plan.y);
+    } else {
+      // On desktop it fills the chronicle panel beneath the country.
+      const country = await page.locator(".country").boundingBox();
+      expect(cardBox.y).toBeGreaterThan(country.y + country.height);
+    }
+    await card.getByRole("button", { name: "How to play" }).click();
+    await expect(page.locator("#how-to-play")).toHaveAttribute("open", "");
+    await expect(page.locator("#how-to-play summary")).toBeFocused();
+
+    await page.locator("#confirm-btn").click();
+    await expect(page.locator("#allocation")).toBeVisible();
+    await expect(card).toBeHidden();
+    await expect(page.locator("#history-title")).toBeVisible();
+    await page.reload();
+    await expect(card).toBeHidden();
+  });
+}
+
+test("How to play opens from the header on the plan, allocation, report and Collapse screens", async ({
+  page,
+}) => {
+  const help = page.locator("#how-to-play");
+  const openFromHeader = async (screen) => {
+    await help.evaluate((node) => {
+      node.open = false;
+    });
+    await page.locator("header #help-btn").click();
+    await expect(help, screen).toHaveAttribute("open", "");
+    await expect(page.locator("#how-to-play summary"), screen).toBeFocused();
+    await expect(help, screen).toContainText(
+      "Each Year, plan production and investment",
+    );
+  };
+  await fixture(page);
+  await openFromHeader("plan");
+  await page.locator("#confirm-btn").click();
+  await openFromHeader("allocation");
+  await page.locator("#allocate-btn").click();
+  await expect(page.locator("#report")).toBeVisible();
+  await openFromHeader("report");
+  await page.locator("#plan-hectares").fill("0");
+  await page.locator("#confirm-btn").click();
+  await page.locator("#allocate-btn").click();
+  await fixture(page);
+  await page.locator("#plan-hectares").fill("0");
+  await page.locator("#confirm-btn").click();
+  await page.locator("#allocate-btn").click();
+  await expect(page.locator("#collapse-summary")).toBeVisible();
+  await openFromHeader("Collapse");
+  // Rules first; persistence, sound and motion close the help as one note.
+  await expect(help.locator("p").last()).toHaveText(/About: progress saves/);
 });

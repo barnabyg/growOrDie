@@ -143,7 +143,7 @@ for (const width of [320, 390, 760, 1280]) {
 }
 
 const shortcutChips = {
-  plan: ["suggest-plan-btn", "cultivate-all-btn", "fertilize-all-btn"],
+  plan: ["cultivate-all-btn", "fertilize-all-btn"],
   allocation: ["store-min-btn", "store-max-btn"],
 };
 
@@ -262,7 +262,6 @@ for (const pointer of ["fine", "coarse"]) {
         node.disabled = false;
       });
 
-      await page.locator("#suggest-plan-btn").click();
       await page.locator("#confirm-btn").click();
       await expect(page.locator("#allocation")).toBeVisible();
       await expect(page.locator("#store-max-btn")).toBeEnabled();

@@ -83,7 +83,9 @@ test("plan, allocation, report, chronicle and Collapse never show raw identifier
     "Export price shock",
   );
   await expect(page.locator("#allocation-consumption")).toHaveText("1,000 t");
-  await expect(page.locator("#allocation-famine")).toHaveText("Partial famine");
+  await expect(page.locator("#allocation-famine")).toHaveText(
+    /^Partial famine · /,
+  );
   await expectCleanCopy(page, "allocation");
   await page.locator("#allocate-btn").click();
   await expect(page.locator("#report-famine")).toHaveText("Partial famine");
@@ -97,7 +99,8 @@ test("plan, allocation, report, chronicle and Collapse never show raw identifier
   await page.locator("#confirm-btn").click();
   await page.locator("#allocate-btn").click();
   await expect(page.locator("#collapse-summary")).toBeVisible();
-  await expect(page.locator("#report-famine")).toHaveText("Total famine");
+  await expect(page.locator("#collapse-cause")).toHaveText(/^Total famine/);
+  await page.locator("#collapse-summary #report-details summary").click();
   await expectCleanCopy(page, "Collapse");
 });
 
@@ -113,12 +116,8 @@ test("Storage presets read as setting the field, not finishing the Year", async 
   );
   const setMin = page.getByRole("button", { name: /^Set to minimum\b/ });
   const setMax = page.getByRole("button", { name: /^Set to maximum\b/ });
-  await expect(setMin).toHaveAccessibleName(
-    "Set to minimum 0 t kept · next Budget 12,200 coins",
-  );
-  await expect(setMax).toHaveAccessibleName(
-    "Set to maximum 600 t kept · next Budget 5,600 coins",
-  );
+  await expect(setMin).toHaveAccessibleName("Set to minimum 0 t kept");
+  await expect(setMax).toHaveAccessibleName("Set to maximum 600 t kept");
   await setMax.click();
   await expect(page.locator("#plan-store")).toHaveValue("600");
   // Only Finish year ends the Year; the presets leave allocation open.
@@ -189,7 +188,6 @@ test("Storage flood losses are stated before any flood", async ({ page }) => {
   await expect(page.locator("#forecast-flood-note")).toContainText(
     "A Flood destroys 25% of the food in Storage.",
   );
-  await page.locator("#suggest-plan-btn").click();
   await page.locator("#confirm-btn").click();
   await expect(page.locator("#plan-store-flood")).toHaveText(
     "A Flood destroys 25% of the food in Storage.",

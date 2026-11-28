@@ -689,6 +689,7 @@
       }
       .milestone-title {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         gap: 0.4rem;
         color: var(--gold);
@@ -729,9 +730,6 @@
         justify-content: space-between;
         gap: 0.5rem;
         flex-wrap: wrap;
-      }
-      .first-plan {
-        margin-bottom: 1rem;
       }
       .plan-field {
         margin-top: 1rem;
@@ -950,7 +948,8 @@
         height: 0.9rem;
         background: var(--text);
       }
-      .drought-outcome {
+      .drought-outcome,
+      .next-consumption {
         margin-top: 0.3rem;
         font-size: 0.85rem;
       }
@@ -1133,8 +1132,10 @@
       .tech-row.owned input {
         cursor: default;
       }
+      /* Not affordable this Year is information, not an error: red is kept for
+         the overspend message on a selected card. */
       .tech-row.unaffordable .tech-status {
-        color: var(--danger);
+        color: var(--muted);
       }
       .event-reveal {
         border-bottom: 1px solid var(--border);
@@ -1168,6 +1169,34 @@
         align-items: center;
         margin: 0.4rem 0 0;
         font-size: 0.95rem;
+      }
+      /* The Year report's compact strip: lead, Famine outcome, Event and Peak
+         on one wrapping line, separated by dots. */
+      .report-strip {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        column-gap: 0.5rem;
+        row-gap: 0.2rem;
+      }
+      .report-strip > * + *::before {
+        content: "·" / "";
+        margin-right: 0.5rem;
+        color: var(--muted);
+        font-weight: 400;
+      }
+      .report-strip > .outcome-lead {
+        font-size: 1.35rem;
+      }
+      .report-strip > .outcome-context {
+        display: inline;
+      }
+      .report-event .icon {
+        width: 1.1rem;
+        height: 1.1rem;
+        margin-right: 0.3rem;
+        vertical-align: -0.15rem;
+        color: var(--gold);
       }
       .outcome-event > .icon {
         flex: none;
@@ -1234,15 +1263,18 @@
         padding-top: 0.65rem;
         border-top: 1px solid var(--border);
       }
-      .allocation-totals p {
-        margin: 0.25rem 0;
-        font-size: 0.85rem;
+      /* Four allocation figures on one line, two even columns on phones. */
+      .allocation-stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
       }
-      .allocation-totals p:last-child {
-        padding-top: 0.65rem;
-        margin-top: 0.65rem;
-        border-top: 1px solid var(--border);
-        font-weight: 600;
+      @media (max-width: 540px) {
+        .allocation-stats {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      .allocation-stats > div {
+        min-width: 0;
       }
       .history-section h2 {
         margin-bottom: 0.3rem;
@@ -1337,9 +1369,33 @@
       .famine-tag::before {
         content: "\26A0\FE0E  " / "";
       }
-      #empty-history {
+      /* Before the first Harvest the empty chronicle orients a new player. */
+      .history-section:has(> #empty-history:not([hidden])) > h2:first-child {
+        display: none;
+      }
+      #orientation-title {
+        margin-bottom: 0.4rem;
+      }
+      .orientation ul {
+        margin: 0;
+        padding-left: 1.2rem;
+      }
+      .orientation li + li {
+        margin-top: 0.3rem;
+      }
+      .orientation p {
+        margin: 0.6rem 0 0;
         color: var(--muted);
         font-size: var(--text-small);
+      }
+      button.link {
+        border: 0;
+        padding: 0;
+        background: none;
+        color: var(--green);
+        font: inherit;
+        text-decoration: underline;
+        cursor: pointer;
       }
       .help {
         max-width: 1160px;
@@ -1464,6 +1520,9 @@
         }
         .history-section {
           order: 6;
+        }
+        .history-section:has(> #empty-history:not([hidden])) {
+          order: 2;
         }
         #country-svg {
           height: 11rem;
@@ -1647,20 +1706,43 @@
         section {
           padding: 1rem;
         }
+        /* Columns that scroll say so: a thin, always-drawn scrollbar (overlay
+           scrollbars stay hidden until hovered) and a shadow along the bottom
+           edge that the content's end covers once scrolled to it. */
         main > section,
         .content,
-        .content > section {
+        .content > section,
+        .planning-grid,
+        #technologies {
+          /* Positioned, so absolutely placed screen-reader text inside a
+             scrolled column stays in it instead of lengthening the page. */
+          position: relative;
           min-height: 0;
           overflow-y: auto;
+          scrollbar-width: thin;
+          scrollbar-color: var(--muted) transparent;
+          scrollbar-gutter: stable;
+          background-image:
+            linear-gradient(transparent, var(--panel) 70%),
+            linear-gradient(transparent, rgb(0 0 0 / 16%));
+          background-position: bottom;
+          background-size:
+            100% 2rem,
+            100% 0.9rem;
+          background-repeat: no-repeat;
+          background-attachment: local, scroll;
+        }
+        /* While the chronicle is short it shrinks to its content, leaving the
+           height to the landscape and the plan instead of an empty panel. */
+        .history-section {
+          align-self: start;
+          max-height: 100%;
         }
         .content > #report {
           padding-block: 0.75rem;
         }
         .report-hero {
           align-items: center;
-        }
-        #report .stat-row {
-          margin: 0.5rem 0;
         }
         .outcome-headline {
           margin-top: 0.4rem;
@@ -1687,9 +1769,6 @@
           margin-top: 0.6rem;
           padding-top: 0.6rem;
         }
-        .milestone-progress .preview {
-          margin-bottom: 0;
-        }
         .country-technologies {
           margin-top: 0.3rem;
         }
@@ -1709,9 +1788,6 @@
         }
         #production > .section-heading {
           grid-area: heading;
-        }
-        #production .first-plan {
-          margin-bottom: 0.75rem;
         }
         .planning-grid {
           grid-area: fields;
@@ -1963,6 +2039,14 @@
           </div>
         </div>
         <div class="run-actions">
+          <button
+            type="button"
+            class="secondary"
+            id="help-btn"
+            aria-controls="how-to-play"
+          >
+            How to play
+          </button>
           <button
             type="button"
             class="secondary"
@@ -2628,20 +2712,45 @@
           <span class="milestone-title"
             ><svg class="icon" aria-hidden="true">
               <use href="#icon-trophy" /></svg
-            >Next Milestone: <strong id="milestone-target"></strong></span
+            ><span>Score <strong id="milestone-score"></strong></span
+            ><span aria-hidden="true">·</span
+            ><span
+              >Next Milestone
+              <strong id="milestone-target"></strong></span></span
           ><progress
             id="milestone-progress"
             aria-label="Population toward the next Milestone"
             value="0"
             max="1"
           ></progress>
-          <p class="preview" id="milestone-caption"></p>
         </div>
         <p class="country-technologies" id="country-technologies"></p>
       </section>
       <section class="history-section">
         <h2 id="history-title">Country chronicle</h2>
-        <p id="empty-history">Your first Harvest will begin the story.</p>
+        <div class="orientation" id="empty-history">
+          <h2 id="orientation-title">How this works</h2>
+          <ul>
+            <li>
+              Feed everyone and Population grows
+              <span id="orientation-growth"></span> a Year; a shortfall means
+              Famine.
+            </li>
+            <li>
+              Fertilizer multiplies Yield ×<span
+                id="orientation-fert-yield"
+              ></span>
+              for <span id="orientation-fert-price"></span>.
+            </li>
+            <li>New land and Technologies pay off next Year.</li>
+          </ul>
+          <p>
+            Your first Harvest will begin the story.
+            <button type="button" class="link" id="orientation-help-btn">
+              How to play
+            </button>
+          </p>
+        </div>
         <div class="chronicle-scroll">
           <table
             id="event-log"
@@ -2691,31 +2800,20 @@
               <use href="#icon-people" />
             </svg>
             <h2 id="report-title">
-              Year report — Year <span id="report-year"></span>
+              Year <span id="report-year"></span> report
             </h2>
           </div>
-          <p class="outcome-headline" id="report-headline">
+          <!-- One compact line while planning: the header already shows
+               Population, Storage and Budget. -->
+          <p class="outcome-headline report-strip" id="report-headline">
             <span class="outcome-lead" id="report-outcome-lead"></span
-            ><span class="outcome-context" id="report-famine"></span>
+            ><span class="outcome-context" id="report-famine"></span
+            ><span class="report-event"
+              ><svg class="icon" aria-hidden="true">
+                <use id="report-event-icon" href="#icon-sun" /></svg
+              ><span id="report-event-summary"></span
+            ></span>
           </p>
-          <dl class="stat-row">
-            <div>
-              <dt>Population</dt>
-              <dd id="report-population-summary"></dd>
-            </div>
-            <div>
-              <dt>Peak</dt>
-              <dd id="report-peak"></dd>
-            </div>
-            <div>
-              <dt>Storage</dt>
-              <dd id="report-storage-summary"></dd>
-            </div>
-            <div>
-              <dt>Budget</dt>
-              <dd id="report-budget-summary"></dd>
-            </div>
-          </dl>
           <div class="milestone-banner" id="milestone-banner" hidden></div>
           <details id="report-details">
             <summary>Harvest, Event &amp; Budget details</summary>
@@ -2785,11 +2883,6 @@
         <section id="production" aria-labelledby="plan-title">
           <div class="section-heading">
             <h2 id="plan-title">Plan — Year <span id="plan-year"></span></h2>
-            <div class="first-plan" id="first-plan">
-              <button type="button" class="quiet" id="suggest-plan-btn">
-                Try cultivating &amp; fertilizing all prepared land
-              </button>
-            </div>
           </div>
           <div class="planning-grid">
             <div class="production-fields">
@@ -2890,7 +2983,7 @@
                     id="plan-prep"
                     min="0"
                     step="1"
-                    aria-describedby="preparation-help plan-prep-affordable plan-prep-error"
+                    aria-describedby="preparation-help plan-prep-capacity plan-prep-keep-up plan-prep-affordable plan-prep-error"
                   />
                 </div>
                 <p
@@ -2902,6 +2995,8 @@
                   <span id="plan-prep-max"></span> unprepared · available to
                   cultivate next Year
                 </p>
+                <p class="field-detail" id="plan-prep-capacity"></p>
+                <p class="field-detail" id="plan-prep-keep-up" hidden></p>
               </div>
             </div>
             <section class="food-outlook" aria-labelledby="forecast-title">
@@ -2946,7 +3041,8 @@
                 aria-live="polite"
               ></p>
               <p class="drought-outcome" id="forecast-drought-outcome"></p>
-              <details>
+              <p class="next-consumption" id="forecast-next-year"></p>
+              <details name="plan-details">
                 <summary>Weather scenarios</summary>
                 <table class="scenario-table">
                   <caption class="sr-only">
@@ -3169,7 +3265,7 @@
             >
               <span id="budget-bar"></span>
             </div>
-            <details>
+            <details name="plan-details">
               <summary>Spending breakdown</summary>
               <table class="report">
                 <caption class="sr-only">
@@ -3224,11 +3320,7 @@
               <span id="allocation-event"></span>
             </p>
           </div>
-          <dl class="stat-row">
-            <div>
-              <dt>Population</dt>
-              <dd id="allocation-population-change"></dd>
-            </div>
+          <dl class="stat-row allocation-stats">
             <div>
               <dt>Harvest</dt>
               <dd id="allocation-harvest"></dd>
@@ -3248,51 +3340,49 @@
           </dl>
           <p class="surplus-terms" id="allocation-surplus-terms"></p>
           <div class="allocation-choice">
-            <div class="field-heading">
-              <label for="plan-store">Keep in Storage</label
-              ><span class="field-detail"
-                ><span id="plan-upkeep-price"></span> upkeep</span
-              >
-            </div>
-            <div class="input-pair">
-              <input
-                type="range"
-                id="plan-store-slider"
-                step="any"
-                aria-label="Adjust Storage allocation"
-              /><input
-                type="number"
-                id="plan-store"
-                min="0"
-                step="any"
-                aria-describedby="plan-store-range plan-store-flood"
-              />
-            </div>
-            <div class="field-actions">
-              <button class="quiet" id="store-min-btn" type="button">
-                Set to minimum<span
-                  class="choice-outcome"
-                  id="store-min-outcome"
-                ></span></button
-              ><button class="quiet" id="store-max-btn" type="button">
-                Set to maximum<span
-                  class="choice-outcome"
-                  id="store-max-outcome"
-                ></span>
-              </button>
-            </div>
-            <p class="helper field-limit" id="plan-store-range"></p>
-            <p class="field-detail" id="plan-store-flood"></p>
-            <p id="allocation-error" role="alert" hidden></p>
-            <div class="allocation-totals" id="allocation-totals">
-              <p>Keep <strong id="allocation-stored"></strong> for next year</p>
-              <p>
+            <p id="allocation-fixed" hidden></p>
+            <div class="storage-controls" id="storage-controls">
+              <div class="field-heading">
+                <label for="plan-store">Keep in Storage</label
+                ><span class="field-detail"
+                  ><span id="plan-upkeep-price"></span> upkeep</span
+                >
+              </div>
+              <div class="input-pair">
+                <input
+                  type="range"
+                  id="plan-store-slider"
+                  step="any"
+                  aria-label="Adjust Storage allocation"
+                /><input
+                  type="number"
+                  id="plan-store"
+                  min="0"
+                  step="any"
+                  aria-describedby="plan-store-range plan-store-flood"
+                />
+              </div>
+              <div class="field-actions">
+                <button class="quiet" id="store-min-btn" type="button">
+                  Set to minimum<span
+                    class="choice-outcome"
+                    id="store-min-outcome"
+                  ></span></button
+                ><button class="quiet" id="store-max-btn" type="button">
+                  Set to maximum<span
+                    class="choice-outcome"
+                    id="store-max-outcome"
+                  ></span>
+                </button>
+              </div>
+              <p class="helper field-limit" id="plan-store-range"></p>
+              <p class="field-detail" id="plan-store-flood"></p>
+              <p id="allocation-error" role="alert" hidden></p>
+              <p class="allocation-totals" id="allocation-totals">
                 Export <strong id="allocation-exported"></strong> for
-                <strong id="allocation-income"></strong>
-              </p>
-              <p>Storage upkeep: <strong id="allocation-upkeep"></strong></p>
-              <p>
-                Next-year Budget: <strong id="allocation-next-budget"></strong>
+                <strong id="allocation-income"></strong> · upkeep
+                <strong id="allocation-upkeep"></strong> → next-Year Budget
+                <strong id="allocation-next-budget"></strong>
               </p>
             </div>
             <p class="sr-only" id="allocation-preview" aria-live="polite"></p>
@@ -3325,7 +3415,7 @@
       </button>
     </aside>
     <footer class="help">
-      <details>
+      <details id="how-to-play">
         <summary>How to play</summary>
         <p>
           Each Year, plan production and investment, then allocate the actual
@@ -3336,7 +3426,8 @@
         </p>
         <p>
           Meeting Consumption grows Population. Famine reduces it. Score is your
-          peak Population; every doubling earns a Milestone. Collapse ends the
+          peak Population. A Milestone marks each doubling of your starting
+          Population: 2,000, 4,000, 8,000 people and so on. Collapse ends the
           run below half the starting Population. There is no fixed winning
           Population.
         </p>
@@ -3355,10 +3446,13 @@
         </p>
         <p>
           Only new Harvest can be exported; food in Storage never leaves the
-          country. Progress saves after resolving the Harvest and finishing the
-          Year. A resolved Harvest is committed: Reloading resumes the
-          allocation with the same Event. Sound is optional and starts off;
-          motion follows your device's reduced-motion preference.
+          country.
+        </p>
+        <p>
+          About: progress saves after resolving the Harvest and finishing the
+          Year, and reloading resumes a resolved Harvest with the same Event.
+          Sound is optional and starts off; motion follows your device's
+          reduced-motion preference.
         </p>
       </details>
       <div class="run-reset">

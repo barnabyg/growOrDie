@@ -174,7 +174,15 @@ test("Collapse ends the run", async ({ page }) => {
                   difference: "",
                   puzzled: "",
                   learned: false,
-                  settings: [],
+                  // Year 1 opens fertilized; leave the land unfertilized.
+                  settings: numbered(screen, "plan-fertilizer")
+                    ? [
+                        {
+                          control: numbered(screen, "plan-fertilizer"),
+                          value: "0",
+                        },
+                      ]
+                    : [],
                   press: commit(screen),
                   expect: "",
                   notes: "",

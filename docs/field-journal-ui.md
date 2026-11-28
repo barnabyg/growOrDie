@@ -35,13 +35,18 @@ Year is committed.
 Each Technology card shows its name and cost on one line and a single benefit
 line derived from configuration, such as "50% less Storage upkeep". A status
 line appears only when it differs from the default: Owned, Selected, or the
-coins still needed, such as "Need 1,800 coins more". The whole card is the
+coins still needed, such as "Need 1,800 coins more", in the muted text colour:
+it is information, not an error, so red is kept for the overspend message on a
+selected card. The whole card is the
 click target; a real checkbox inside it keeps keyboard and screen-reader
 access, with the name as its label and cost, benefit and status as its
 description. Owned cards cannot be toggled.
 
 Production sliders and exact number inputs stay in sync. Shortcuts cultivate or
-fertilize all available land; the first-year suggestion selects both. Later
+fertilize all available land. A new run opens on the viable plan, cultivating
+and fertilizing all prepared land (reduced to the Budget if a tuned
+configuration requires it), so the first screen shows **Resolve harvest** in
+its normal style; lowering fertilizer shows the shortfall appear live. Later
 Years open with the previous Year's cultivation and fertilization, derived from
 the latest saved outcome and clamped to prepared land and the Budget left after
 mandatory upkeep (fertilizer is reduced before cultivation). Legacy
@@ -60,11 +65,27 @@ any shortfall up to the marker is shaded in the danger colour. Labelled values
 beneath the bar identify each part, and the bar's accessible description states
 available food, Consumption and the balance. The drought outcome is always
 visible; the full scenario table stays in the Weather scenarios disclosure.
+Beneath it, one line looks a Year ahead: "Next Year: about 1,050 t Consumption
+if everyone is fed", from the current Population, the growth rate and
+Consumption per person. Under Prepare new land, a field detail says what
+prepared land feeds when fully fertilized, using owned Technology only ("Fully
+fertilized, 400 ha feeds 1,600 people", or "450 ha next Year" while land is
+being prepared). When that is below next Year's Consumption a second detail
+reads "Prepare at least 112 ha this Year to keep up" until the planned
+preparation covers it, so the procedural late game's Famine is visible Years
+before new land can no longer arrive in time. Once even all arable land, fully
+fertilized, cannot grow next Year's Consumption, the detail says so instead of
+falling silent. Neither is a forecast of Events.
 
 Cultivate, Fertilize and Prepare each show the most hectares affordable while
 keeping the other current choices, including mandatory Storage upkeep and
 selected Technology; reducing cultivation also reduces fertilization. A red
-band under each slider marks the unaffordable range, which remains reachable.
+band under the Cultivate and Fertilize sliders marks their unaffordable range,
+which remains reachable. The Prepare new land slider ends at the affordable
+maximum (at least 1 ha while unprepared land remains), so its track is usable
+rather than a few pixels of affordable land beside 1,600 ha of red; its number
+input still accepts any amount up to the unprepared land and reports an
+overspend.
 When the plan exceeds the Budget, the overspend message appears under the most
 recently changed input that exceeds its maximum (or under every such input),
 is linked to it for assistive technology, and the summary error remains. When
@@ -89,7 +110,16 @@ meter appears only once a Technology is owned. Loading or reloading shows the sa
 country without animating; later changes still animate unless reduced motion is
 set. Editing production shows a labelled planning preview. Allocation and
 completed reports show the actual resolved year; older saves without
-cultivation data say Unknown.
+cultivation data say Unknown. The caption says only what the legend cannot:
+whether the picture is the plan preview, this Year's harvest or the Year N
+harvest, new land arriving next Year while it is being prepared, and the
+faded-houses note. Hectare figures appear only in the legend; the landscape's
+accessible label still states the cultivated share, for example "Year 1
+harvest: 400 of 2,000 ha cultivated (20%).". Score is its own labelled value
+beside the Milestone meter ("Score 1,000 · Next Milestone 2,000 people"); the
+meter's accessible value text is unchanged, and the Milestone rule lives in
+How to play: a Milestone marks each doubling of the starting Population
+(2,000, 4,000, 8,000 people and so on), not a doubling of the current one.
 
 The resource header answers where you are and what you have: Year, Population
 with the latest Year's change, Storage and Budget. A one-line status describes
@@ -98,15 +128,24 @@ decisions and the active panel already shows which one is due. Score sits with
 the Milestone meter and the export price with the allocation results. Headings
 and captions avoid repeating the current Year, so it appears at most twice on
 screen. During allocation, one "Opening values" note marks the header values as
-this Year's opening resources. The allocation panel shows actual Population,
-Consumption and surplus, then previews retained Storage, exports, income, upkeep
-and the next Budget. The Storage choice opens at the minimum: last Year's
+this Year's opening resources. The allocation panel shows the actual outcome,
+then one live result sentence, for example "Export 600 t for 6,000 coins ·
+upkeep 0 coins → next-Year Budget 12,200 coins", which updates as Storage
+changes. The Storage choice opens at the minimum: last Year's
 Storage left after feeding everyone, which can't be exported, and the range line
 says so. Beneath it, the Storage field states the configured share of stored
 food a flood destroys. Set to minimum and Set to maximum each fill in the
-Storage field (only Finish year ends the Year) and show their Storage and
-next Budget. Invalid
-storage entries hide those totals until corrected.
+Storage field (only Finish year ends the Year) and show the Storage they keep;
+the resulting Budget is left to the result sentence so it is not stated three
+times. Invalid storage entries hide the result sentence until corrected.
+When there is nothing to choose (the minimum and maximum Storage are equal, as
+in a Famine Year or when the Surplus is only old food that must stay), one
+sentence replaces the slider, field, presets, range line and result, for
+example "No Surplus to store this Year. Next-Year Budget 4,892 coins." after a
+Famine, or "No new food to store this Year. 73 t of old food stays in Storage;
+next-Year Budget 4,892 coins." when the Surplus is only old food; when the Budget cannot keep any new food it
+says so and states the export instead. The headline, stat row and Finish year
+remain, and the phone's pinned bar still mirrors Finish year.
 
 Allocation and completed reports share one outcome presentation
 (`src/outcome.ts`). A single headline leads with the key number: the
@@ -114,9 +153,17 @@ Population change ("+50 people"), or during Famine the food shortfall in tons
 ("400 t shortfall"). Beneath it the Famine outcome is written out (No famine,
 Partial famine or Total famine), so Famine never relies on colour alone.
 Allocation states the Event once, with its icon, as supporting context. The
-remaining figures sit in a shared stat row at a readable size: Population,
-Harvest, Consumption, Surplus and export price during allocation; Population,
-peak, Storage and Budget in the Year report. Below the allocation stat row, one
+remaining figures sit in a stat row at a readable size: Harvest, Consumption,
+Surplus and export price, on one line at 1,280 px and in two even columns on a
+phone. The Population transition joins the Famine outcome beneath the headline
+("No famine · 1,000 → 1,050") rather than repeating the headline as a stat. While
+planning, the Year report ("Year 6 report") is a compact strip rather than a
+second set of resources: one wrapping line with the headline, the Famine
+outcome and the Event with its icon, then the details disclosure. Population,
+Storage and Budget stay in the header and the peak is the country panel's
+Score, so the strip repeats none of their figures and stays within about two
+lines at 1,280 px; on a phone it still comes before the plan.
+Below the allocation stat row, one
 line writes the Surplus as a sum of every term so it can be checked: Harvest
 plus opening Storage, less any Storage lost to a Flood and Consumption (for
 example "960 t Harvest + 2,000 t opening Storage - 500 t lost to Flood -
@@ -127,17 +174,26 @@ Windows at least 1,800 px wide use a full-screen, three-column arrangement
 instead; see [the responsive layout notes](mobile-layout.md#full-screen-layout-on-large-screens).
 Previous years remain in the Country chronicle, which continues the country
 column beneath the landscape on desktop. While planning, the latest Year report
-spans both desktop columns above the country and the plan, and the first-year
-suggestion sits beside the plan heading, so neither column is left mostly
-empty; after Collapse the report follows the Collapse summary. Small screens
+spans both desktop columns above the country and the plan, so neither column
+is left mostly empty; after Collapse the Collapse panel replaces the report. Small screens
 keep their order. It is a compact table of Year, Event,
 Harvest, Population change and the Budget carried forward, newest Year first.
 Famine Years are labelled in text (Partial famine, Total famine, plus Collapse)
 with a warning sign as well as colour. Legacy summary-only entries show their
 recorded summary as the Event and Unknown for figures they never stored.
-Before the first Harvest the chronicle says "Your first Harvest will begin the
-story."; that line disappears as soon as a Harvest is committed, including
-while its allocation is still pending.
+Before the first Harvest the empty chronicle holds a short **How this works**
+card instead of its heading: feed everyone and Population grows 5% a Year (a
+shortfall means Famine); fertilizer multiplies Yield ×2 for 3 coins/ha; new land
+and Technologies pay off next Year. The figures come from configuration. It
+ends with "Your first Harvest will begin the story." and a How to play link. On
+desktop it fills the otherwise empty chronicle panel beneath the country; below
+840 px it moves above the plan, within the first screen at 390 px. The card
+disappears as soon as a Harvest is committed, including while its allocation
+is still pending, and the Country chronicle heading returns. A **How to play**
+button in the header beside Sound opens the same footer help, and moves focus
+to it, from the plan, allocation, report and Collapse screens. The help holds
+the game rules; persistence, sound and motion close it in one short "About"
+paragraph.
 
 Informational text is never smaller than 13 px at the default root size
 (`--text-small`). Serif headings and the outcome headline use lining figures,
@@ -162,8 +218,10 @@ summary states the cause in the final Year's food figures, for example
 Population fell from 1,277 to 273, below half the starting 1,000.", or, for a
 total famine, that no one could be fed. Stored food is the opening Storage that
 survived any flood. The final Year's Event appears only when one occurred. The
-run length in Years and the Score follow; Milestone progress is hidden because
-there is nothing left to plan. Restart run is a danger-styled action at the
+run length in Years and the Score follow, then the final Year's **Harvest,
+Event & Budget details** disclosure; the Year report panel itself is hidden, so
+only the Collapse panel and the chronicle describe the final Year. Milestone
+progress is hidden because there is nothing left to plan. Restart run is a danger-styled action at the
 foot of the page, away from routine controls. It and Collapse's Start a new run
 open the same in-page confirmation dialog, which states that the current run
 (its Year and Population, any chronicle and any Harvest awaiting allocation)
@@ -185,27 +243,28 @@ Use Node.js 24.13 or later within major version 24. After `npm.cmd ci` and
 existing progress, use a disposable browser profile or a new loopback origin:
 set `$env:PORT='0'` before starting and open the printed address.
 
-1. Start a fresh game. Cultivating 400 ha without fertilizer forecasts 800 t
-   against 1,000 t Consumption: a 200 t shortfall, shaded at the end of the
-   food bar up to the Consumption marker, and the warning-styled button reads
-   "Resolve with 200 t shortfall". Choose the first-year suggestion; the button
-   returns to "Resolve harvest". Cultivation and fertilization should both read
-   400 ha, spending should be 2,000 coins and ordinary surplus should be 600 t,
-   with no shaded shortfall. Without expanding anything, the drought line should
+1. Start a fresh game. Cultivation and fertilization should both read 400 ha,
+   spending should be 2,000 coins, ordinary surplus should be 600 t with no
+   shaded shortfall, and the button should read "Resolve harvest" in its normal
+   style. Set fertilizer to 0: the forecast becomes 800 t against 1,000 t
+   Consumption, a 200 t shortfall shaded at the end of the food bar up to the
+   Consumption marker, and the warning-styled button reads "Resolve with 200 t
+   shortfall". Choose All cultivated; the button returns to "Resolve harvest". Without expanding anything, the drought line should
    read 800 t Harvest and a 200 t shortfall. Expand weather scenarios: flood
    should yield 960 t with a 40 t shortfall, and the note beneath should say a
    Flood destroys 25% of the food in Storage.
 2. Operate production controls by pointer and keyboard. Sliders and number
    inputs should agree; reducing cultivation should also limit fertilization.
-   With the suggested plan, each production input should show its affordable
+   With the opening plan, each production input should show its affordable
    maximum: 400 ha to cultivate, 400 ha to fertilize and 33 ha to prepare.
-   Preparing 100 ha should mark the slider beyond 33 ha in red, show "Over
-   Budget: at most 33 ha is affordable with the rest of this plan." directly
-   below Prepare new land, keep the summary error and disable Resolve. A screen
-   reader should announce that message with the preparation input, and the
-   slider should still reach 1,600 ha. The preparation note should say the new
+   The Prepare slider should run from 0 to 33 ha with no red band, and arrow
+   keys should move it by 1 ha. Typing 100 ha in its number input should show
+   "Over Budget: at most 33 ha is affordable with the rest of this plan."
+   directly below Prepare new land, keep the summary error and disable
+   Resolve. A screen reader should announce that message with the preparation
+   input. The preparation note should say the new
    land is available next year. Reset preparation to zero before continuing;
-   the inline message should disappear. Still with the suggested plan, select
+   the inline message should disappear. Still with the opening plan, select
    High-yield seeds: its card should read "Over Budget by 1,000 coins", no
    production field should show a message, the summary error should remain and
    Resolve should be disabled. A screen reader should announce the message with
@@ -310,7 +369,10 @@ location.reload();
 `tests/outlook.test.ts` compares forecasts with real simulation outcomes under
 ordinary, drought and flood events, including tuned configuration, owned
 Technology and delayed purchases, plus the food bar's segment and marker
-positions. `tests/carryover.test.ts` covers the carried
+positions, and the one-Year land look-ahead (next Year's Consumption, what
+prepared land feeds and the preparation needed to keep up). The journal browser
+suite checks those lines on a fresh run and at 1,950 people.
+`tests/carryover.test.ts` covers the carried
 plan's derivation, clamping and legacy fallback. `tests/affordability.test.ts`
 checks each input's affordable maximum against the Resolve gate.
 `tests/overspend.test.ts` covers which production inputs or Technology card
@@ -347,7 +409,10 @@ Turn wording appear on plan, allocation, report, chronicle or Collapse screens.
 `tests/e2e/layout.spec.js` also checks that shortcut actions render as bordered
 chips with AA contrast in light and dark mode, distinct hover and dashed
 disabled states, and targets of at least 24 px (fine pointer) or 44 px (coarse
-pointer). `tests/e2e/country.spec.js` checks that legend swatches match the
+pointer). `tests/e2e/country.spec.js` checks that no hectare figure appears
+in both the caption and the legend on the plan, allocation and report screens,
+that the landscape's label keeps the cultivated share, that Score is a labelled
+value beside the Milestone, and that legend swatches match the
 drawn land and weather tint, faded houses are explained, a reload starts no
 landscape transitions, and the desktop chronicle sits beneath the country,
 with columns that end within 400 px of each other on every screen;
@@ -357,7 +422,10 @@ during allocation and after a reload, then joins Prepared once the Year ends.
 `tests/e2e/panels.spec.js`
 checks that no tinted container sits inside another on the plan, allocation,
 report and Collapse screens in light and dark mode, that no eyebrow labels
-remain, that each panel shows at most one helper line (counting the allocation
+remain, that a fresh run's How this works card is in the first screen at 390 px
+and fills the chronicle panel at 1,280 px until the first Harvest is committed,
+that the header opens How to play on every screen, that each panel shows at
+most one helper line (counting the allocation
 Storage range) while How to play covers the removed explanations, and that no
 label butts against the Cultivate field at 390 px in Year 2.
 `tests/e2e/polish.spec.js` checks that no visible text

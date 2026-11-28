@@ -8,6 +8,7 @@ import {
   formatCount,
   formatDecimal,
   hectares,
+  people,
   preparedLand,
   signedCount,
   tons,
@@ -76,6 +77,12 @@ describe("player-facing formatter", () => {
     expect(years(1)).toBe("1 Year");
     expect(years(6)).toBe("6 Years");
     expect(years(0)).toBe("0 Years");
+  });
+
+  it("counts people with the right plural", () => {
+    expect(people(1)).toBe("1 person");
+    expect(people(1600)).toBe("1,600 people");
+    expect(people(0)).toBe("0 people");
   });
 });
 

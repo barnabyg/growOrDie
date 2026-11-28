@@ -31,17 +31,21 @@ async function fixture(page, { runSeed = 5, state = {} } = {}) {
 const stored = (page) =>
   page.evaluate(() => localStorage.getItem("growOrDie.save.v1"));
 
-test("a live forecast makes the initial shortfall visible and previews do not alter the save", async ({
+test("a fresh run opens on the viable plan, a live forecast shows the shortfall without fertilizer, and previews do not alter the save", async ({
   page,
 }) => {
   await fixture(page);
   const before = await stored(page);
+  await expect(page.locator("#plan-hectares")).toHaveValue("400");
+  await expect(page.locator("#plan-fertilizer-slider")).toHaveValue("400");
+  await expect(page.locator("#confirm-btn")).toHaveText("Resolve harvest");
+  await expect(page.locator("#confirm-btn")).not.toHaveClass(/warning/);
+  await page.locator("#plan-fertilizer").fill("0");
   await expect(page.locator("#forecast-available")).toHaveText("800 t");
   await expect(page.locator("#forecast-balance")).toHaveText(
     "200 t shortfall before Events",
   );
-  await page.locator("#suggest-plan-btn").click();
-  await expect(page.locator("#plan-fertilizer-slider")).toHaveValue("400");
+  await page.locator("#fertilize-all-btn").click();
   await expect(page.locator("#forecast-available")).toHaveText("1,600 t");
   await expect(page.locator("#forecast-balance")).toHaveText(
     "600 t Surplus before Events",
@@ -61,8 +65,13 @@ test("a live forecast makes the initial shortfall visible and previews do not al
   await expect(page.locator("#land-cultivated")).toHaveText("0 ha");
   await page.locator("#plan-hectares").fill("125");
   await expect(page.locator("#plan-hectares-slider")).toHaveValue("125");
-  await expect(page.locator("#country-caption")).toContainText(
-    "Plan preview: 125",
+  // The caption names the picture; the hectares stay in the legend and the
+  // landscape's accessible label.
+  await expect(page.locator("#country-caption")).toHaveText("Plan preview.");
+  await expect(page.locator("#land-cultivated")).toHaveText("125 ha");
+  await expect(page.locator("#country-svg")).toHaveAttribute(
+    "aria-label",
+    "Plan preview: 125 of 2,000 ha cultivated (6%).",
   );
   await page.locator("#plan-prep").fill("100");
   await expect(page.locator("#plan-error")).toBeVisible();
@@ -100,6 +109,7 @@ test("the food forecast is one labelled bar with a Consumption marker and a visi
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" }); // settle bar widths
   await fixture(page);
+  await page.locator("#plan-fertilizer").fill("0");
   const meter = page.locator("#forecast-food-meter");
   await expect(page.getByText("Green: Harvest")).toHaveCount(0);
   await expect(page.locator("#forecast-consumption-meter")).toHaveCount(0);
@@ -120,7 +130,6 @@ test("the food forecast is one labelled bar with a Consumption marker and a visi
   expect(marker.x + marker.width / 2).toBeCloseTo(bar.x + bar.width, 0);
 
   await fixture(page, { state: { storageTons: 400 } });
-  await page.locator("#suggest-plan-btn").click();
   await expect(meter).toHaveAccessibleDescription(
     "Available food 2,000 tons (Harvest 1,600 tons plus opening Storage 400 tons) against Consumption 1,000 tons: 1,000 tons Surplus before Events.",
   );
@@ -185,7 +194,6 @@ test("production inputs show the affordable maximum and an inline overspend mess
   page,
 }) => {
   await fixture(page);
-  await page.locator("#suggest-plan-btn").click();
   await expect(page.locator("#plan-hectares-affordable")).toHaveText(
     "Up to 400 ha affordable",
   );
@@ -200,8 +208,16 @@ test("production inputs show the affordable maximum and an inline overspend mess
     page
       .locator(`#${id}-range`)
       .evaluate((node) => node.style.getPropertyValue("--affordable"));
-  expect(Number(await affordableShare("plan-prep"))).toBeCloseTo(33 / 1600, 5);
+  // The Prepare slider spans only the affordable hectares, so none of its
+  // track is drawn as unaffordable; the number input still accepts more.
+  await expect(prepSlider).toHaveAttribute("max", "33");
+  await expect(page.locator("#plan-prep")).toHaveAttribute("max", "1600");
+  expect(Number(await affordableShare("plan-prep"))).toBe(1);
   expect(Number(await affordableShare("plan-hectares"))).toBe(1);
+  await prepSlider.press("End");
+  await expect(page.locator("#plan-prep")).toHaveValue("33");
+  await prepSlider.press("ArrowLeft");
+  await expect(page.locator("#plan-prep")).toHaveValue("32");
   await expect(page.locator("#plan-prep-error")).toBeHidden();
 
   await page.locator("#plan-prep").fill("100");
@@ -229,10 +245,8 @@ test("production inputs show the affordable maximum and an inline overspend mess
   await expect(page.locator("#plan-error")).toBeVisible();
   await expect(page.locator("#confirm-btn")).toBeDisabled();
 
-  // The slider still reaches the unaffordable range.
-  await prepSlider.press("End");
-  await expect(page.locator("#plan-prep")).toHaveValue("1600");
-  await expect(inline).toBeVisible();
+  // The slider's range does not shrink to the over-Budget entry.
+  await expect(prepSlider).toHaveAttribute("max", "33");
 
   await page.locator("#plan-prep").fill("0");
   await expect(inline).toBeHidden();
@@ -250,7 +264,6 @@ test("selecting an unaffordable Technology shows the overspend on its card", asy
   page,
 }) => {
   await fixture(page);
-  await page.locator("#suggest-plan-btn").click();
   const checkbox = page.locator("#tech-highYieldSeeds");
   const message = page.locator("#tech-highYieldSeeds-error");
   await expect(message).toBeHidden();
@@ -275,6 +288,23 @@ test("selecting an unaffordable Technology shows the overspend on its card", asy
   await expect(page.locator("#plan-error")).toBeVisible();
   await expect(page.locator("#confirm-btn")).toBeDisabled();
 
+  // "Need N coins more" is information, not an error: muted, while only the
+  // overspend on the selected card uses the danger colour.
+  await expect(page.locator("#tech-irrigation-status")).toHaveText(/^Need/);
+  const colors = await page.evaluate(() => {
+    const color = (selector) =>
+      getComputedStyle(document.querySelector(selector)).color;
+    return {
+      need: color("#tech-irrigation-status"),
+      muted: color("#plan-hectares-affordable"),
+      overspend: color("#tech-highYieldSeeds-error"),
+      danger: color("#plan-error"),
+    };
+  });
+  expect(colors.need).toBe(colors.muted);
+  expect(colors.overspend).toBe(colors.danger);
+  expect(colors.need).not.toBe(colors.danger);
+
   // A production change that keeps the plan over Budget moves the message.
   await page.locator("#plan-prep").fill("10");
   await expect(message).toBeHidden();
@@ -294,29 +324,29 @@ test("selecting an unaffordable Technology shows the overspend on its card", asy
   await expect(page.locator("#confirm-btn")).toBeEnabled();
 });
 
-test("a suggested plan that overspends does not blame an earlier Technology", async ({
+test("a production shortcut that overspends does not blame an earlier Technology", async ({
   page,
 }) => {
   await fixture(page);
+  await page.locator("#plan-fertilizer").fill("0");
   // 800 coins of seeds plus Granary's 2,500 fit the 4,000-coin Budget.
   await page.locator("#tech-granary").check();
   await expect(page.locator("#plan-error")).toBeHidden();
-  // The suggestion adds 1,200 coins of production, taking the plan over Budget.
-  await page.locator("#suggest-plan-btn").click();
+  // All cultivated adds 1,200 coins of fertilizer, taking the plan over Budget.
+  await page.locator("#fertilize-all-btn").click();
   await expect(page.locator("#plan-error")).toBeVisible();
   await expect(page.locator("#tech-granary-error")).toBeHidden();
   await expect(page.locator("#tech-granary")).toHaveAttribute(
     "aria-invalid",
     "false",
   );
-  await expect(page.locator("#plan-hectares-error")).toBeVisible();
+  await expect(page.locator("#plan-fertilizer-error")).toBeVisible();
 });
 
 test("the allocation slider preserves retained-food bounds and agrees with saved accounting", async ({
   page,
 }) => {
   await fixture(page, { runSeed: 29, state: { storageTons: 2000 } });
-  await page.locator("#suggest-plan-btn").click();
   await expect(page.locator("#forecast-flood-balance")).toHaveText(
     "1,460 t Surplus",
   );
@@ -352,7 +382,7 @@ test("the allocation slider preserves retained-food bounds and agrees with saved
   await page.locator("#allocate-btn").click();
   await expect(page.locator("#report-title")).toBeFocused();
   await expect(page.locator("#stat-budget")).toHaveText("14,200 coins");
-  await expect(page.locator("#report-storage-summary")).toHaveText("600 t");
+  await expect(page.locator("#stat-storage")).toHaveText("600 t");
   await expect(page.locator("#stats-note")).toBeHidden();
 });
 
@@ -360,7 +390,6 @@ test("allocation defaults to the minimum Storage and previews both extremes", as
   page,
 }) => {
   await fixture(page);
-  await page.locator("#suggest-plan-btn").click();
   await page.locator("#confirm-btn").click();
   const pending = await stored(page);
   const checkDefault = async () => {
@@ -371,12 +400,8 @@ test("allocation defaults to the minimum Storage and previews both extremes", as
     await expect(page.locator("#allocation-next-budget")).toHaveText(
       "12,200 coins",
     );
-    await expect(page.locator("#store-min-outcome")).toHaveText(
-      "0 t kept · next Budget 12,200 coins",
-    );
-    await expect(page.locator("#store-max-outcome")).toHaveText(
-      "600 t kept · next Budget 5,600 coins",
-    );
+    await expect(page.locator("#store-min-outcome")).toHaveText("0 t kept");
+    await expect(page.locator("#store-max-outcome")).toHaveText("600 t kept");
   };
   await checkDefault();
   await page.locator("#store-max-btn").click();
@@ -384,16 +409,14 @@ test("allocation defaults to the minimum Storage and previews both extremes", as
   await expect(page.locator("#allocation-next-budget")).toHaveText(
     "5,600 coins",
   );
-  await expect(page.locator("#store-min-outcome")).toHaveText(
-    "0 t kept · next Budget 12,200 coins",
-  );
+  await expect(page.locator("#store-min-outcome")).toHaveText("0 t kept");
   expect(await stored(page)).toBe(pending);
   await page.reload();
   expect(await stored(page)).toBe(pending);
   await checkDefault();
   await page.locator("#allocate-btn").click();
   await expect(page.locator("#stat-budget")).toHaveText("12,200 coins");
-  await expect(page.locator("#report-storage-summary")).toHaveText("0 t");
+  await expect(page.locator("#stat-storage")).toHaveText("0 t");
 });
 
 test("each outcome screen has one headline led by the key number and a readable stat row", async ({
@@ -406,15 +429,14 @@ test("each outcome screen has one headline led by the key number and a readable 
         .evaluate((node) => getComputedStyle(node).fontSize),
     );
   await fixture(page);
-  await page.locator("#suggest-plan-btn").click();
   await page.locator("#confirm-btn").click();
   await expect(page.locator("#allocation-title")).toBeFocused();
   await expect(page.locator("#allocation-outcome-lead")).toHaveText(
     "+50 people",
   );
-  await expect(page.locator("#allocation-famine")).toHaveText("No famine");
-  await expect(page.locator("#allocation-population-change")).toHaveText(
-    "1,000 → 1,050 (+50)",
+  // The Population transition joins the Famine outcome instead of a stat.
+  await expect(page.locator("#allocation-famine")).toHaveText(
+    "No famine · 1,000 → 1,050",
   );
   // The Event is stated once, as supporting context.
   await expect(page.locator("#allocation-event")).toHaveText("No event");
@@ -425,25 +447,16 @@ test("each outcome screen has one headline led by the key number and a readable 
   expect(await fontSize("#allocation-outcome-lead")).toBeGreaterThanOrEqual(24);
   const statSize = await fontSize("#allocation-harvest");
   expect(statSize).toBeGreaterThanOrEqual(16);
-  expect(await fontSize("#allocation-population-change")).toBe(statSize);
+  expect(await fontSize("#allocation-price")).toBe(statSize);
 
   await page.locator("#allocate-btn").click();
   await expect(page.locator("#report-title")).toBeFocused();
   await expect(page.locator("#report-outcome-lead")).toHaveText("+50 people");
   await expect(page.locator("#report-famine")).toHaveText("No famine");
-  await expect(page.locator("#report-population-summary")).toHaveText(
-    "1,000 → 1,050 (+50)",
-  );
-  await expect(page.locator("#report-budget-summary")).toHaveText(
-    "12,200 coins",
-  );
-  for (const id of [
-    "#report-population-summary",
-    "#report-storage-summary",
-    "#report-budget-summary",
-  ]) {
-    expect(await fontSize(id)).toBe(statSize);
-  }
+  // While planning the report is a compact strip: the header already shows
+  // Population, Storage and Budget.
+  await expect(page.locator("#report-event-summary")).toHaveText("No event");
+  await expect(page.locator("#report-stats")).toBeHidden();
 
   // Famine leads with the shortfall in tons and names it in words.
   await fixture(page);
@@ -453,7 +466,9 @@ test("each outcome screen has one headline led by the key number and a readable 
   await expect(page.locator("#allocation-outcome-lead")).toHaveText(
     "400 t shortfall",
   );
-  await expect(page.locator("#allocation-famine")).toHaveText("Partial famine");
+  await expect(page.locator("#allocation-famine")).toHaveText(
+    /^Partial famine · /,
+  );
   await page.locator("#allocate-btn").click();
   await expect(page.locator("#report-outcome-lead")).toHaveText(
     "400 t shortfall",
@@ -466,17 +481,17 @@ test("the next Year carries the previous plan forward and Resolve warns about a 
 }) => {
   await fixture(page);
   const confirm = page.locator("#confirm-btn");
+  await page.locator("#plan-fertilizer").fill("0");
   await expect(confirm).toHaveText("Resolve with 200 t shortfall");
   await expect(confirm).toHaveClass(/warning/);
   await expect(confirm).toBeEnabled();
-  await page.locator("#suggest-plan-btn").click();
+  await page.locator("#fertilize-all-btn").click();
   await expect(confirm).toHaveText("Resolve harvest");
   await expect(confirm).not.toHaveClass(/warning/);
   await confirm.click();
   await page.locator("#store-min-btn").click();
   await page.locator("#allocate-btn").click();
   await expect(page.locator("#stat-year")).toHaveText("2");
-  await expect(page.locator("#first-plan")).toBeHidden();
   await expect(page.locator("#plan-hectares")).toHaveValue("400");
   await expect(page.locator("#plan-fertilizer")).toHaveValue("400");
   await expect(page.locator("#plan-fertilizer-slider")).toHaveValue("400");
@@ -501,7 +516,6 @@ test("the Storage helper names the Budget left when it limits Storage", async ({
   page,
 }) => {
   await fixture(page);
-  await page.locator("#suggest-plan-btn").click();
   await page.locator("#tech-irrigation").check();
   await page.locator("#confirm-btn").click();
   await expect(page.locator("#allocation-surplus")).toHaveText("600 t");
@@ -511,7 +525,6 @@ test("the Storage helper names the Budget left when it limits Storage", async ({
   );
 
   await fixture(page, { state: { budgetCoins: 4014 } });
-  await page.locator("#suggest-plan-btn").click();
   await page.locator("#tech-irrigation").check();
   await page.locator("#confirm-btn").click();
   await expect(page.locator("#plan-store-range")).toHaveText(
@@ -523,7 +536,6 @@ test("Technology cards and landmarks respect next-Turn timing", async ({
   page,
 }) => {
   await fixture(page, { state: { budgetCoins: 10000 } });
-  await page.locator("#suggest-plan-btn").click();
   await page.locator("#tech-highYieldSeeds").check();
   await page.locator("#tech-irrigation").check();
   await expect(page.locator("#tech-highYieldSeeds-status")).toContainText(
@@ -574,7 +586,6 @@ test("keyboard reaches every Technology before Resolve harvest, and Technologies
   }
   await expect(page.locator("#confirm-btn")).toBeFocused();
   expect(reached).toEqual(technologies);
-  await page.locator("#suggest-plan-btn").click();
   await page.locator("#confirm-btn").click();
   await expect(page.locator("#allocation")).toBeVisible();
   await expect(page.locator("#technologies")).toBeHidden();
@@ -589,6 +600,7 @@ test("Technology cards are concise and toggle from anywhere except when Owned", 
   await fixture(page, {
     state: { budgetCoins: 4000, ownedTechnologies: ["granary"] },
   });
+  await page.locator("#plan-fertilizer").fill("0");
   const irrigation = techCard(page, "irrigation");
   await expect(irrigation.locator(".tech-name")).toHaveText("Irrigation");
   await expect(irrigation.locator(".tech-cost")).toHaveText("2,000 coins");
@@ -712,9 +724,19 @@ test("Collapse replaces planning and supports a confirmed restart without losing
   expect(await stored(page)).toBe(collapsed);
   await page.reload();
   await expect(page.locator("#production")).toBeHidden();
-  await page.locator("#report-details summary").click();
-  await expect(page.locator("#report-famine")).toHaveText("Total famine");
+  // Only the Collapse panel and the chronicle describe the final Year; its
+  // detailed accounting moves into the Collapse panel's disclosure.
+  await expect(page.locator("#report")).toBeHidden();
+  const details = page.locator("#collapse-summary #report-details");
+  await expect(details).toBeVisible();
+  await expect(page.locator("#collapse-summary")).toHaveText(
+    /Final Score[\s\S]*Harvest, Event & Budget details[\s\S]*Start a new run/,
+  );
+  await details.locator("summary").click();
   await expect(page.locator("#report-available")).toBeVisible();
+  await expect(page.locator("#report-pop-change")).toHaveText(
+    "1,000 → 0 (-1,000)",
+  );
   await page.locator("#collapse-restart-btn").click();
   await page.locator("#restart-confirm-btn").click();
   await expect(page.locator("#production")).toBeVisible();
@@ -802,7 +824,7 @@ test("a doubling celebrates a Milestone and advances the next population goal", 
   await page.locator("#allocate-btn").click();
   await expect(page.locator("#milestone-banner")).toBeVisible();
   await expect(page.locator("#milestone-banner")).toContainText("×2");
-  await expect(page.locator("#milestone-caption")).toContainText("Score 2,048");
+  await expect(page.locator("#milestone-score")).toHaveText("2,048");
   await expect(page.locator("#milestone-target")).toHaveText("4,000 people");
   await page.reload();
   await expect(page.locator("#milestone-target")).toHaveText("4,000 people");
@@ -834,7 +856,6 @@ test("mobile puts decisions before the landscape, respects reduced motion, and t
   await expect(soundButton).toHaveAttribute("aria-pressed", "true");
   await expect(soundButton).toHaveAccessibleName("Sound");
   await expect(page.locator("#sound-state")).toHaveText("On");
-  await page.locator("#suggest-plan-btn").click();
   await page.locator("#confirm-btn").click();
   await expect(page.locator("#event-reveal")).toHaveCSS(
     "animation-name",
@@ -884,11 +905,8 @@ for (const width of [390, 1280]) {
     await expect(labels).toHaveText(primary);
     await expect(page.locator("#stat-population-change")).toHaveText("");
     await expect(page.locator(".turn-steps")).toHaveCount(0);
-    await expect(page.locator("#milestone-caption")).toContainText(
-      "Score 1,000",
-    );
+    await expect(page.locator("#milestone-score")).toHaveText("1,000");
     expect(await visibleYearMentions(page, 1)).toBeLessThanOrEqual(2);
-    await page.locator("#suggest-plan-btn").click();
     await page.locator("#confirm-btn").click();
     await expect(page.locator("#stats-note")).toBeVisible();
     await expect(page.locator("#stats-note")).toHaveText(/Opening values/);
@@ -904,5 +922,182 @@ for (const width of [390, 1280]) {
     );
     await page.evaluate(() => scrollTo(0, 0));
     expect(await visibleYearMentions(page, 2)).toBeLessThanOrEqual(2);
+  });
+}
+
+test("the plan looks one Year ahead: next Year's Consumption and the land needed to keep up", async ({
+  page,
+}) => {
+  await fixture(page);
+  await expect(page.locator("#forecast-next-year")).toHaveText(
+    "Next Year: about 1,050 t Consumption if everyone is fed",
+  );
+  await expect(page.locator("#plan-prep-capacity")).toHaveText(
+    "Fully fertilized, 400 ha feeds 1,600 people",
+  );
+  await expect(page.locator("#plan-prep-keep-up")).toBeHidden();
+
+  // 1,950 people grow to 2,048: 400 ha grow 1,600 t, so 112 ha more are needed.
+  await fixture(page, {
+    state: { population: 1950, highestPopulation: 1950, budgetCoins: 20000 },
+  });
+  await expect(page.locator("#forecast-next-year")).toHaveText(
+    "Next Year: about 2,048 t Consumption if everyone is fed",
+  );
+  const keepUp = page.locator("#plan-prep-keep-up");
+  await expect(keepUp).toHaveText(
+    "Prepare at least 112 ha this Year to keep up",
+  );
+  await expect(page.locator("#plan-prep")).toHaveAccessibleDescription(
+    /Prepare at least 112 ha/,
+  );
+  await page.locator("#plan-prep").fill("112");
+  await expect(keepUp).toBeHidden();
+  await expect(page.locator("#plan-prep-capacity")).toHaveText(
+    "Fully fertilized, 512 ha next Year feeds 2,048 people",
+  );
+
+  // With every hectare prepared the warning stays rather than falling silent.
+  await fixture(page, {
+    state: {
+      population: 8000,
+      highestPopulation: 8000,
+      preparedLandHectares: 2000,
+      budgetCoins: 50000,
+    },
+  });
+  await expect(keepUp).toHaveText(
+    "Even all arable land, fully fertilized, cannot grow next Year's Consumption",
+  );
+});
+
+for (const width of [1280, 390]) {
+  test(`at ${width}px while planning the Year report is a compact strip that repeats no figure`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    // A Famine Year leaves Population below its peak.
+    await fixture(page, {
+      state: { population: 1100, highestPopulation: 1300 },
+    });
+    await page.locator("#plan-hectares").fill("300");
+    await page.locator("#plan-fertilizer").fill("0");
+    await page.locator("#confirm-btn").click();
+    await page.locator("#allocate-btn").click();
+    await expect(page.locator("#report-title")).toHaveText("Year 1 report");
+    const strip = page.locator("#report-headline");
+    await expect(page.locator("#report-event-summary")).not.toBeEmpty();
+    const figures = (value) => value.match(/\d[\d,]*/g) ?? [];
+    // Neither the header's resources nor the country panel's Score (the peak)
+    // are repeated in the strip.
+    const elsewhere = [
+      ...figures(await page.locator("#stat-population").textContent()),
+      ...figures(await page.locator("#stat-storage").textContent()),
+      ...figures(await page.locator("#stat-budget").textContent()),
+      ...figures(await page.locator("#milestone-score").textContent()),
+    ];
+    const stripFigures = figures(await strip.innerText());
+    expect(stripFigures.length).toBeGreaterThan(0);
+    expect(stripFigures.filter((figure) => elsewhere.includes(figure))).toEqual(
+      [],
+    );
+    const plan = await page.locator("#plan-title").boundingBox();
+    const box = await strip.boundingBox();
+    if (width === 1280) {
+      const lineHeight = await page
+        .locator("#report-famine")
+        .evaluate((node) => node.getBoundingClientRect().height);
+      expect(box.height).toBeLessThanOrEqual(2.5 * lineHeight);
+    } else {
+      // A phone keeps the strip before the plan.
+      expect(box.y).toBeLessThan(plan.y);
+    }
+  });
+}
+
+for (const width of [1280, 390]) {
+  test(`at ${width}px the allocation screen states each outcome figure once`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await fixture(page);
+    await page.locator("#confirm-btn").click();
+    await expect(page.locator("#allocation")).toBeVisible();
+    const stats = page.locator(".allocation-stats > div");
+    await expect(stats.locator("dt")).toHaveText([
+      "Harvest",
+      "Consumption",
+      "Actual Surplus",
+      "Export price",
+    ]);
+    const boxes = await stats.evaluateAll((nodes) =>
+      nodes.map((node) => node.getBoundingClientRect()),
+    );
+    const rows = new Set(boxes.map((box) => Math.round(box.top)));
+    const widths = new Set(boxes.map((box) => Math.round(box.width)));
+    // One line at 1,280 px; two even columns on a phone.
+    expect(rows.size).toBe(width === 1280 ? 1 : 2);
+    expect(widths.size).toBe(1);
+
+    // The result is one live sentence.
+    await expect(page.locator("#allocation-totals")).toHaveText(
+      "Export 600 t for 6,000 coins · upkeep 0 coins → next-Year Budget 12,200 coins",
+    );
+    await page.locator("#store-max-btn").click();
+    await expect(page.locator("#allocation-totals")).toHaveText(
+      "Export 0 t for 0 coins · upkeep 600 coins → next-Year Budget 5,600 coins",
+    );
+    if (width !== 1280) return;
+    // Budget and Population figures appear once in the allocation panel.
+    const text = await page.locator("#allocation").innerText();
+    for (const figure of ["5,600 coins", "1,050", "6,000"])
+      expect(text.split(figure).length - 1, figure).toBeLessThanOrEqual(1);
+    expect(text).not.toContain("next Budget");
+  });
+}
+
+for (const width of [1280, 390]) {
+  test(`at ${width}px an allocation with nothing to choose is one sentence and the commit button`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    // No Harvest: the Surplus is old food that must stay, so nothing is chosen.
+    await fixture(page, { state: { storageTons: 2000 } });
+    await page.locator("#plan-hectares").fill("0");
+    await page.locator("#confirm-btn").click();
+    await expect(page.locator("#allocation")).toBeVisible();
+    const sentence = page.locator("#allocation-fixed");
+    await expect(sentence).toHaveText(
+      /^No new food to store this Year\. 1,000 t of old food stays in Storage; next-Year Budget [\d,]+ coins\.$/,
+    );
+    for (const id of [
+      "plan-store-slider",
+      "plan-store",
+      "store-min-btn",
+      "store-max-btn",
+      "plan-store-range",
+      "allocation-totals",
+    ])
+      await expect(page.locator(`#${id}`), id).toBeHidden();
+    await expect(page.locator("#allocation-harvest")).toHaveText("0 t");
+    await expect(page.locator("#allocate-btn")).toBeEnabled();
+    if (width === 390) {
+      // The pinned bar still mirrors the commit button and finishes the Year.
+      await expect(page.locator("#commit-bar-btn")).toHaveText("Finish year");
+      await page.locator("#commit-bar-btn").click();
+    } else {
+      await page.locator("#allocate-btn").click();
+    }
+    await expect(page.locator("#stat-storage")).toHaveText("1,000 t");
+
+    // A Famine Year has no old food left to keep.
+    await fixture(page);
+    await page.locator("#plan-hectares").fill("300");
+    await page.locator("#plan-fertilizer").fill("0");
+    await page.locator("#confirm-btn").click();
+    await expect(sentence).toHaveText(
+      /^No Surplus to store this Year\. Next-Year Budget [\d,]+ coins\.$/,
+    );
+    await expect(page.locator("#plan-store-slider")).toBeHidden();
   });
 }

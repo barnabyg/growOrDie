@@ -32,6 +32,11 @@ The server is for local development and binds only to loopback; see
 
 ## Play a Year
 
+A fresh run opens with a three-point **How this works** card where the Country
+chronicle will be (above the plan on a phone); it disappears once the first
+Harvest is committed. **How to play** in the header opens the full rules from
+any screen.
+
 A new run starts with 1,000 people and 400 prepared hectares out of 2,000 arable
 hectares under the default configuration. Each Year has two decisions:
 
@@ -44,9 +49,15 @@ hectares under the default configuration. Each Year has two decisions:
    commitments. Select **Resolve harvest** to commit the plan. If the ordinary
    forecast falls short of Consumption, the button turns to a warning such as
    **Resolve with 250 t shortfall**; resolving is still allowed.
+   Year 1 opens with all prepared land cultivated and fertilized.
    From Year 2, cultivation and fertilization start at the previous Year's
    values, reduced if needed to fit prepared land and the Budget (fertilizer is
    dropped before cultivation). Preparation and Technologies start at zero.
+   The plan also looks one Year ahead: the food outlook states next Year's
+   Consumption if everyone is fed, and **Prepare new land** says how many people
+   the prepared land feeds when fully fertilized. When that falls short of next
+   Year's Consumption it suggests how much land to prepare this Year, because
+   new land only helps from next Year.
 2. **Allocate the actual Surplus.** The game reveals one Event, Harvest,
    Consumption/Famine, available Surplus, and the applicable Export price.
    The Surplus is written out as a sum: Harvest plus opening Storage, less any
@@ -59,22 +70,24 @@ hectares under the default configuration. Each Year has two decisions:
    Land prepared this Year appears in the country legend as arriving, for
    example **Prepared 400 ha (+136 ha next Year)**.
 
-For a first attempt at the default settings, cultivate and fertilize all 400
-prepared hectares. That costs 2,000 coins before Storage upkeep and produces
-1,600 tons before Events, against 1,000 tons of Consumption. Weather can still
-cause a shortfall. Keeping food provides a buffer but costs upkeep; exporting
-provides money instead. Storage has no capacity limit, but a Flood destroys 25%
-of the food in Storage.
+A new run opens on a viable plan: all 400 prepared hectares cultivated and
+fertilized. That costs 2,000 coins before Storage upkeep and produces 1,600
+tons before Events, against 1,000 tons of Consumption. Lowering fertilizer
+shows the shortfall appear live, and weather can still cause one. Keeping food
+provides a buffer but costs upkeep; exporting provides money instead. Storage
+has no capacity limit, but a Flood destroys 25% of the food in Storage.
 
 The Field journal interface pairs sliders with exact number inputs. **All prepared**
-and **All cultivated** are shortcuts; the first-Year suggestion fills both without
-committing the plan. Live food and Budget meters show the tradeoffs: one food bar
+and **All cultivated** are shortcuts that fill an input without committing the
+plan. Live food and Budget meters show the tradeoffs: one food bar
 shows Harvest and opening Storage against a Consumption marker, shading any
 shortfall, and the Drought outcome is always shown beneath it. Each
-production input shows the most hectares affordable with the rest of the plan,
-marks the unaffordable part of its slider, and explains an overspend beside the
+production input shows the most hectares affordable with the rest of the plan
+and explains an overspend beside the
 field that caused it, or on the Technology card when selecting that Technology
-did. Expand
+did. Cultivate and Fertilize mark the unaffordable part of their sliders;
+the Prepare new land slider stops at the affordable maximum, while its number
+input accepts more and explains the overspend. Expand
 **Weather scenarios** for ordinary, Drought, and Flood food balances. These are
 possible outcomes, not a forecast of the hidden Event; they include opening
 Storage, Flood losses, and currently owned Technologies. Purchases and newly
@@ -84,29 +97,37 @@ The illustrated country distinguishes prepared, cultivated, and unprepared land.
 Changing production shows a labelled plan preview; a committed Harvest shows the
 actual cultivation and weather. Parcels and settlement buildings are visual
 representations of the aggregate state, not extra regions or rules. Faded houses
-show Population lost since its peak. Owned Technologies add landmarks. The next doubling Milestone has a population meter.
+show Population lost since its peak. Owned Technologies add landmarks. The
+caption names the picture (plan preview or which Year's harvest) and leaves the
+hectares to the legend. Score and the next Milestone share one line above a
+population meter; a Milestone marks each doubling of the starting Population
+(2,000, 4,000, 8,000 people…).
 
 The header shows the Year, Population with its latest change, Storage and
 Budget, plus a one-line status saying what to do next. Score appears beside the
 Milestone meter; the export price appears during allocation. After resolving, a
 single **Opening values** note marks the header as this Year's opening resources,
-separate from the actual outcome. Allocation shows food kept, automatic Export income, upkeep, and the
-next-Year Budget together. Allocation opens at the minimum Storage, so surplus
+separate from the actual outcome. Allocation shows Export, its income, upkeep and the
+next-Year Budget in one live sentence. Allocation opens at the minimum Storage, so surplus
 is exported unless you choose to keep it. **Set to minimum** respects surviving
 old food; **Set to maximum** respects the affordable range. Each fills in the
-Storage field and shows the food it
-keeps and the resulting next-Year Budget before you choose. Allocation and the
+Storage field and shows the food it keeps before you choose. When there is
+nothing to choose, such as in a Famine Year, one sentence states any old food
+that stays and the next-Year Budget instead of the Storage controls. Allocation and the
 Year report each lead with one headline: the Population change (such as
 **+50 people**), or the shortfall in tons during Famine, followed by the Famine
-outcome in words. The Event appears once beneath it, and the other figures share
-one readable stat row. Detailed accounting is under **Harvest, Event & Budget details**.
+outcome in words. Allocation states the Event once beneath it, and the other
+figures share one readable stat row. While planning, the Year report is a
+compact strip (headline, Famine outcome and Event)
+because the header already shows Population, Storage and Budget. Detailed accounting is under **Harvest, Event & Budget details**.
 Earlier outcomes remain in the **Country chronicle**, a table of Year, Event,
 Harvest, Population change and Budget, newest first, with Famine Years labelled
 in text. Collapse replaces planning
 with a run summary and a confirmed **Start a new run** action. The summary
 states the cause using the final Year's Harvest, stored food and Consumption,
 names the final Year's Event only when one occurred, and gives the run length in
-Years and the Score; Milestone progress is hidden. The header keeps the final
+Years and the Score, with the final Year's detailed accounting in a
+disclosure beneath; the Year report and Milestone progress are hidden. The header keeps the final
 Year played. On mobile, the
 current decision appears before a compact landscape, and a bar pinned to the
 bottom of the screen keeps the food balance, Budget after the plan and

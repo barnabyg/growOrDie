@@ -4,7 +4,7 @@ import {
   settleLandscape,
   villageHouses,
 } from "./landscape.js";
-import { foodBarLayout, foodOutlook } from "./outlook.js";
+import { foodBarLayout, foodOutlook, landOutlook } from "./outlook.js";
 import type { FoodOutlook } from "./outlook.js";
 import { finishButton, resolveButton } from "./commit.js";
 import type { CommitButtonState } from "./commit.js";
@@ -15,13 +15,14 @@ import {
   surplusTerms,
 } from "./outcome.js";
 import { restartWarning } from "./restart.js";
-import { storageRangeText } from "./storage-range.js";
+import { fixedStorageText, storageRangeText } from "./storage-range.js";
 import { GameSound } from "./sound.js";
 import {
   affordableHectares,
   beginTurn,
   finishTurn,
   productionCosts,
+  sliderMaximum,
 } from "./turn.js";
 import type { ProductionInput } from "./turn.js";
 import { economyRates } from "./economy.js";
@@ -40,6 +41,7 @@ import {
   formatCount,
   formatDecimal,
   hectares,
+  people,
   preparedLand,
   tons,
 } from "./format.js";
@@ -50,6 +52,7 @@ import type {
   TurnResult,
 } from "./types.js";
 import { overspendBlame } from "./overspend.js";
+import { TOLERANCE } from "./tolerance.js";
 import type { PlanChange } from "./overspend.js";
 import { loadSave, newSave, persist } from "./persistence.js";
 import type { SaveData } from "./persistence.js";
@@ -156,9 +159,19 @@ function renderPlan(state: GameState): void {
   el<HTMLElement>("plan-fert-yield").textContent = formatDecimal(
     CONFIG.fertilizerYieldMultiplier,
   );
+  text(
+    "orientation-fert-yield",
+    formatDecimal(CONFIG.fertilizerYieldMultiplier),
+  );
+  text(
+    "orientation-fert-price",
+    coinRate(economyRates(state, CONFIG).fertilizer, "ha"),
+  );
+  text(
+    "orientation-growth",
+    `${formatDecimal(CONFIG.populationGrowthRate * 100)}%`,
+  );
   text("plan-seed-price", coinRate(CONFIG.seedCostPerHectare, "ha"));
-  el<HTMLElement>("first-plan").hidden =
-    state.year !== 1 || save.eventLog.length > 0;
   el<HTMLElement>("plan-year").textContent = String(state.year);
   const maxHectares = state.preparedLandHectares;
   el<HTMLElement>("plan-max").textContent = formatCount(maxHectares);
@@ -253,7 +266,9 @@ function updatePlanPreview(state: GameState): void {
       input.value = String(value);
     }
     const slider = el<HTMLInputElement>(`${id}-slider`);
-    slider.max = input.max;
+    slider.max = String(
+      sliderMaximum(state, plan, PRODUCTION_INPUTS[id], CONFIG),
+    );
     slider.value = String(value);
   }
 
@@ -332,6 +347,7 @@ function updatePlanPreview(state: GameState): void {
     );
   }
   renderOutlook(state, outlook);
+  renderLandOutlook(state, plan);
   if (!save.pendingTurn) {
     renderCommitBar(resolve, [
       {
@@ -475,6 +491,30 @@ function renderOutlook(state: GameState, outlook: FoodOutlook): void {
   );
 }
 
+/** Look ahead one Year: next Year's Consumption, what prepared land can feed
+ * and, when it falls short, the preparation needed this Year to keep up. */
+function renderLandOutlook(state: GameState, plan: PlayerPlan): void {
+  const land = landOutlook(state, plan, CONFIG);
+  text(
+    "forecast-next-year",
+    `Next Year: about ${tons(land.nextConsumptionTons)} Consumption if everyone is fed`,
+  );
+  text(
+    "plan-prep-capacity",
+    `Fully fertilized, ${hectares(land.preparedHectares)}${plan.preparedHectares > 0 ? " next Year" : ""} feeds ${people(land.peopleFed)}`,
+  );
+  const hint = el<HTMLElement>("plan-prep-keep-up");
+  // Even preparing every hectare cannot keep up: say so rather than fall
+  // silent once no unprepared land is left.
+  const message = land.outgrowsLand
+    ? "Even all arable land, fully fertilized, cannot grow next Year's Consumption"
+    : plan.preparedHectares < land.keepUpHectares
+      ? `Prepare at least ${hectares(land.keepUpHectares)} this Year to keep up`
+      : "";
+  hint.hidden = message === "";
+  hint.textContent = message;
+}
+
 function renderCommitButton(
   buttonId: string,
   labelId: string,
@@ -520,14 +560,18 @@ function renderAllocation(): void {
   el<HTMLElement>("allocation-year").textContent = String(report.year);
   const headline = outcomeHeadline(report);
   text("allocation-outcome-lead", headline.lead);
-  text("allocation-famine", headline.context);
+  // The Population transition joins the Famine outcome, so the headline's
+  // change is not repeated in a stat of its own.
+  text(
+    "allocation-famine",
+    `${headline.context} · ${formatCount(report.populationStart)} → ${formatCount(report.populationEnd)}`,
+  );
   el<HTMLElement>("event-reveal").classList.toggle("famine", headline.famine);
   el<HTMLElement>("allocation-event").textContent = eventSummary(report);
   el<SVGUseElement>("allocation-event-icon").setAttribute(
     "href",
     `#icon-${eventIcon(report.event)}`,
   );
-  text("allocation-population-change", populationTransition(report));
   el<HTMLElement>("allocation-harvest").textContent = tons(report.harvestTons);
   el<HTMLElement>("allocation-consumption").textContent = tons(
     report.consumptionTons,
@@ -557,11 +601,8 @@ function renderAllocation(): void {
   ] as const) {
     el<HTMLButtonElement>(`${id}-btn`).disabled =
       input.disabled || persistenceBlocked();
-    const outcome = finishTurn(pending, storeTons, CONFIG).state;
-    text(
-      `${id}-outcome`,
-      `${exactTons(storeTons)} kept · next Budget ${coins(outcome.budgetCoins)}`,
-    );
+    // The resulting Budget is in the live result sentence, not on the chips.
+    text(`${id}-outcome`, `${exactTons(storeTons)} kept`);
   }
   text("plan-upkeep-price", coinRate(pending.storageUpkeepPerTon, "t"));
   text("plan-store-flood", floodStorageRisk(CONFIG));
@@ -610,7 +651,27 @@ function updateAllocationPreview(): void {
     return;
   }
   const { report, state } = finishTurn(pending, value, CONFIG);
-  text("allocation-stored", exactTons(value));
+  // With nothing to choose, one sentence replaces the Storage controls.
+  const fixed = pending.maxStoreTons - pending.minStoreTons <= TOLERANCE;
+  el<HTMLElement>("storage-controls").hidden = fixed;
+  el<HTMLElement>("allocation-fixed").hidden = !fixed;
+  text(
+    "allocation-fixed",
+    fixed
+      ? fixedStorageText({
+          storableTons: Math.max(
+            0,
+            pending.result.report.availableFoodTons -
+              pending.result.report.consumptionTons -
+              pending.minStoreTons,
+          ),
+          keptTons: value,
+          exportTons: report.exportTons,
+          exportIncomeCoins: report.exportIncomeCoins,
+          nextBudgetCoins: state.budgetCoins,
+        })
+      : "",
+  );
   text("allocation-exported", tons(report.exportTons));
   text("allocation-income", coins(report.exportIncomeCoins));
   text("allocation-upkeep", coins(report.storageUpkeepCoins));
@@ -626,7 +687,9 @@ function updateAllocationPreview(): void {
 function renderReport(result: TurnResult): void {
   const { report, state } = result;
   const section = el<HTMLElement>("report");
-  section.hidden = !!save.pendingTurn;
+  // After Collapse the Collapse panel tells the final Year; only the report's
+  // details disclosure moves there (see renderCollapse).
+  section.hidden = !!save.pendingTurn || state.collapsed;
   section.classList.toggle("famine", report.famine !== "none");
   if (el<HTMLElement>("report-year").textContent !== String(report.year)) {
     el<HTMLDetailsElement>("report-details").open = false;
@@ -634,6 +697,11 @@ function renderReport(result: TurnResult): void {
 
   el<HTMLElement>("report-year").textContent = String(report.year);
   el<HTMLElement>("report-event").textContent = eventSummary(report);
+  text("report-event-summary", eventSummary(report));
+  el<SVGUseElement>("report-event-icon").setAttribute(
+    "href",
+    `#icon-${eventIcon(report.event)}`,
+  );
   el<HTMLElement>("report-harvest").textContent = tons(report.harvestTons);
   el<HTMLElement>("report-consumption").textContent = tons(
     report.consumptionTons,
@@ -656,10 +724,6 @@ function renderReport(result: TurnResult): void {
     milestoneEl.hidden = true;
   }
 
-  text("report-population-summary", populationTransition(report));
-  text("report-peak", formatCount(state.highestPopulation));
-  text("report-storage-summary", tons(state.storageTons));
-  text("report-budget-summary", coins(state.budgetCoins));
   el<HTMLElement>("report-pop-change").textContent =
     populationTransition(report);
 
@@ -687,11 +751,15 @@ function renderReport(result: TurnResult): void {
 
 function renderCollapse(state: GameState): void {
   const section = el<HTMLElement>("collapse-summary");
+  // The final Year's detailed accounting sits beneath Run length and Score.
+  const details = el<HTMLDetailsElement>("report-details");
   if (!state.collapsed) {
     section.hidden = true;
+    el<HTMLElement>("report").append(details);
     return;
   }
   section.hidden = false;
+  section.insertBefore(details, el("collapse-restart-btn"));
   const summary = collapseSummary(save, CONFIG.startingPopulation);
   text("collapse-cause", summary.cause);
   text("collapse-event", summary.event);
@@ -741,19 +809,40 @@ function renderCountry(state: GameState, preview?: PlayerPlan): void {
     preview ? "none" : (last?.event ?? "none"),
     population,
   );
-  const caption = preview
-    ? `Plan preview: ${formatCount(cultivated ?? 0)} of ${formatCount(state.arableLandHectares)} ha cultivated (${Math.round(fraction * 100)}%).${preview.preparedHectares > 0 ? ` ${hectares(preview.preparedHectares)} of new land available next Year.` : ""}`
+  // The caption says only what the legend cannot: which picture this is, land
+  // arriving next Year and faded houses. The hectares stay in the legend; the
+  // landscape's accessible label keeps the cultivated share.
+  const picture = preview
+    ? "Plan preview"
     : cultivated === undefined
       ? year === undefined
-        ? "No harvest resolved yet."
-        : `Year ${year}: cultivation was not recorded in this legacy save.`
-      : `${save.pendingTurn ? "This Year" : `Year ${year}`}: ${formatCount(cultivated)} of ${formatCount(state.arableLandHectares)} ha cultivated (${Math.round(fraction * 100)}%). Latest harvest.`;
-  const village =
-    villageHouses(population, state.highestPopulation).faded > 0
-      ? `${caption} Faded houses show Population lost since its peak.`
-      : caption;
-  el<HTMLElement>("country-caption").textContent = village;
-  el<SVGElement>("country-svg").setAttribute("aria-label", village);
+        ? "No harvest resolved yet"
+        : `Year ${year}: cultivation was not recorded in this legacy save`
+      : save.pendingTurn
+        ? "This Year's harvest"
+        : `Year ${year} harvest`;
+  const share =
+    cultivated === undefined
+      ? ""
+      : `: ${formatCount(cultivated)} of ${formatCount(state.arableLandHectares)} ha cultivated (${Math.round(fraction * 100)}%)`;
+  const notes = [
+    ...(preview && preview.preparedHectares > 0
+      ? [
+          `${hectares(preview.preparedHectares)} of new land available next Year.`,
+        ]
+      : []),
+    ...(villageHouses(population, state.highestPopulation).faded > 0
+      ? ["Faded houses show Population lost since its peak."]
+      : []),
+  ];
+  el<HTMLElement>("country-caption").textContent = [
+    `${picture}.`,
+    ...notes,
+  ].join(" ");
+  el<SVGElement>("country-svg").setAttribute(
+    "aria-label",
+    [`${picture}${share}.`, ...notes].join(" "),
+  );
   text(
     "land-cultivated",
     cultivated === undefined ? "Unknown" : hectares(cultivated),
@@ -784,16 +873,13 @@ function renderCountry(state: GameState, preview?: PlayerPlan): void {
   // Milestone progress is a planning aid; the Collapse summary carries the Score.
   el<HTMLElement>("milestone-meter").hidden = state.collapsed;
   text("milestone-target", `${formatCount(threshold)} people`);
+  text("milestone-score", formatCount(state.highestPopulation));
   const progress = el<HTMLProgressElement>("milestone-progress");
   progress.max = threshold;
   progress.value = Math.min(population, threshold);
   progress.setAttribute(
     "aria-valuetext",
     `${formatCount(population)} of ${formatCount(threshold)} people`,
-  );
-  text(
-    "milestone-caption",
-    `Population doubles at each Milestone · Score ${formatCount(state.highestPopulation)}`,
   );
   const landmarks = el<HTMLElement>("country-technologies");
   landmarks.hidden = state.ownedTechnologies.length === 0;
@@ -890,6 +976,15 @@ function confirmAllocation(): void {
         : "famine",
   );
   focusPanel(save.state.collapsed ? "collapse-summary" : "report");
+}
+
+/** Open How to play from any screen and move focus to it. */
+function openHelp(): void {
+  const help = el<HTMLDetailsElement>("how-to-play");
+  help.open = true;
+  const summary = help.querySelector<HTMLElement>("summary");
+  summary?.focus({ preventScroll: true });
+  help.scrollIntoView({ block: "nearest" });
 }
 
 // The button that opened the Restart dialog; focus returns there when it closes.
@@ -1017,15 +1112,9 @@ function init(): void {
     lastPlanChange = "fertilizedHectares";
     updatePlanPreview(save.state);
   });
-  el<HTMLButtonElement>("suggest-plan-btn").addEventListener("click", () => {
-    for (const id of ["plan-hectares", "plan-fertilizer"] as const) {
-      productionInput(id).value = String(save.state.preparedLandHectares);
-    }
-    planEdited = true;
-    // Both production inputs changed; neither one nor a Technology is to blame.
-    lastPlanChange = undefined;
-    updatePlanPreview(save.state);
-  });
+  for (const id of ["help-btn", "orientation-help-btn"]) {
+    el<HTMLButtonElement>(id).addEventListener("click", openHelp);
+  }
   el<HTMLButtonElement>("sound-btn").addEventListener("click", () => {
     sound.setEnabled(!sound.enabled);
     el<HTMLButtonElement>("sound-btn").setAttribute(

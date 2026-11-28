@@ -72,6 +72,27 @@ export function affordableHectares(
   return low;
 }
 
+/** Where a production slider's track ends. Cultivate and Fertilize span their
+ * land. Prepare ends at the affordable maximum (at least 1 ha while
+ * unprepared land remains), because all unprepared land would leave the
+ * affordable part only a few pixels wide; the number input still accepts any
+ * amount and reports an overspend. */
+export function sliderMaximum(
+  state: GameState,
+  plan: PlayerPlan,
+  input: ProductionInput,
+  config: GameConfig,
+): number {
+  if (input === "cultivatedHectares")
+    return Math.floor(state.preparedLandHectares);
+  if (input === "fertilizedHectares") return plan.cultivatedHectares;
+  const unprepared = Math.floor(
+    state.arableLandHectares - state.preparedLandHectares,
+  );
+  if (unprepared <= 0) return 0;
+  return Math.max(1, affordableHectares(state, plan, input, config));
+}
+
 export function beginTurn(
   state: GameState,
   plan: PlayerPlan,

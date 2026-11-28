@@ -41,7 +41,6 @@ async function eachScreen(page, check) {
   await check("plan");
   await page.locator("#tech-irrigation").uncheck();
   await page.locator("#plan-prep").fill("0");
-  await page.locator("#suggest-plan-btn").click();
   await page.locator("#confirm-btn").click();
   await expect(page.locator("#allocation")).toBeVisible();
   await check("allocation");
@@ -251,7 +250,6 @@ for (const colorScheme of ["light", "dark"]) {
     };
     await fixture(page);
     check(await measure(), "plan");
-    await page.locator("#suggest-plan-btn").click();
     await page.locator("#confirm-btn").click();
     await expect(page.locator("#allocation")).toBeVisible();
     check(await measure(), "allocation");
@@ -302,13 +300,11 @@ test("at 390 px no label touches the control below it", async ({ page }) => {
   };
   await fixture(page);
   await check("Year 1 plan", production);
-  await page.locator("#suggest-plan-btn").click();
   await page.locator("#confirm-btn").click();
   await expect(page.locator("#allocation")).toBeVisible();
   await check("allocation", ["Keep in Storage"]);
   await page.locator("#allocate-btn").click();
   await expect(page.locator("#report")).toBeVisible();
-  await expect(page.locator("#first-plan")).toBeHidden();
   await check("report and Year 2 plan", production);
 });
 
@@ -318,7 +314,6 @@ test("the chronicle empty state hides once the first Harvest is committed", asyn
   await fixture(page);
   const empty = page.getByText("Your first Harvest will begin the story.");
   await expect(empty).toBeVisible();
-  await page.locator("#suggest-plan-btn").click();
   await page.locator("#confirm-btn").click();
   await expect(page.locator("#allocation")).toBeVisible();
   await expect(empty).toBeHidden();

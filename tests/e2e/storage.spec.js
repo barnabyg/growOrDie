@@ -97,7 +97,10 @@ for (const collapsed of [false, true]) {
     const yearAfter = collapsed ? "1" : "2";
     await page.locator("#allocate-btn").click();
     await expect(page.locator("#stat-year")).toHaveText(yearAfter);
-    await expect(page.locator("#report")).toBeVisible();
+    // After Collapse the Collapse panel replaces the Year report.
+    await expect(
+      page.locator(collapsed ? "#collapse-summary" : "#report"),
+    ).toBeVisible();
     await expect(page.locator("#event-log tbody tr")).toHaveCount(1);
     await expect(page.locator("#confirm-btn")).toBeDisabled();
     if (collapsed) {

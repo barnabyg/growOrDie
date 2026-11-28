@@ -177,7 +177,7 @@ for (const [event, runSeed, color] of [
     await expect(page.locator("#country-green")).toHaveCSS("fill", color);
     await expect(page.locator("#country-svg")).toHaveAttribute(
       "aria-label",
-      "Year 1: 400 of 2,000 ha cultivated (20%). Latest harvest.",
+      "Year 1 harvest: 400 of 2,000 ha cultivated (20%).",
     );
     await resolveHarvest(page);
     await expect(page.locator("#allocation-event")).toHaveText("No event");
@@ -231,8 +231,10 @@ test("production, post-harvest allocation and reload preserve one committed outc
   await expect(page.locator("#stat-year")).toHaveText("2");
   await expect(page.locator("#stat-population")).toHaveText("1,050");
   await expect(page.locator("#stat-storage")).toHaveText("200 t");
-  await expect(page.locator("#country-caption")).toContainText(
-    "Year 1: 400 of 2,000 ha cultivated (20%)",
+  await expect(page.locator("#country-caption")).toHaveText("Year 1 harvest.");
+  await expect(page.locator("#country-svg")).toHaveAttribute(
+    "aria-label",
+    "Year 1 harvest: 400 of 2,000 ha cultivated (20%).",
   );
   await expect(page.locator("#event-log tbody tr")).toHaveCount(1);
   expect(await saved(page)).toEqual(completed);
@@ -700,7 +702,9 @@ test("total famine finishes once, remains collapsed on reload, and restart clear
 }) => {
   await loadFixture(page);
   await resolveHarvest(page, { hectares: 0, fertilizer: 0 });
-  await expect(page.locator("#allocation-famine")).toHaveText("Total famine");
+  await expect(page.locator("#allocation-famine")).toHaveText(
+    /^Total famine · /,
+  );
   await expect(page.locator("#allocation-outcome-lead")).toHaveText(
     "1,000 t shortfall",
   );
@@ -709,7 +713,8 @@ test("total famine finishes once, remains collapsed on reload, and restart clear
   await expect(page.locator("#stat-population")).toHaveText("0");
   await expect(page.locator("#confirm-btn")).toBeDisabled();
   await page.reload();
-  await expect(page.locator("#report-famine")).toHaveText("Total famine");
+  await expect(page.locator("#collapse-cause")).toHaveText(/^Total famine/);
+  await expect(page.locator("#report")).toBeHidden();
   await expect(page.locator("#event-log .famine-tag")).toHaveText(
     "Total famine · Collapse",
   );

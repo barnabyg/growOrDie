@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { storageRangeText } from "../src/storage-range.js";
+import { fixedStorageText, storageRangeText } from "../src/storage-range.js";
 
 const range = {
   minTons: 0,
@@ -76,5 +76,47 @@ describe("Storage range helper", () => {
         budgetLeftCoins: 600,
       }),
     ).toBe("0 t–600 t affordable");
+  });
+});
+
+describe("fixed Storage sentence", () => {
+  it("states surviving old food and the next Budget when there is no Surplus", () => {
+    expect(
+      fixedStorageText({
+        storableTons: 0,
+        keptTons: 73,
+        exportTons: 0,
+        exportIncomeCoins: 0,
+        nextBudgetCoins: 4892,
+      }),
+    ).toBe(
+      "No new food to store this Year. 73 t of old food stays in Storage; next-Year Budget 4,892 coins.",
+    );
+  });
+
+  it("leaves out old food when none must stay", () => {
+    expect(
+      fixedStorageText({
+        storableTons: 0,
+        keptTons: 0,
+        exportTons: 0,
+        exportIncomeCoins: 0,
+        nextBudgetCoins: 4892,
+      }),
+    ).toBe("No Surplus to store this Year. Next-Year Budget 4,892 coins.");
+  });
+
+  it("says the Surplus is exported when the Budget cannot keep any of it", () => {
+    expect(
+      fixedStorageText({
+        storableTons: 600,
+        keptTons: 0,
+        exportTons: 600,
+        exportIncomeCoins: 6000,
+        nextBudgetCoins: 6200,
+      }),
+    ).toBe(
+      "None of the Surplus is affordable to keep this Year. 600 t is exported for 6,000 coins; next-Year Budget 6,200 coins.",
+    );
   });
 });
