@@ -52,6 +52,7 @@ import type {
   PlayerPlan,
   TechnologyId,
   TurnResult,
+  YearReport,
 } from "./types.js";
 import { overspendBlame } from "./overspend.js";
 import { TOLERANCE } from "./tolerance.js";
@@ -899,11 +900,17 @@ let meterAnimation = 0;
 /** Fill the Milestone meter to the target just reached, then reset it and fill
  * to the new value toward the next target. Reduced motion keeps the final state
  * that renderCountry already drew. */
-function celebrateMilestone(from: { value: number; max: number }): void {
+function celebrateMilestone(report: YearReport): void {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const meter = el<HTMLElement>("milestone-meter");
   const progress = el<HTMLProgressElement>("milestone-progress");
   const final = { value: progress.value, max: progress.max };
+  // Fill from the Year's opening Population to the threshold just reached.
+  const reached = CONFIG.startingPopulation * 2 ** (report.milestoneLevel ?? 0);
+  const from = {
+    value: Math.min(report.populationStart, reached),
+    max: reached,
+  };
   const phase = 600; // ms for each of the fill and the refill
   const start = performance.now();
   meter.classList.add("celebrate");
@@ -1006,12 +1013,10 @@ function confirmAllocation(): void {
     result,
   });
   saveFailed = !persist(save);
-  const progress = el<HTMLProgressElement>("milestone-progress");
-  const meterBefore = { value: progress.value, max: progress.max };
   renderReport(result);
   render();
   if (result.report.milestoneLevel !== null && !save.state.collapsed)
-    celebrateMilestone(meterBefore);
+    celebrateMilestone(result.report);
   void sound.play(
     result.report.milestoneLevel !== null
       ? "milestone"
@@ -1188,16 +1193,18 @@ function init(): void {
   }).observe(commitBar);
   // While the in-page commit button is fully on screen the bar would only
   // repeat it, so CSS hides the bar but keeps its reserved height.
+  const FULLY_VISIBLE = 0.99; // tolerates sub-pixel rounding
   const inPageVisible = new Set<Element>();
   const inPageObserver = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
-        if (entry.intersectionRatio >= 0.99) inPageVisible.add(entry.target);
+        if (entry.intersectionRatio >= FULLY_VISIBLE)
+          inPageVisible.add(entry.target);
         else inPageVisible.delete(entry.target);
       }
       commitBar.classList.toggle("in-page-visible", inPageVisible.size > 0);
     },
-    { threshold: [0, 0.99] },
+    { threshold: [0, FULLY_VISIBLE] },
   );
   for (const id of ["confirm-btn", "allocate-btn"])
     inPageObserver.observe(el(id));

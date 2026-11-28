@@ -24,7 +24,8 @@ it. While the in-page Resolve harvest or Finish year button is fully on screen,
 the bar steps aside (an IntersectionObserver hides it without collapsing its
 space, so the reserved padding stays the same and nothing jumps); as soon as
 that button is even partly scrolled out of view, the bar returns with the
-current values and mirrored button. On a short allocation screen whose Finish
+current values and mirrored button. If keyboard focus is on the bar's own
+button, the bar stays so focus is never lost. On a short allocation screen whose Finish
 year button fits in the first screen, the bar therefore stays hidden. The bar is
 not shown at wider widths or after Collapse. Additional browser checks cover mobile dark mode, reduced
 motion and unavailable audio. See [Field journal manual checks](field-journal-ui.md)

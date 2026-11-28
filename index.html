@@ -1608,8 +1608,9 @@
         }
         /* While the in-page commit button is fully visible the bar would
            only repeat it; hiding it this way keeps the reserved padding, so
-           nothing jumps. */
-        .commit-bar.in-page-visible {
+           nothing jumps. A focused bar button stays, so keyboard focus is
+           never lost. */
+        .commit-bar.in-page-visible:not(:focus-within) {
           visibility: hidden;
         }
       }

@@ -170,8 +170,9 @@ A Milestone Year is the one celebration: the report headline names the
 Milestone in gold ("2,000 people — Milestone reached") beside a trophy instead
 of the people icon, the Population change ("+98 people") becomes its context,
 and a gold-outlined banner says it in plain words ("Your population has doubled
-since Year 1.", then quadrupled, then 8-fold). The Milestone meter fills to the
-target just reached and refills toward the next one with a brief gold glow;
+since Year 1.", then quadrupled, then 8-fold). The Milestone meter fills from
+the Year's opening Population to the target just reached, then resets and fills
+toward the next one with a brief gold glow;
 with reduced motion it shows the final value at once. Other Years keep the
 ordinary headline.
 Below the allocation stat row, one
@@ -246,7 +247,7 @@ small screens the
 current decision appears before the compact landscape. The interface follows
 the system's light/dark and reduced-motion settings. Sound starts off. The
 header's Sound toggle keeps the stable label "Sound" and shows its state with
-the icon, an On/Off tag in sentence case (the page has no uppercase text) and
+the icon, an On/Off tag in sentence case like the other labels and
 `aria-pressed`; its setting lasts for the current
 page only.
 
