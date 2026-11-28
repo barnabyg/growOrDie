@@ -43,7 +43,7 @@ _Avoid_: treasury, cash
 
 **Score**: The highest population reached during a run; there is no fixed win condition.
 
-**Milestone**: A celebration triggered each time the population doubles (×2, ×4, ×8… of the starting value).
+**Milestone**: A celebration triggered the first time the population reaches each doubling (×2, ×4, ×8… of the starting value); regaining a doubling after a Famine is not celebrated again.
 
 **Revenue**: What refills the budget each turn: per-capita tax on the population plus income from exports.
 

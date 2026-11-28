@@ -101,7 +101,8 @@ show Population lost since its peak. Owned Technologies add landmarks. The
 caption names the picture (plan preview or which Year's harvest) and leaves the
 hectares to the legend. Score and the next Milestone share one line above a
 population meter; a Milestone marks each doubling of the starting Population
-(2,000, 4,000, 8,000 people…).
+(2,000, 4,000, 8,000 people…), celebrated only the first time it is reached, so
+regrowing past it after a Famine does not celebrate it again.
 
 The header shows the Year, Population with its latest change, Storage and
 Budget, plus a one-line status saying what to do next. Score appears beside the
