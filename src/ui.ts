@@ -157,6 +157,18 @@ function renderPlan(state: GameState): void {
   el<HTMLElement>("plan-fert-yield").textContent = formatDecimal(
     CONFIG.fertilizerYieldMultiplier,
   );
+  text(
+    "orientation-fert-yield",
+    formatDecimal(CONFIG.fertilizerYieldMultiplier),
+  );
+  text(
+    "orientation-fert-price",
+    coinRate(economyRates(state, CONFIG).fertilizer, "ha"),
+  );
+  text(
+    "orientation-growth",
+    `${formatDecimal(CONFIG.populationGrowthRate * 100)}%`,
+  );
   text("plan-seed-price", coinRate(CONFIG.seedCostPerHectare, "ha"));
   el<HTMLElement>("plan-year").textContent = String(state.year);
   const maxHectares = state.preparedLandHectares;
@@ -893,6 +905,15 @@ function confirmAllocation(): void {
   focusPanel(save.state.collapsed ? "collapse-summary" : "report");
 }
 
+/** Open How to play from any screen and move focus to it. */
+function openHelp(): void {
+  const help = el<HTMLDetailsElement>("how-to-play");
+  help.open = true;
+  const summary = help.querySelector<HTMLElement>("summary");
+  summary?.focus({ preventScroll: true });
+  help.scrollIntoView({ block: "nearest" });
+}
+
 // The button that opened the Restart dialog; focus returns there when it closes.
 let restartOpener: HTMLButtonElement | undefined;
 
@@ -1018,6 +1039,9 @@ function init(): void {
     lastPlanChange = "fertilizedHectares";
     updatePlanPreview(save.state);
   });
+  for (const id of ["help-btn", "orientation-help-btn"]) {
+    el<HTMLButtonElement>(id).addEventListener("click", openHelp);
+  }
   el<HTMLButtonElement>("sound-btn").addEventListener("click", () => {
     sound.setEnabled(!sound.enabled);
     el<HTMLButtonElement>("sound-btn").setAttribute(

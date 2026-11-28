@@ -92,15 +92,17 @@ for (const [width, height] of [
     expect(Math.abs(report.left - history.left)).toBeLessThan(1);
     await page.locator("#report-details summary").click();
     await fills("report details", "#confirm-btn");
-    await expect(page.locator(".history-section h2")).toBeInViewport();
+    await expect(
+      page.locator(".history-section h2").filter({ visible: true }),
+    ).toBeInViewport();
     await page.locator("#report-details summary").click();
 
     // How to play opens over the panels instead of moving them.
     const before = await page.locator(".country").boundingBox();
-    await page.getByText("How to play").click();
+    await page.locator("#how-to-play summary").click();
     await expect(page.getByText("Feed your people")).toBeInViewport();
     expect(await page.locator(".country").boundingBox()).toEqual(before);
-    await page.getByText("How to play").click();
+    await page.locator("#how-to-play summary").click();
 
     for (
       let i = 0;

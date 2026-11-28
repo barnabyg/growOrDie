@@ -144,9 +144,19 @@ Harvest, Population change and the Budget carried forward, newest Year first.
 Famine Years are labelled in text (Partial famine, Total famine, plus Collapse)
 with a warning sign as well as colour. Legacy summary-only entries show their
 recorded summary as the Event and Unknown for figures they never stored.
-Before the first Harvest the chronicle says "Your first Harvest will begin the
-story."; that line disappears as soon as a Harvest is committed, including
-while its allocation is still pending.
+Before the first Harvest the empty chronicle holds a short **How this works**
+card instead of its heading: feed everyone and Population grows 5% a Year (a
+shortfall means Famine); fertilizer multiplies Yield ×2 for 3 coins/ha; new land
+and Technologies pay off next Year. The figures come from configuration. It
+ends with "Your first Harvest will begin the story." and a How to play link. On
+desktop it fills the otherwise empty chronicle panel beneath the country; below
+840 px it moves above the plan, within the first screen at 390 px. The card
+disappears as soon as a Harvest is committed, including while its allocation
+is still pending, and the Country chronicle heading returns. A **How to play**
+button in the header beside Sound opens the same footer help, and moves focus
+to it, from the plan, allocation, report and Collapse screens. The help holds
+the game rules; persistence, sound and motion close it in one short "About"
+paragraph.
 
 Informational text is never smaller than 13 px at the default root size
 (`--text-small`). Serif headings and the outcome headline use lining figures,
@@ -367,7 +377,10 @@ during allocation and after a reload, then joins Prepared once the Year ends.
 `tests/e2e/panels.spec.js`
 checks that no tinted container sits inside another on the plan, allocation,
 report and Collapse screens in light and dark mode, that no eyebrow labels
-remain, that each panel shows at most one helper line (counting the allocation
+remain, that a fresh run's How this works card is in the first screen at 390 px
+and fills the chronicle panel at 1,280 px until the first Harvest is committed,
+that the header opens How to play on every screen, that each panel shows at
+most one helper line (counting the allocation
 Storage range) while How to play covers the removed explanations, and that no
 label butts against the Cultivate field at 390 px in Year 2.
 `tests/e2e/polish.spec.js` checks that no visible text

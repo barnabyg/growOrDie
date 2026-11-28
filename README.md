@@ -32,6 +32,11 @@ The server is for local development and binds only to loopback; see
 
 ## Play a Year
 
+A fresh run opens with a three-point **How this works** card where the Country
+chronicle will be (above the plan on a phone); it disappears once the first
+Harvest is committed. **How to play** in the header opens the full rules from
+any screen.
+
 A new run starts with 1,000 people and 400 prepared hectares out of 2,000 arable
 hectares under the default configuration. Each Year has two decisions:
 

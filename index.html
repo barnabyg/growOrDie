@@ -1336,9 +1336,33 @@
       .famine-tag::before {
         content: "\26A0\FE0E  " / "";
       }
-      #empty-history {
+      /* Before the first Harvest the empty chronicle orients a new player. */
+      .history-section:has(> #empty-history:not([hidden])) > h2:first-child {
+        display: none;
+      }
+      #orientation-title {
+        margin-bottom: 0.4rem;
+      }
+      .orientation ul {
+        margin: 0;
+        padding-left: 1.2rem;
+      }
+      .orientation li + li {
+        margin-top: 0.3rem;
+      }
+      .orientation p {
+        margin: 0.6rem 0 0;
         color: var(--muted);
         font-size: var(--text-small);
+      }
+      button.link {
+        border: 0;
+        padding: 0;
+        background: none;
+        color: var(--green);
+        font: inherit;
+        text-decoration: underline;
+        cursor: pointer;
       }
       .help {
         max-width: 1160px;
@@ -1463,6 +1487,9 @@
         }
         .history-section {
           order: 6;
+        }
+        .history-section:has(> #empty-history:not([hidden])) {
+          order: 2;
         }
         #country-svg {
           height: 11rem;
@@ -1959,6 +1986,14 @@
           </div>
         </div>
         <div class="run-actions">
+          <button
+            type="button"
+            class="secondary"
+            id="help-btn"
+            aria-controls="how-to-play"
+          >
+            How to play
+          </button>
           <button
             type="button"
             class="secondary"
@@ -2637,7 +2672,29 @@
       </section>
       <section class="history-section">
         <h2 id="history-title">Country chronicle</h2>
-        <p id="empty-history">Your first Harvest will begin the story.</p>
+        <div class="orientation" id="empty-history">
+          <h2 id="orientation-title">How this works</h2>
+          <ul>
+            <li>
+              Feed everyone and Population grows
+              <span id="orientation-growth"></span> a Year; a shortfall means
+              Famine.
+            </li>
+            <li>
+              Fertilizer multiplies Yield ×<span
+                id="orientation-fert-yield"
+              ></span>
+              for <span id="orientation-fert-price"></span>.
+            </li>
+            <li>New land and Technologies pay off next Year.</li>
+          </ul>
+          <p>
+            Your first Harvest will begin the story.
+            <button type="button" class="link" id="orientation-help-btn">
+              How to play
+            </button>
+          </p>
+        </div>
         <div class="chronicle-scroll">
           <table
             id="event-log"
@@ -3316,7 +3373,7 @@
       </button>
     </aside>
     <footer class="help">
-      <details>
+      <details id="how-to-play">
         <summary>How to play</summary>
         <p>
           Each Year, plan production and investment, then allocate the actual
@@ -3346,10 +3403,13 @@
         </p>
         <p>
           Only new Harvest can be exported; food in Storage never leaves the
-          country. Progress saves after resolving the Harvest and finishing the
-          Year. A resolved Harvest is committed: Reloading resumes the
-          allocation with the same Event. Sound is optional and starts off;
-          motion follows your device's reduced-motion preference.
+          country.
+        </p>
+        <p>
+          About: progress saves after resolving the Harvest and finishing the
+          Year, and reloading resumes a resolved Harvest with the same Event.
+          Sound is optional and starts off; motion follows your device's
+          reduced-motion preference.
         </p>
       </details>
       <div class="run-reset">
