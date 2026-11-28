@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 import { CONFIG } from "../src/config.js";
 import { createNewGame, resolveTurn } from "../src/simulation.js";
 import { isAffordable, planCosts } from "../src/economy.js";
-import { affordableHectares, productionCosts } from "../src/turn.js";
+import {
+  affordableHectares,
+  productionCosts,
+  sliderMaximum,
+} from "../src/turn.js";
 import type { PlayerPlan } from "../src/types.js";
 const calm = {
   ...CONFIG,
@@ -124,5 +128,49 @@ describe("affordable hectares for one production input", () => {
       expect(productionCosts(state, at, CONFIG).affordable).toBe(true);
       expect(productionCosts(state, over, CONFIG).affordable).toBe(false);
     }
+  });
+});
+
+describe("production slider range", () => {
+  const opening: PlayerPlan = {
+    cultivatedHectares: 400,
+    fertilizedHectares: 400,
+    preparedHectares: 0,
+    storeTons: 0,
+  };
+
+  it("ends the Prepare slider at the affordable maximum, not all unprepared land", () => {
+    const state = createNewGame(CONFIG);
+    // 2,000 coins left at 60 coins/ha: 33 ha, not 1,600 ha.
+    expect(sliderMaximum(state, opening, "preparedHectares", CONFIG)).toBe(33);
+  });
+
+  it("keeps at least 1 ha of Prepare track while unprepared land remains", () => {
+    const state = { ...createNewGame(CONFIG), budgetCoins: 2_000 };
+    expect(affordableHectares(state, opening, "preparedHectares", CONFIG)).toBe(
+      0,
+    );
+    expect(sliderMaximum(state, opening, "preparedHectares", CONFIG)).toBe(1);
+    const full = { ...state, preparedLandHectares: 2_000 };
+    expect(sliderMaximum(full, opening, "preparedHectares", CONFIG)).toBe(0);
+  });
+
+  it("never runs past unprepared land", () => {
+    const state = {
+      ...createNewGame(CONFIG),
+      budgetCoins: 1_000_000,
+      preparedLandHectares: 1_990,
+    };
+    expect(sliderMaximum(state, opening, "preparedHectares", CONFIG)).toBe(10);
+  });
+
+  it("leaves Cultivate and Fertilize spanning their land", () => {
+    const state = { ...createNewGame(CONFIG), budgetCoins: 500 };
+    expect(sliderMaximum(state, opening, "cultivatedHectares", CONFIG)).toBe(
+      400,
+    );
+    expect(sliderMaximum(state, opening, "fertilizedHectares", CONFIG)).toBe(
+      400,
+    );
   });
 });

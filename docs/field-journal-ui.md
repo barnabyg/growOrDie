@@ -69,7 +69,12 @@ visible; the full scenario table stays in the Weather scenarios disclosure.
 Cultivate, Fertilize and Prepare each show the most hectares affordable while
 keeping the other current choices, including mandatory Storage upkeep and
 selected Technology; reducing cultivation also reduces fertilization. A red
-band under each slider marks the unaffordable range, which remains reachable.
+band under the Cultivate and Fertilize sliders marks their unaffordable range,
+which remains reachable. The Prepare new land slider ends at the affordable
+maximum (at least 1 ha while unprepared land remains), so its track is usable
+rather than a few pixels of affordable land beside 1,600 ha of red; its number
+input still accepts any amount up to the unprepared land and reports an
+overspend.
 When the plan exceeds the Budget, the overspend message appears under the most
 recently changed input that exceeds its maximum (or under every such input),
 is linked to it for assistive technology, and the summary error remains. When
@@ -201,15 +206,16 @@ set `$env:PORT='0'` before starting and open the printed address.
    Flood destroys 25% of the food in Storage.
 2. Operate production controls by pointer and keyboard. Sliders and number
    inputs should agree; reducing cultivation should also limit fertilization.
-   With the suggested plan, each production input should show its affordable
+   With the opening plan, each production input should show its affordable
    maximum: 400 ha to cultivate, 400 ha to fertilize and 33 ha to prepare.
-   Preparing 100 ha should mark the slider beyond 33 ha in red, show "Over
-   Budget: at most 33 ha is affordable with the rest of this plan." directly
-   below Prepare new land, keep the summary error and disable Resolve. A screen
-   reader should announce that message with the preparation input, and the
-   slider should still reach 1,600 ha. The preparation note should say the new
+   The Prepare slider should run from 0 to 33 ha with no red band, and arrow
+   keys should move it by 1 ha. Typing 100 ha in its number input should show
+   "Over Budget: at most 33 ha is affordable with the rest of this plan."
+   directly below Prepare new land, keep the summary error and disable
+   Resolve. A screen reader should announce that message with the preparation
+   input. The preparation note should say the new
    land is available next year. Reset preparation to zero before continuing;
-   the inline message should disappear. Still with the suggested plan, select
+   the inline message should disappear. Still with the opening plan, select
    High-yield seeds: its card should read "Over Budget by 1,000 coins", no
    production field should show a message, the summary error should remain and
    Resolve should be disabled. A screen reader should announce the message with

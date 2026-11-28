@@ -203,8 +203,16 @@ test("production inputs show the affordable maximum and an inline overspend mess
     page
       .locator(`#${id}-range`)
       .evaluate((node) => node.style.getPropertyValue("--affordable"));
-  expect(Number(await affordableShare("plan-prep"))).toBeCloseTo(33 / 1600, 5);
+  // The Prepare slider spans only the affordable hectares, so none of its
+  // track is drawn as unaffordable; the number input still accepts more.
+  await expect(prepSlider).toHaveAttribute("max", "33");
+  await expect(page.locator("#plan-prep")).toHaveAttribute("max", "1600");
+  expect(Number(await affordableShare("plan-prep"))).toBe(1);
   expect(Number(await affordableShare("plan-hectares"))).toBe(1);
+  await prepSlider.press("End");
+  await expect(page.locator("#plan-prep")).toHaveValue("33");
+  await prepSlider.press("ArrowLeft");
+  await expect(page.locator("#plan-prep")).toHaveValue("32");
   await expect(page.locator("#plan-prep-error")).toBeHidden();
 
   await page.locator("#plan-prep").fill("100");
@@ -232,10 +240,8 @@ test("production inputs show the affordable maximum and an inline overspend mess
   await expect(page.locator("#plan-error")).toBeVisible();
   await expect(page.locator("#confirm-btn")).toBeDisabled();
 
-  // The slider still reaches the unaffordable range.
-  await prepSlider.press("End");
-  await expect(page.locator("#plan-prep")).toHaveValue("1600");
-  await expect(inline).toBeVisible();
+  // The slider's range does not shrink to the over-Budget entry.
+  await expect(prepSlider).toHaveAttribute("max", "33");
 
   await page.locator("#plan-prep").fill("0");
   await expect(inline).toBeHidden();

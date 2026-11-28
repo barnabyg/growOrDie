@@ -22,6 +22,7 @@ import {
   beginTurn,
   finishTurn,
   productionCosts,
+  sliderMaximum,
 } from "./turn.js";
 import type { ProductionInput } from "./turn.js";
 import { economyRates } from "./economy.js";
@@ -251,7 +252,9 @@ function updatePlanPreview(state: GameState): void {
       input.value = String(value);
     }
     const slider = el<HTMLInputElement>(`${id}-slider`);
-    slider.max = input.max;
+    slider.max = String(
+      sliderMaximum(state, plan, PRODUCTION_INPUTS[id], CONFIG),
+    );
     slider.value = String(value);
   }
 
