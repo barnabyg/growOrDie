@@ -233,8 +233,6 @@
         border-radius: 999px;
         padding: 0 0.45rem;
         font-size: var(--text-small);
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
         border: 1px solid var(--border);
         color: var(--muted);
       }
@@ -1380,10 +1378,16 @@
       .event-log tbody th {
         font-weight: 600;
       }
+      /* Event Years stand out; ordinary Years keep "No event" for screen
+         readers but in quieter text. */
       .event-log tr.drought .event-cell,
       .event-log tr.flood .event-cell,
       .event-log tr.priceShock .event-cell {
-        color: var(--gold);
+        color: var(--gold-ink);
+        font-weight: 600;
+      }
+      .event-log tr.none .event-cell {
+        color: var(--muted);
       }
       .event-log .unknown {
         color: var(--muted);
@@ -1999,6 +2003,10 @@
             d="M5 21 20 6M10 16C5 17 3 13 4 10c4 0 7 2 6 6Zm4-4c-5 1-7-3-6-6 4 0 7 2 6 6Zm4-4c-4 1-6-3-5-6 4 0 6 2 5 6ZM10 16c-1-5 3-7 6-6 0 4-2 7-6 6Zm4-4c-1-5 3-7 6-6 0 4-2 7-6 6Z"
           />
         </symbol>
+        <symbol id="icon-calendar" viewBox="0 0 24 24">
+          <rect x="3.5" y="5" width="17" height="16" rx="2" />
+          <path d="M3.5 10h17M8 3v4m8-4v4" />
+        </symbol>
         <symbol id="icon-people" viewBox="0 0 24 24">
           <circle cx="9" cy="7" r="3" />
           <path
@@ -2101,7 +2109,10 @@
       </div>
       <div class="stats">
         <div class="stat">
-          <span class="label">Year</span
+          <span class="label"
+            ><svg class="icon" aria-hidden="true">
+              <use href="#icon-calendar" /></svg
+            >Year</span
           ><span class="value" id="stat-year"></span>
         </div>
         <div class="stat">
@@ -2836,7 +2847,7 @@
               <use id="report-hero-icon" href="#icon-people" />
             </svg>
             <h2 id="report-title">
-              Year <span id="report-year"></span> report
+              Report · Year <span id="report-year"></span>
             </h2>
           </div>
           <!-- One compact line while planning: the header already shows
@@ -2922,7 +2933,7 @@
         </section>
         <section id="production" aria-labelledby="plan-title">
           <div class="section-heading">
-            <h2 id="plan-title">Plan — Year <span id="plan-year"></span></h2>
+            <h2 id="plan-title">Plan · Year <span id="plan-year"></span></h2>
           </div>
           <div class="planning-grid">
             <div class="production-fields">

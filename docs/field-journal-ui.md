@@ -122,12 +122,15 @@ How to play: a Milestone marks each doubling of the starting Population
 (2,000, 4,000, 8,000 people and so on), not a doubling of the current one.
 
 The resource header answers where you are and what you have: Year, Population
-with the latest Year's change, Storage and Budget. A one-line status describes
+with the latest Year's change, Storage and Budget, each label with its own
+small gold icon (a calendar for Year). A one-line status describes
 the next action; there is no step indicator, because the turn has only two
 decisions and the active panel already shows which one is due. Score sits with
 the Milestone meter and the export price with the allocation results. Headings
 and captions avoid repeating the current Year, so it appears at most twice on
-screen. During allocation, one "Opening values" note marks the header values as
+screen. Panel headings that name a Year share one form, the panel name, a middle
+dot and the Year once: "Plan · Year 1", "Allocate harvest · Year 1" and
+"Report · Year 1". During allocation, one "Opening values" note marks the header values as
 this Year's opening resources. The allocation panel shows the actual outcome,
 then one live result sentence, for example "Export 600 t for 6,000 coins ·
 upkeep 0 coins → next-Year Budget 12,200 coins", which updates as Storage
@@ -157,7 +160,7 @@ remaining figures sit in a stat row at a readable size: Harvest, Consumption,
 Surplus and export price, on one line at 1,280 px and in two even columns on a
 phone. The Population transition joins the Famine outcome beneath the headline
 ("No famine · 1,000 → 1,050") rather than repeating the headline as a stat. While
-planning, the Year report ("Year 6 report") is a compact strip rather than a
+planning, the Year report ("Report · Year 6") is a compact strip rather than a
 second set of resources: one wrapping line with the headline, the Famine
 outcome and the Event with its icon, then the details disclosure. Population,
 Storage and Budget stay in the header and the peak is the country panel's
@@ -187,7 +190,9 @@ is left mostly empty; after Collapse the Collapse panel replaces the report. Sma
 keep their order. It is a compact table of Year, Event,
 Harvest, Population change and the Budget carried forward, newest Year first.
 Famine Years are labelled in text (Partial famine, Total famine, plus Collapse)
-with a warning sign as well as colour. Legacy summary-only entries show their
+with a warning sign as well as colour. Event Years (Drought, Flood, price
+shock) are bold gold, while ordinary Years keep the text "No event" in quieter
+muted text, so screen readers still hear it but the eye finds the Events. Legacy summary-only entries show their
 recorded summary as the Event and Unknown for figures they never stored.
 Before the first Harvest the empty chronicle holds a short **How this works**
 card instead of its heading: feed everyone and Population grows 5% a Year (a
@@ -241,7 +246,8 @@ small screens the
 current decision appears before the compact landscape. The interface follows
 the system's light/dark and reduced-motion settings. Sound starts off. The
 header's Sound toggle keeps the stable label "Sound" and shows its state with
-the icon, an On/Off tag and `aria-pressed`; its setting lasts for the current
+the icon, an On/Off tag in sentence case (the page has no uppercase text) and
+`aria-pressed`; its setting lasts for the current
 page only.
 
 ## Manual checks
@@ -350,7 +356,8 @@ set `$env:PORT='0'` before starting and open the printed address.
    uppercase eyebrow, and How to play should explain fertilizer, the forecast,
    Storage upkeep, Technologies and exports. After a few Years, the Country
    chronicle table should list the newest Year first, label any Famine Year in
-   text with a warning sign, and fit at 320 px; with doubled text it may scroll
+   text with a warning sign, show Event Years in bold gold with "No event"
+   muted on ordinary Years, and fit at 320 px; with doubled text it may scroll
    inside its own box but never widens the page.
 8. On a fresh run the chronicle shows "Your first Harvest will begin the
    story."; resolve a Harvest and the line should be gone during allocation,
@@ -452,8 +459,10 @@ from the digit glyphs' ink, not the computed style), that number inputs are
 not darker than their panel in light mode and have a border of at
 least 3:1 against it in light and dark mode, that no label row touches the
 next control below it at 390 px on the plan, allocation and report screens,
-and that the chronicle's empty state hides once a Harvest is committed, across
-a reload. Existing game, persistence
+that the chronicle's empty state hides once a Harvest is committed, across
+a reload, that every header stat carries an icon, that Year headings use the
+"· Year N" form and the Sound tag is not uppercased, and that ordinary chronicle
+Years are muted and lighter than Event Years while keeping "No event". Existing game, persistence
 and layout checks remain in place.
 Run `npm.cmd run verify` for the canonical full gate.
 

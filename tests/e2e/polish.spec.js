@@ -324,3 +324,79 @@ test("the chronicle empty state hides once the first Harvest is committed", asyn
   await expect(empty).toBeHidden();
   await expect(page.locator("#event-log tbody tr")).toHaveCount(1);
 });
+
+test("header stats, headings, chronicle Events and the Sound tag share one style", async ({
+  page,
+}) => {
+  await fixture(page);
+  // Every header stat, Year included, carries an icon.
+  const stats = page.locator(".stats .stat");
+  await expect(stats).toHaveCount(4);
+  for (const stat of await stats.all()) {
+    await expect(stat.locator(".label > svg.icon")).toHaveCount(1);
+  }
+  await expect(page.locator(".stats .stat").first()).toContainText("Year");
+
+  // Headings name the Year once, after a middle dot.
+  await expect(page.locator("#plan-title")).toHaveText("Plan · Year 1");
+  await page.locator("#confirm-btn").click();
+  await expect(page.locator("#allocation-title")).toHaveText(
+    "Allocate harvest · Year 1",
+  );
+  await page.locator("#allocate-btn").click();
+  await expect(page.locator("#report-title")).toHaveText("Report · Year 1");
+  await expect(page.locator("#plan-title")).toHaveText("Plan · Year 2");
+
+  // The Sound tag is sentence case like every other label.
+  await expect(page.locator("#sound-state")).toHaveCSS(
+    "text-transform",
+    "none",
+  );
+  expect(await page.locator("#sound-state").innerText()).toBe("Off");
+});
+
+test("ordinary Years are quieter than Event Years in the chronicle", async ({
+  page,
+}) => {
+  // Two legacy chronicle entries: a Drought Year and an ordinary one.
+  await page.goto(origin);
+  await page.evaluate(async () => {
+    const { newSave, persist } = await import("/dist/persistence.js");
+    const save = newSave(5);
+    save.state.year = 3;
+    save.eventLog = [
+      { year: 1, event: "drought", summary: "Drought" },
+      { year: 2, event: "none", summary: "No event" },
+    ];
+    persist(save);
+  });
+  await page.reload();
+  const cell = (type) =>
+    page.locator(`#event-log tbody tr.${type} .event-cell`).first();
+  await expect(cell("none")).toHaveText("No event");
+  await expect(cell("drought")).toBeVisible();
+  const style = (locator) =>
+    locator.evaluate((node) => {
+      const { color, fontWeight } = getComputedStyle(node);
+      return { color, fontWeight: Number(fontWeight) };
+    });
+  const [ordinary, event, muted] = await Promise.all([
+    style(cell("none")),
+    style(cell("drought")),
+    page.evaluate(() => {
+      const probe = document.createElement("span");
+      probe.style.color = "var(--muted)";
+      document.body.append(probe);
+      const { color } = getComputedStyle(probe);
+      probe.remove();
+      return color;
+    }),
+  ]);
+  expect(ordinary.color).toBe(muted);
+  expect(event.color).not.toBe(muted);
+  expect(event.fontWeight).toBeGreaterThan(ordinary.fontWeight);
+  // The ordinary label stays in the accessibility tree.
+  await expect(
+    page.getByRole("cell", { name: "No event" }).first(),
+  ).toBeVisible();
+});

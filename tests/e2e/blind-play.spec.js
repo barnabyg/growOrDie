@@ -40,7 +40,7 @@ test("the player sees the plan's controls and not the run-ending ones", async ({
   await startRun(page, origin, 5);
   const screen = await readScreen(page);
   expect(screen).toMatchObject({ year: 1, phase: "plan" });
-  expect(screen.text).toContain('heading "Plan — Year 1"');
+  expect(screen.text).toContain('heading "Plan · Year 1"');
   const ids = screen.controls.map((control) => control.id);
   expect(ids).toEqual(
     expect.arrayContaining([
