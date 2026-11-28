@@ -73,6 +73,22 @@ test("a live forecast makes the initial shortfall visible and previews do not al
   expect(await stored(page)).toBe(before);
 });
 
+test("land prepared this Year shows as arriving during allocation and after reload", async ({
+  page,
+}) => {
+  await fixture(page, { state: { budgetCoins: 20000 } });
+  const prepared = page.locator("#land-prepared");
+  await expect(prepared).toHaveText("400 ha");
+  await page.locator("#plan-prep").fill("136");
+  await page.locator("#confirm-btn").click();
+  await expect(page.locator("#allocate-btn")).toBeVisible();
+  await expect(prepared).toHaveText("400 ha (+136 ha next Year)");
+  await page.reload();
+  await expect(prepared).toHaveText("400 ha (+136 ha next Year)");
+  await page.locator("#allocate-btn").click();
+  await expect(prepared).toHaveText("536 ha");
+});
+
 const barBox = async (page, id) =>
   page.locator(`#${id}`).evaluate((node) => {
     const { x, width } = node.getBoundingClientRect();

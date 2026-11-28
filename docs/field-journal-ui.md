@@ -77,7 +77,10 @@ hectares; they do not introduce separate fields to manage. Each legend swatch
 is drawn like its land: planted rows (tinted by drought or flood), furrowed
 soil for prepared hectares, and rough pasture with trees for unprepared hectares,
 which clear as land is prepared. The parcels narrow towards the village for
-perspective, and a partial parcel's drawn area is exactly its share. Dark mode
+perspective, and a partial parcel's drawn area is exactly its share. From the
+moment a plan that prepares land is resolved until the next Year, the legend's
+Prepared figure also shows the land arriving, for example **400 ha (+136 ha
+next Year)**; a reload during allocation keeps the same wording. Dark mode
 shows the same country at night. Each house
 stands for up to 500 people; faded houses show Population lost since its peak,
 and the caption says so when any appear. The landmark line below the Milestone
@@ -335,7 +338,10 @@ pointer). `tests/e2e/country.spec.js` checks that legend swatches match the
 drawn land and weather tint, faded houses are explained, a reload starts no
 landscape transitions, and the desktop chronicle sits beneath the country,
 with columns that end within 400 px of each other on every screen;
-`tests/landscape.test.ts` covers the house counts. `tests/e2e/panels.spec.js`
+`tests/landscape.test.ts` covers the house counts. `tests/e2e/journal.spec.js`
+checks that land prepared this Year shows as arriving in the Prepared figure
+during allocation and after a reload, then joins Prepared once the Year ends.
+`tests/e2e/panels.spec.js`
 checks that no tinted container sits inside another on the plan, allocation,
 report and Collapse screens in light and dark mode, that no eyebrow labels
 remain, that each panel shows at most one helper line (counting the allocation
