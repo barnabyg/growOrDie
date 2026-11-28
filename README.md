@@ -118,7 +118,7 @@ Year report each lead with one headline: the Population change (such as
 **+50 people**), or the shortfall in tons during Famine, followed by the Famine
 outcome in words. Allocation states the Event once beneath it, and the other
 figures share one readable stat row. While planning, the Year report is a
-compact strip (headline, Famine outcome, Event and, after a fall, the Peak)
+compact strip (headline, Famine outcome and Event)
 because the header already shows Population, Storage and Budget. Detailed accounting is under **Harvest, Event & Budget details**.
 Earlier outcomes remain in the **Country chronicle**, a table of Year, Event,
 Harvest, Population change and Budget, newest first, with Famine Years labelled

@@ -156,10 +156,10 @@ phone. The Population transition joins the Famine outcome beneath the headline
 ("No famine · 1,000 → 1,050") rather than repeating the headline as a stat. While
 planning, the Year report ("Year 6 report") is a compact strip rather than a
 second set of resources: one wrapping line with the headline, the Famine
-outcome, the Event with its icon and, only when Population has fallen below it,
-the Peak, then the details disclosure. Population, Storage and Budget stay in
-the header, so the strip repeats none of its figures and stays within about two
-lines at 1,280 px.
+outcome and the Event with its icon, then the details disclosure. Population,
+Storage and Budget stay in the header and the peak is the country panel's
+Score, so the strip repeats none of their figures and stays within about two
+lines at 1,280 px; on a phone it still comes before the plan.
 Below the allocation stat row, one
 line writes the Surplus as a sum of every term so it can be checked: Harvest
 plus opening Storage, less any Storage lost to a Flood and Consumption (for

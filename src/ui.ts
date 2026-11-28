@@ -716,11 +716,6 @@ function renderReport(result: TurnResult): void {
     milestoneEl.hidden = true;
   }
 
-  text("report-peak", formatCount(state.highestPopulation));
-  // Peak only adds information once Population has fallen below it; otherwise
-  // it repeats the header's Population.
-  el<HTMLElement>("report-peak-item").hidden =
-    state.highestPopulation === state.population;
   el<HTMLElement>("report-pop-change").textContent =
     populationTransition(report);
 

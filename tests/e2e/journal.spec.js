@@ -958,46 +958,49 @@ test("the plan looks one Year ahead: next Year's Consumption and the land needed
   );
 });
 
-test("while planning the Year report is a compact strip that repeats no header figure", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
-  // A Famine Year leaves Population below its peak, so Peak is worth showing.
-  await fixture(page, {
-    state: { population: 1100, highestPopulation: 1300 },
+for (const width of [1280, 390]) {
+  test(`at ${width}px while planning the Year report is a compact strip that repeats no figure`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    // A Famine Year leaves Population below its peak.
+    await fixture(page, {
+      state: { population: 1100, highestPopulation: 1300 },
+    });
+    await page.locator("#plan-hectares").fill("300");
+    await page.locator("#plan-fertilizer").fill("0");
+    await page.locator("#confirm-btn").click();
+    await page.locator("#allocate-btn").click();
+    await expect(page.locator("#report-title")).toHaveText("Year 1 report");
+    const strip = page.locator("#report-headline");
+    await expect(page.locator("#report-event-summary")).not.toBeEmpty();
+    const figures = (value) => value.match(/\d[\d,]*/g) ?? [];
+    // Neither the header's resources nor the country panel's Score (the peak)
+    // are repeated in the strip.
+    const elsewhere = [
+      ...figures(await page.locator("#stat-population").textContent()),
+      ...figures(await page.locator("#stat-storage").textContent()),
+      ...figures(await page.locator("#stat-budget").textContent()),
+      ...figures(await page.locator("#milestone-score").textContent()),
+    ];
+    const stripFigures = figures(await strip.innerText());
+    expect(stripFigures.length).toBeGreaterThan(0);
+    expect(stripFigures.filter((figure) => elsewhere.includes(figure))).toEqual(
+      [],
+    );
+    const plan = await page.locator("#plan-title").boundingBox();
+    const box = await strip.boundingBox();
+    if (width === 1280) {
+      const lineHeight = await page
+        .locator("#report-famine")
+        .evaluate((node) => node.getBoundingClientRect().height);
+      expect(box.height).toBeLessThanOrEqual(2.5 * lineHeight);
+    } else {
+      // A phone keeps the strip before the plan.
+      expect(box.y).toBeLessThan(plan.y);
+    }
   });
-  await page.locator("#plan-hectares").fill("300");
-  await page.locator("#plan-fertilizer").fill("0");
-  await page.locator("#confirm-btn").click();
-  await page.locator("#allocate-btn").click();
-  await expect(page.locator("#report-title")).toHaveText("Year 1 report");
-  const strip = page.locator("#report-headline");
-  await expect(page.locator("#report-peak")).toHaveText("1,300");
-  await expect(page.locator("#report-stats")).toBeHidden();
-  const lineHeight = await page
-    .locator("#report-famine")
-    .evaluate((node) => node.getBoundingClientRect().height);
-  expect((await strip.boundingBox()).height).toBeLessThanOrEqual(
-    2.5 * lineHeight,
-  );
-  const figures = (value) => value.match(/\d[\d,]*/g) ?? [];
-  const header = [
-    ...figures(await page.locator("#stat-population").textContent()),
-    ...figures(await page.locator("#stat-storage").textContent()),
-    ...figures(await page.locator("#stat-budget").textContent()),
-  ];
-  const stripFigures = figures(await strip.innerText());
-  expect(stripFigures.length).toBeGreaterThan(0);
-  expect(stripFigures.filter((figure) => header.includes(figure))).toEqual([]);
-
-  // When Population is at its peak, Peak would repeat the header and is left out.
-  await fixture(page);
-  await page.locator("#confirm-btn").click();
-  await page.locator("#allocate-btn").click();
-  await expect(page.locator("#report-peak-item")).toBeHidden();
-  const ordinary = figures(await strip.innerText());
-  expect(ordinary).toEqual(["50"]);
-});
+}
 
 for (const width of [1280, 390]) {
   test(`at ${width}px the allocation screen states each outcome figure once`, async ({
