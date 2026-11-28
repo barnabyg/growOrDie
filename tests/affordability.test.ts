@@ -185,4 +185,20 @@ describe("production slider range", () => {
     expect(affordableAmount(broke, plan, "settlers", config)).toBe(0);
     expect(sliderMaximum(broke, plan, "settlers", config)).toBe(1);
   });
+
+  it("ends the Land reclamation slider at the affordable hectares once the land is full", () => {
+    // 20,000 - 800 seeds - 1,200 fertilizer = 18,000 coins: 120 ha at 150.
+    const full = {
+      ...createNewGame(CONFIG),
+      arableLandHectares: 400,
+      budgetCoins: 20_000,
+    };
+    const plan = { ...opening, fertilizedHectares: 400 };
+    const config = { ...CONFIG, landReclamationCostPerHectare: 150 };
+    expect(affordableAmount(full, plan, "reclaimedHectares", config)).toBe(120);
+    expect(sliderMaximum(full, plan, "reclaimedHectares", config)).toBe(120);
+    const open = { ...full, arableLandHectares: 2_000 };
+    expect(affordableAmount(open, plan, "reclaimedHectares", config)).toBe(0);
+    expect(sliderMaximum(open, plan, "reclaimedHectares", config)).toBe(0);
+  });
 });

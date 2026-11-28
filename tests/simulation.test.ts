@@ -1537,3 +1537,86 @@ describe("resolveTurn — Civic upkeep", () => {
     expect(result.report.budgetCarryOverCoins).toBe(-500);
   });
 });
+
+describe("resolveTurn — Land reclamation", () => {
+  const reclaiming = { ...CONFIG, landReclamationCostPerHectare: 150 };
+  const fullLand = baselineState({
+    population: 1_000,
+    arableLandHectares: 400,
+    preparedLandHectares: 400,
+    budgetCoins: 30_000,
+  });
+  const plan: PlayerPlan = {
+    cultivatedHectares: 400,
+    fertilizedHectares: 400,
+    preparedHectares: 0,
+    storeTons: 0,
+  };
+
+  it("charges the price and adds Arable, prepared land at Year end once the land is full", () => {
+    const result = resolveTurn(
+      fullLand,
+      { ...plan, reclaimedHectares: 100 },
+      5,
+      reclaiming,
+    );
+    expect(result.report.reclamationCostCoins).toBe(15_000);
+    expect(result.report.reclaimedHectares).toBe(100);
+    expect(result.state.arableLandHectares).toBe(500);
+    expect(result.state.preparedLandHectares).toBe(500);
+    expect(result.report.budgetSpentCoins).toBe(2_000 + 15_000);
+  });
+
+  it("adds the land even in a Famine Year", () => {
+    const result = resolveTurn(
+      fullLand,
+      { ...plan, fertilizedHectares: 0, reclaimedHectares: 10 },
+      12345,
+      reclaiming,
+    );
+    expect(result.report.famine).toBe("partial");
+    expect(result.state.arableLandHectares).toBe(410);
+  });
+
+  it("is closed while unprepared Arable land remains", () => {
+    const result = resolveTurn(
+      baselineState({ budgetCoins: 30_000 }),
+      { ...plan, reclaimedHectares: 100 },
+      5,
+      reclaiming,
+    );
+    expect(result.report.reclamationCostCoins).toBe(0);
+    expect(result.report.reclaimedHectares).toBe(0);
+    expect(result.state.arableLandHectares).toBe(2_000);
+  });
+
+  it("floors fractional hectares and ignores negative ones", () => {
+    const fractional = resolveTurn(
+      fullLand,
+      { ...plan, reclaimedHectares: 10.7 },
+      5,
+      reclaiming,
+    );
+    expect(fractional.report.reclaimedHectares).toBe(10);
+    expect(fractional.report.reclamationCostCoins).toBe(1_500);
+    const negative = resolveTurn(
+      fullLand,
+      { ...plan, reclaimedHectares: -5 },
+      5,
+      reclaiming,
+    );
+    expect(negative.report.reclamationCostCoins).toBe(0);
+    expect(negative.state.arableLandHectares).toBe(400);
+  });
+
+  it("rejects reclamation the Budget cannot pay", () => {
+    expect(() =>
+      resolveTurn(
+        fullLand,
+        { ...plan, reclaimedHectares: 1_000 },
+        5,
+        reclaiming,
+      ),
+    ).toThrow("budget");
+  });
+});

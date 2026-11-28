@@ -19,6 +19,7 @@ export interface PlayerPlan {
   storeTons: number; // how much of this Turn's Surplus to keep in Storage; the rest auto-exports
   purchaseTechnologies?: TechnologyId[]; // one-off Technologies bought this Turn; their effects start next Turn
   settlers?: number; // newcomers funded by Settlement this Turn; they join at Year end only without Famine
+  reclaimedHectares?: number; // Land reclamation this Turn, once all Arable land is prepared; Arable and prepared from the next Turn
 }
 
 export type TechnologyId =
@@ -59,7 +60,9 @@ export interface YearReport {
   settlementCostCoins?: number; // Settlement paid this Turn; absent in reports saved before Settlement existed
   settlersArrived?: number; // newcomers who joined at Year end (0 in a Famine Year)
   civicUpkeepCoins?: number; // Civic upkeep paid this Turn for people above the founding population
-  budgetSpentCoins: number; // everything deducted from this Turn's Budget (seeds + fertilizer + land prep + Settlement + Civic upkeep + storage upkeep + Technologies)
+  reclamationCostCoins?: number; // Land reclamation paid this Turn; absent in reports saved before Land reclamation existed
+  reclaimedHectares?: number; // hectares reclaimed this Turn, Arable and prepared from the next Turn
+  budgetSpentCoins: number; // everything deducted from this Turn's Budget (seeds + fertilizer + land prep + Land reclamation + Settlement + Civic upkeep + storage upkeep + Technologies)
   budgetRevenueCoins: number; // tax + export income refilling next Turn's Budget
   budgetCarryOverCoins: number; // unspent balance carried into next Turn
 }

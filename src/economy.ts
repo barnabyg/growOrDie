@@ -42,15 +42,18 @@ export function planCosts(
   );
   const upkeep = storageTons * rates.upkeep;
   const settlement = settlerCount(plan) * config.settlementCostPerPerson;
+  const reclamation =
+    reclaimableHectares(state, plan) * config.landReclamationCostPerHectare;
   const civic = civicUpkeep(state, config);
   const production =
-    seeds + fertilizer + preparation + technologies + settlement;
+    seeds + fertilizer + preparation + technologies + settlement + reclamation;
   return {
     seeds,
     fertilizer,
     preparation,
     technologies,
     settlement,
+    reclamation,
     civic,
     upkeep,
     production,
@@ -62,6 +65,25 @@ export function planCosts(
 export function settlerCount(plan: Pick<PlayerPlan, "settlers">): number {
   const settlers = plan.settlers ?? 0;
   return Number.isFinite(settlers) ? Math.max(0, Math.floor(settlers)) : 0;
+}
+
+/** True once every Arable hectare is prepared, which opens Land reclamation. */
+export function landIsFull(
+  state: Pick<GameState, "arableLandHectares" | "preparedLandHectares">,
+): boolean {
+  return state.preparedLandHectares >= state.arableLandHectares;
+}
+
+/** Whole hectares a plan reclaims: none while unprepared Arable land remains;
+ * fractions are floored and negatives ignored. */
+export function reclaimableHectares(
+  state: Pick<GameState, "arableLandHectares" | "preparedLandHectares">,
+  plan: Pick<PlayerPlan, "reclaimedHectares">,
+): number {
+  const hectares = plan.reclaimedHectares ?? 0;
+  return landIsFull(state) && Number.isFinite(hectares)
+    ? Math.max(0, Math.floor(hectares))
+    : 0;
 }
 
 /** This Turn's mandatory Civic upkeep: only people above the founding

@@ -2,6 +2,7 @@ import {
   economyRates,
   isAffordable,
   planCosts,
+  reclaimableHectares,
   settlerCount,
 } from "./economy.js";
 import { createRng } from "./rng.js";
@@ -108,6 +109,10 @@ export function resolveTurn(
       state.arableLandHectares - state.preparedLandHectares,
     ),
   );
+
+  // Land reclamation opens once all Arable land is prepared; like preparation,
+  // the new hectares are cultivable from the next Turn, whatever the weather.
+  const reclaimedHectares = reclaimableHectares(state, plan);
 
   // Technologies are one-off purchases: the cost hits this Turn's Budget, but every
   // effect applies from the following Turn — all effects below read the previously
@@ -250,6 +255,7 @@ export function resolveTurn(
       fertilizedHectares,
       preparedHectares,
       settlers,
+      reclaimedHectares,
     },
     storageTons,
     config,
@@ -289,6 +295,8 @@ export function resolveTurn(
     settlementCostCoins: costs.settlement,
     settlersArrived,
     civicUpkeepCoins: costs.civic,
+    reclamationCostCoins: costs.reclamation,
+    reclaimedHectares,
     event,
     storageDestroyedTons,
     exportTons,
@@ -305,8 +313,9 @@ export function resolveTurn(
     highestPopulation: Math.max(state.highestPopulation, populationEnd),
     collapsed: collapseCause !== null,
     collapseCause,
-    arableLandHectares: state.arableLandHectares,
-    preparedLandHectares: state.preparedLandHectares + preparedHectares,
+    arableLandHectares: state.arableLandHectares + reclaimedHectares,
+    preparedLandHectares:
+      state.preparedLandHectares + preparedHectares + reclaimedHectares,
     storageTons,
     budgetCoins: revenueCoins + carryOverCoins,
     worldPrice: nextWorldPrice,

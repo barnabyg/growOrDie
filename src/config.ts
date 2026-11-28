@@ -37,6 +37,7 @@ export interface GameConfig {
   fertilizerWorksCostMultiplier: number; // fertilizer cost multiplier with Fertilizer works owned
   civicUpkeepPerPerson: number; // mandatory coins per person above the founding (starting) population, charged each Turn at commitment
   settlementCostPerPerson: number; // coins per newcomer funded by Settlement
+  landReclamationCostPerHectare: number; // coins per hectare of Land reclamation, open once all Arable land is prepared
 }
 
 export const CONFIG: GameConfig = {
@@ -81,6 +82,7 @@ export const CONFIG: GameConfig = {
   fertilizerWorksCostMultiplier: 0.5,
   civicUpkeepPerPerson: 3,
   settlementCostPerPerson: 200,
+  landReclamationCostPerHectare: 150,
 };
 
 // All four event probabilities are authoritative. Accept ordinary floating-point

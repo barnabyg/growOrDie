@@ -12,6 +12,7 @@ import type {
   TurnResult,
 } from "./types.js";
 import { TOLERANCE } from "./tolerance.js";
+import { reclaimableHectares } from "./economy.js";
 
 export const SAVE_KEY = "growOrDie.save.v1";
 export const SAVE_VERSION = 1;
@@ -191,11 +192,14 @@ function isYearReport(value: unknown): value is YearReport {
   ];
   if (!nonnegative.every((key) => isFiniteNumber(raw[key]) && raw[key] >= 0))
     return false;
-  // Reports saved before Settlement and Civic upkeep existed omit these fields.
+  // Reports saved before Settlement, Civic upkeep and Land reclamation existed
+  // omit these fields.
   const optional = [
     "settlementCostCoins",
     "settlersArrived",
     "civicUpkeepCoins",
+    "reclamationCostCoins",
+    "reclaimedHectares",
   ];
   if (
     !optional.every(
@@ -203,7 +207,9 @@ function isYearReport(value: unknown): value is YearReport {
         raw[key] === undefined || (isFiniteNumber(raw[key]) && raw[key] >= 0),
     ) ||
     (raw.settlersArrived !== undefined &&
-      !Number.isInteger(raw.settlersArrived))
+      !Number.isInteger(raw.settlersArrived)) ||
+    (raw.reclaimedHectares !== undefined &&
+      !Number.isInteger(raw.reclaimedHectares))
   )
     return false;
   return (
@@ -245,14 +251,19 @@ function parsePending(value: unknown, opening: GameState): PendingTurn | null {
   ];
   if (!planFields.every((key) => isFiniteNumber(plan[key]) && plan[key] >= 0))
     return null;
-  if (
-    plan.settlers !== undefined &&
-    (!isFiniteNumber(plan.settlers) || plan.settlers < 0)
-  )
-    return null;
+  for (const key of ["settlers", "reclaimedHectares"])
+    if (
+      plan[key] !== undefined &&
+      (!isFiniteNumber(plan[key]) || plan[key] < 0)
+    )
+      return null;
   const settlers = Math.floor(Number(plan.settlers ?? 0));
   const arrived = report.settlersArrived ?? 0;
   if (arrived !== (report.famine === "none" ? settlers : 0)) return null;
+  const reclaimed = reclaimableHectares(opening, {
+    reclaimedHectares: Number(plan.reclaimedHectares ?? 0),
+  });
+  if ((report.reclaimedHectares ?? 0) !== reclaimed) return null;
   if (
     Number(plan.cultivatedHectares) > opening.preparedLandHectares ||
     Number(plan.fertilizedHectares) > Number(plan.cultivatedHectares) ||
@@ -303,7 +314,8 @@ function parsePending(value: unknown, opening: GameState): PendingTurn | null {
     report.storageUpkeepCoins +
     report.technologyCostCoins +
     (report.settlementCostCoins ?? 0) +
-    (report.civicUpkeepCoins ?? 0);
+    (report.civicUpkeepCoins ?? 0) +
+    (report.reclamationCostCoins ?? 0);
   const expectedMinimum = Math.max(
     0,
     opening.storageTons - report.storageDestroyedTons - report.consumptionTons,
@@ -321,9 +333,11 @@ function parsePending(value: unknown, opening: GameState): PendingTurn | null {
   )
     return null;
   if (
-    state.arableLandHectares !== opening.arableLandHectares ||
+    state.arableLandHectares !== opening.arableLandHectares + reclaimed ||
     state.preparedLandHectares !==
-      opening.preparedLandHectares + Math.floor(Number(plan.preparedHectares))
+      opening.preparedLandHectares +
+        Math.floor(Number(plan.preparedHectares)) +
+        reclaimed
   )
     return null;
   if (
