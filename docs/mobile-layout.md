@@ -65,7 +65,7 @@ being edited or the How to play footer. At 1280 px and normal
 text size, expect the country beside the planning panels, with the Country
 chronicle directly beneath the country instead of an empty left column. While
 planning after a completed Year, the Year report spans both columns above the
-country and the plan; after Collapse it stays beneath the Collapse summary.
+country and the plan; after Collapse the Collapse panel replaces it.
 `tests/e2e/country.spec.js` checks that arrangement on the plan, allocation,
 report and Collapse screens, and that the two columns end within 400 px of each
 other on every one of them.
@@ -83,8 +83,8 @@ three columns: Your country on the left, with the landscape taking all the
 height its panel has left; the current decision in the middle; and the latest
 Year report above the Country chronicle on the right. The plan splits into two
 columns: production and the food outlook, then Technologies, the spending summary
-and Resolve harvest. After Collapse, its summary and the final report take the
-middle column. How to play and Restart run share a slim footer, and How to play
+and Resolve harvest. After Collapse, its summary, with the final Year's
+details disclosure, takes the middle column. How to play and Restart run share a slim footer, and How to play
 opens over the panels rather than moving them.
 
 Anything that outgrows its share of the window, such as an expanded disclosure,

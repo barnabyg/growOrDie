@@ -149,8 +149,7 @@ second set of resources: one wrapping line with the headline, the Famine
 outcome, the Event with its icon and, only when Population has fallen below it,
 the Peak, then the details disclosure. Population, Storage and Budget stay in
 the header, so the strip repeats none of its figures and stays within about two
-lines at 1,280 px; after Collapse the full stat row (Population, Peak, Storage
-and Budget) returns because the header no longer tells the final Year's story.
+lines at 1,280 px.
 Below the allocation stat row, one
 line writes the Surplus as a sum of every term so it can be checked: Harvest
 plus opening Storage, less any Storage lost to a Flood and Consumption (for
@@ -163,7 +162,7 @@ instead; see [the responsive layout notes](mobile-layout.md#full-screen-layout-o
 Previous years remain in the Country chronicle, which continues the country
 column beneath the landscape on desktop. While planning, the latest Year report
 spans both desktop columns above the country and the plan, so neither column
-is left mostly empty; after Collapse the report follows the Collapse summary. Small screens
+is left mostly empty; after Collapse the Collapse panel replaces the report. Small screens
 keep their order. It is a compact table of Year, Event,
 Harvest, Population change and the Budget carried forward, newest Year first.
 Famine Years are labelled in text (Partial famine, Total famine, plus Collapse)
@@ -206,8 +205,10 @@ summary states the cause in the final Year's food figures, for example
 Population fell from 1,277 to 273, below half the starting 1,000.", or, for a
 total famine, that no one could be fed. Stored food is the opening Storage that
 survived any flood. The final Year's Event appears only when one occurred. The
-run length in Years and the Score follow; Milestone progress is hidden because
-there is nothing left to plan. Restart run is a danger-styled action at the
+run length in Years and the Score follow, then the final Year's **Harvest,
+Event & Budget details** disclosure; the Year report panel itself is hidden, so
+only the Collapse panel and the chronicle describe the final Year. Milestone
+progress is hidden because there is nothing left to plan. Restart run is a danger-styled action at the
 foot of the page, away from routine controls. It and Collapse's Start a new run
 open the same in-page confirmation dialog, which states that the current run
 (its Year and Population, any chronicle and any Harvest awaiting allocation)

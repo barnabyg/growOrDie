@@ -660,7 +660,9 @@ function updateAllocationPreview(): void {
 function renderReport(result: TurnResult): void {
   const { report, state } = result;
   const section = el<HTMLElement>("report");
-  section.hidden = !!save.pendingTurn;
+  // After Collapse the Collapse panel tells the final Year; only the report's
+  // details disclosure moves there (see renderCollapse).
+  section.hidden = !!save.pendingTurn || state.collapsed;
   section.classList.toggle("famine", report.famine !== "none");
   if (el<HTMLElement>("report-year").textContent !== String(report.year)) {
     el<HTMLDetailsElement>("report-details").open = false;
@@ -673,10 +675,6 @@ function renderReport(result: TurnResult): void {
     "href",
     `#icon-${eventIcon(report.event)}`,
   );
-  // While planning the header shows Population, Storage and Budget; the full
-  // stat row returns after Collapse, when the header no longer tells the
-  // story of the final Year.
-  el<HTMLElement>("report-stats").hidden = !state.collapsed;
   el<HTMLElement>("report-harvest").textContent = tons(report.harvestTons);
   el<HTMLElement>("report-consumption").textContent = tons(
     report.consumptionTons,
@@ -699,14 +697,11 @@ function renderReport(result: TurnResult): void {
     milestoneEl.hidden = true;
   }
 
-  text("report-population-summary", populationTransition(report));
   text("report-peak", formatCount(state.highestPopulation));
   // Peak only adds information once Population has fallen below it; otherwise
   // it repeats the header's Population.
   el<HTMLElement>("report-peak-item").hidden =
-    !state.collapsed && state.highestPopulation === state.population;
-  text("report-storage-summary", tons(state.storageTons));
-  text("report-budget-summary", coins(state.budgetCoins));
+    state.highestPopulation === state.population;
   el<HTMLElement>("report-pop-change").textContent =
     populationTransition(report);
 
@@ -734,11 +729,15 @@ function renderReport(result: TurnResult): void {
 
 function renderCollapse(state: GameState): void {
   const section = el<HTMLElement>("collapse-summary");
+  // The final Year's detailed accounting sits beneath Run length and Score.
+  const details = el<HTMLDetailsElement>("report-details");
   if (!state.collapsed) {
     section.hidden = true;
+    el<HTMLElement>("report").append(details);
     return;
   }
   section.hidden = false;
+  section.insertBefore(details, el("collapse-restart-btn"));
   const summary = collapseSummary(save, CONFIG.startingPopulation);
   text("collapse-cause", summary.cause);
   text("collapse-event", summary.event);

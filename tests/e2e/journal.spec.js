@@ -728,9 +728,19 @@ test("Collapse replaces planning and supports a confirmed restart without losing
   expect(await stored(page)).toBe(collapsed);
   await page.reload();
   await expect(page.locator("#production")).toBeHidden();
-  await page.locator("#report-details summary").click();
-  await expect(page.locator("#report-famine")).toHaveText("Total famine");
+  // Only the Collapse panel and the chronicle describe the final Year; its
+  // detailed accounting moves into the Collapse panel's disclosure.
+  await expect(page.locator("#report")).toBeHidden();
+  const details = page.locator("#collapse-summary #report-details");
+  await expect(details).toBeVisible();
+  await expect(page.locator("#collapse-summary")).toHaveText(
+    /Final Score[\s\S]*Harvest, Event & Budget details[\s\S]*Start a new run/,
+  );
+  await details.locator("summary").click();
   await expect(page.locator("#report-available")).toBeVisible();
+  await expect(page.locator("#report-pop-change")).toHaveText(
+    "1,000 → 0 (-1,000)",
+  );
   await page.locator("#collapse-restart-btn").click();
   await page.locator("#restart-confirm-btn").click();
   await expect(page.locator("#production")).toBeVisible();

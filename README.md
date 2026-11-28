@@ -125,7 +125,8 @@ in text. Collapse replaces planning
 with a run summary and a confirmed **Start a new run** action. The summary
 states the cause using the final Year's Harvest, stored food and Consumption,
 names the final Year's Event only when one occurred, and gives the run length in
-Years and the Score; Milestone progress is hidden. The header keeps the final
+Years and the Score, with the final Year's detailed accounting in a
+disclosure beneath; the Year report and Milestone progress are hidden. The header keeps the final
 Year played. On mobile, the
 current decision appears before a compact landscape, and a bar pinned to the
 bottom of the screen keeps the food balance, Budget after the plan and

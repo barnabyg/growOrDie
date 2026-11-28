@@ -97,7 +97,8 @@ test("plan, allocation, report, chronicle and Collapse never show raw identifier
   await page.locator("#confirm-btn").click();
   await page.locator("#allocate-btn").click();
   await expect(page.locator("#collapse-summary")).toBeVisible();
-  await expect(page.locator("#report-famine")).toHaveText("Total famine");
+  await expect(page.locator("#collapse-cause")).toHaveText(/^Total famine/);
+  await page.locator("#collapse-summary #report-details summary").click();
   await expectCleanCopy(page, "Collapse");
 });
 

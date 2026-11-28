@@ -711,7 +711,8 @@ test("total famine finishes once, remains collapsed on reload, and restart clear
   await expect(page.locator("#stat-population")).toHaveText("0");
   await expect(page.locator("#confirm-btn")).toBeDisabled();
   await page.reload();
-  await expect(page.locator("#report-famine")).toHaveText("Total famine");
+  await expect(page.locator("#collapse-cause")).toHaveText(/^Total famine/);
+  await expect(page.locator("#report")).toBeHidden();
   await expect(page.locator("#event-log .famine-tag")).toHaveText(
     "Total famine · Collapse",
   );

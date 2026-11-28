@@ -281,7 +281,7 @@ test("on desktop the chronicle continues the country column and no column is lef
     await page.locator("#allocate-btn").click();
   }
   await expect(page.locator("#collapse-summary")).toBeVisible();
-  await expect(page.locator("#report")).toBeVisible();
+  await expect(page.locator("#report")).toBeHidden();
   await columns("Collapse", { wideReport: false });
 });
 
