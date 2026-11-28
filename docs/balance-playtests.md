@@ -303,3 +303,48 @@ Compared with the #26 study:
   Growth's population. Final Budget is still not part of the
   Score, so this is a dominated strategy rather than a balance failure; a
   player who ignores Settlement meets the #26 late game.
+
+### Blind play
+
+Three blind play runs on 28 November 2026 (`gpt-6-luna`, prompt
+`blind-player-v2`, 30 Years each) used seed 5, the seed of the #102 run, and
+seeds 43 and 2026. The #102 run used `blind-player-v1`, so its "learned"
+answers are not compared here; its plan and Budget are.
+
+| Seed | Peak population | Population at Year 31 | Budget at Year 31 | Years 11–30 with a new Settlement amount | Last Settlement | Famine after Year 10                      |
+| ---: | --------------: | --------------------: | ----------------: | ---------------------------------------: | --------------: | ----------------------------------------- |
+|    5 |          10,940 |                10,940 |           199,332 |                                       10 |         Year 20 | Partial Famines in Years 25 and 26        |
+|   43 |          11,345 |                11,345 |          190,991¹ |                                       14 |         Year 26 | None; Year 31 forecasts Drought shortfall |
+| 2026 |          10,597 |                 9,450 |           232,508 |                                       10 |         Year 28 | Year 29 Drought: 10,597 → 9,000 people    |
+
+¹ Carry-over of 145,611 coins plus 45,380 coins of tax; the player kept all of
+Year 30's surplus, so there was no export income.
+
+The #102 run on seed 5 reached 4,324 people with 2,236,376 coins and changed
+nothing in its plan after Year 10. Now every run chose a new number of
+newcomers in 10–14 of Years 11–30, weighing it against the food outlook and
+the Budget, and every run chose Storage amounts against Drought and Flood
+forecasts in the last ten Years. Populations near what 2,000 ha can feed made
+Droughts cost people again.
+
+Findings:
+
+- **Cash piles up again once the land is full.** Settlement stops when next
+  Year's Harvest cannot feed more people, around Year 20–28. From then on tax
+  still exceeds Civic upkeep (4 against 3 coins a person), exports add more,
+  and the Budget grows again. Every run ended above 100,000 coins at Year 31,
+  about a tenth of the #102 run's Budget but above the ADR's target. The
+  deterministic study policies stay under it on average because they keep a
+  fixed cash reserve and settle up to the land's limit every Year.
+- **Old food is eaten first, and that surprised a player.** In seed 2026 the
+  player kept 5,115 t in Year 27, then chose to keep no new surplus in Year
+  28, expecting the old reserve to stay. Because Consumption draws on opening
+  Storage before the new Harvest, the reserve was gone, and the Year 29
+  Drought caused a Famine. This is existing behaviour, but the late game now
+  makes it matter.
+- **Budget arithmetic at allocation was hard to follow.** The same player could
+  not reconcile next Year's Budget with spending and carry-over because the
+  allocation screen does not show tax revenue on its own.
+- **Players asked whether the weather scenarios include owned Technologies**
+  (seed 5) and to separate this Year's surplus allocation from Storage carried
+  over (seed 43).
