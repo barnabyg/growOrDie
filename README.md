@@ -135,7 +135,8 @@ Year played. On mobile, the
 current decision appears before a compact landscape, and a bar pinned to the
 bottom of the screen keeps the food balance, Budget after the plan and
 **Resolve harvest** in view while planning (Storage kept, next-Year Budget and
-**Finish year** while allocating). Optional synthesized sound
+**Finish year** while allocating); it steps aside while the in-page button
+is on screen. Optional synthesized sound
 starts off in every tab; the header's **Sound** toggle shows On or Off and can
 mute it immediately. Animations respect reduced motion. See
 [interface checks](docs/field-journal-ui.md) for manual examples.

@@ -29,6 +29,11 @@ async function fixture(page, { runSeed = 5, state = {} } = {}) {
 }
 
 const bar = (page) => page.locator("#commit-bar");
+// Scroll the in-page commit button out of view so the bar shows, then commit.
+async function commitFromBar(page) {
+  await page.evaluate(() => scrollTo(0, 0));
+  await barButton(page).click();
+}
 const barButton = (page) => page.locator("#commit-bar-btn");
 const barValues = (page) => page.locator("#commit-bar dd");
 const barLabels = (page) => page.locator("#commit-bar dt");
@@ -92,7 +97,7 @@ test("on a phone the pinned bar tracks the plan and allocation and commits each 
   await page.locator("#plan-prep").fill("0");
   await expect(barButton(page)).toBeEnabled();
 
-  await barButton(page).click();
+  await commitFromBar(page);
   await expect(page.locator("#allocation")).toBeVisible();
   await expect(barLabels(page)).toHaveText([
     "Storage kept",
@@ -118,7 +123,7 @@ test("on a phone the pinned bar tracks the plan and allocation and commits each 
   await page.locator("#store-min-btn").click();
   await expect(barButton(page)).toBeEnabled();
 
-  await barButton(page).click();
+  await commitFromBar(page);
   await expect(page.locator("#report")).toBeVisible();
   await expect(page.locator("#stat-population")).toHaveText("1,050");
   await expect(barLabels(page)).toHaveText(["Food", "Budget after plan"]);
@@ -170,8 +175,8 @@ test("the bar is absent on desktop and after Collapse", async ({ page }) => {
     i++
   ) {
     await page.locator("#plan-hectares").fill("0");
-    await barButton(page).click();
-    await barButton(page).click();
+    await page.locator("#confirm-btn").click();
+    await page.locator("#allocate-btn").click();
   }
   await expect(page.locator("#collapse-summary")).toBeVisible();
   await expect(bar(page)).toBeHidden();
@@ -179,4 +184,57 @@ test("the bar is absent on desktop and after Collapse", async ({ page }) => {
     () => getComputedStyle(document.body).paddingBottom,
   );
   expect(padding).toBe("0px");
+});
+
+// Scroll so the element sits fully on screen just above the viewport bottom.
+const scrollIntoFullView = (page, id) =>
+  page.locator(`#${id}`).evaluate((node) => {
+    const box = node.getBoundingClientRect();
+    scrollBy(0, box.bottom - innerHeight + 8);
+  });
+
+test("the bar steps aside while the in-page commit button is on screen", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await fixture(page);
+  const padding = () =>
+    page.evaluate(() => getComputedStyle(document.body).paddingBottom);
+  let reserved = await padding();
+  expect(reserved).not.toBe("0px");
+
+  // Planning: Resolve harvest fully on screen hides the bar; scrolling back up
+  // brings it back with the same mirrored state.
+  await scrollIntoFullView(page, "confirm-btn");
+  await expect(bar(page)).toBeHidden();
+  await expect(barButton(page)).toBeHidden();
+  expect(await padding()).toBe(reserved);
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect(bar(page)).toBeVisible();
+  await expectMirrors(page, "confirm-btn");
+
+  // Half the in-page button on screen still leaves the bar in place.
+  await page.locator("#confirm-btn").evaluate((node) => {
+    const box = node.getBoundingClientRect();
+    scrollBy(0, box.top + box.height / 2 - innerHeight);
+  });
+  await expect(bar(page)).toBeVisible();
+
+  // Committing from the in-page button works while the bar is hidden.
+  await scrollIntoFullView(page, "confirm-btn");
+  await expect(bar(page)).toBeHidden();
+  await page.locator("#confirm-btn").click();
+  await expect(page.locator("#allocation")).toBeVisible();
+
+  // Allocating: the same for Finish year. The bar's values are shorter here,
+  // so it reserves its own height.
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect(bar(page)).toBeVisible();
+  reserved = await padding();
+  await expectMirrors(page, "allocate-btn");
+  await scrollIntoFullView(page, "allocate-btn");
+  await expect(bar(page)).toBeHidden();
+  expect(await padding()).toBe(reserved);
+  await commitFromBar(page);
+  await expect(page.locator("#report")).toBeVisible();
 });

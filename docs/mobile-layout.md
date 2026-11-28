@@ -20,7 +20,13 @@ button exactly: the same label (including the shortfall warning text), warning
 style and disabled state, and it commits the same decision. The page reserves
 the bar's measured height as bottom padding and scroll padding, so the last
 content can scroll clear of it and an input receiving focus is scrolled above
-it. The bar is not shown at wider widths or after Collapse. Additional browser checks cover mobile dark mode, reduced
+it. While the in-page Resolve harvest or Finish year button is fully on screen,
+the bar steps aside (an IntersectionObserver hides it without collapsing its
+space, so the reserved padding stays the same and nothing jumps); as soon as
+that button is even partly scrolled out of view, the bar returns with the
+current values and mirrored button. On a short allocation screen whose Finish
+year button fits in the first screen, the bar therefore stays hidden. The bar is
+not shown at wider widths or after Collapse. Additional browser checks cover mobile dark mode, reduced
 motion and unavailable audio. See [Field journal manual checks](field-journal-ui.md)
 for the current interface. The issue reproduction below describes the earlier
 presentation and the regression checks it established.
@@ -45,7 +51,9 @@ span the viewport bottom without overflowing or taking half the screen during
 planning, allocation and the report; it must be absent at 1,280 px and after
 Collapse. `tests/e2e/commit-bar.spec.js` checks live values, mirrored disabled
 and warning states, committing from the bar, uncovered focused inputs and page
-end at 390 px. `tests/e2e/polish.spec.js` checks at 390 px that no label row
+end at 390 px, and that the bar hides while the in-page commit button is fully
+visible (with unchanged bottom padding) and returns when it scrolls out, on
+both the plan and allocation screens. `tests/e2e/polish.spec.js` checks at 390 px that no label row
 touches the control below it on the plan, allocation and report screens, and
 that no visible text renders below 13 px. The test operates labelled inputs and buttons through a seeded run.
 Fresh-screen screenshots at 390 and 1280 px were visually inspected on
@@ -61,7 +69,9 @@ cultivation until Collapse. Expect readable labels, costs, benefits, reports, an
 buttons without horizontal page scrolling or clipped text. Below 840 px, the
 pinned bar should follow every production and Storage change, match the
 in-page button's label, colour and disabled state, and never hide the input
-being edited or the How to play footer. At 1280 px and normal
+being edited or the How to play footer. Scroll to the end of the plan: once
+Resolve harvest is fully visible the bar should disappear without the page
+jumping, and reappear when you scroll back up; the same applies to Finish year. At 1280 px and normal
 text size, expect the country beside the planning panels, with the Country
 chronicle directly beneath the country instead of an empty left column. While
 planning after a completed Year, the Year report spans both columns above the

@@ -1186,6 +1186,21 @@ function init(): void {
       `${Math.ceil(commitBar.getBoundingClientRect().height)}px`,
     );
   }).observe(commitBar);
+  // While the in-page commit button is fully on screen the bar would only
+  // repeat it, so CSS hides the bar but keeps its reserved height.
+  const inPageVisible = new Set<Element>();
+  const inPageObserver = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.intersectionRatio >= 0.99) inPageVisible.add(entry.target);
+        else inPageVisible.delete(entry.target);
+      }
+      commitBar.classList.toggle("in-page-visible", inPageVisible.size > 0);
+    },
+    { threshold: [0, 0.99] },
+  );
+  for (const id of ["confirm-btn", "allocate-btn"])
+    inPageObserver.observe(el(id));
   el<HTMLButtonElement>("restart-btn").addEventListener("click", restart);
   el<HTMLButtonElement>("collapse-restart-btn").addEventListener(
     "click",
