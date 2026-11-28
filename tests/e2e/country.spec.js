@@ -284,3 +284,44 @@ test("on desktop the chronicle continues the country column and no column is lef
   await expect(page.locator("#report")).toBeVisible();
   await columns("Collapse", { wideReport: false });
 });
+
+test("the country panel states each figure once and labels the Score", async ({
+  page,
+}) => {
+  await fixture(page);
+  const hectareFigures = async (selector) =>
+    (await page.locator(selector).textContent()).match(/[\d,]+ ha/g) ?? [];
+  const check = async (screen) => {
+    const legend = await hectareFigures(".land-legend");
+    const caption = await hectareFigures("#country-caption");
+    expect(
+      caption.filter((figure) => legend.includes(figure)),
+      screen,
+    ).toEqual([]);
+    await expect(page.locator("#country-svg"), screen).toHaveAttribute(
+      "aria-label",
+      /ha cultivated \(\d+%\)/,
+    );
+  };
+  await check("plan");
+  await expect(page.locator(".milestone-title")).toHaveText(
+    "Score 1,000·Next Milestone 2,000 people",
+  );
+  await expect(page.locator("#country-svg").locator("..")).not.toContainText(
+    "Population doubles",
+  );
+  await expect(page.locator("#milestone-progress")).toHaveAttribute(
+    "aria-valuetext",
+    "1,000 of 2,000 people",
+  );
+  await page.locator("#plan-prep").fill("10");
+  await check("plan with land being prepared");
+  await page.locator("#plan-prep").fill("0");
+  await page.locator("#confirm-btn").click();
+  await check("allocation");
+  await page.locator("#allocate-btn").click();
+  await check("report");
+  await expect(page.locator("footer.help")).toContainText(
+    "A Milestone marks each doubling of your starting Population: 2,000, 4,000, 8,000 people",
+  );
+});

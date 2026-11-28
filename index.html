@@ -689,6 +689,7 @@
       }
       .milestone-title {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         gap: 0.4rem;
         color: var(--gold);
@@ -1714,9 +1715,6 @@
           margin-top: 0.6rem;
           padding-top: 0.6rem;
         }
-        .milestone-progress .preview {
-          margin-bottom: 0;
-        }
         .country-technologies {
           margin-top: 0.3rem;
         }
@@ -2660,14 +2658,17 @@
           <span class="milestone-title"
             ><svg class="icon" aria-hidden="true">
               <use href="#icon-trophy" /></svg
-            >Next Milestone: <strong id="milestone-target"></strong></span
+            ><span>Score <strong id="milestone-score"></strong></span
+            ><span aria-hidden="true">·</span
+            ><span
+              >Next Milestone
+              <strong id="milestone-target"></strong></span></span
           ><progress
             id="milestone-progress"
             aria-label="Population toward the next Milestone"
             value="0"
             max="1"
           ></progress>
-          <p class="preview" id="milestone-caption"></p>
         </div>
         <p class="country-technologies" id="country-technologies"></p>
       </section>
@@ -3388,7 +3389,8 @@
         </p>
         <p>
           Meeting Consumption grows Population. Famine reduces it. Score is your
-          peak Population; every doubling earns a Milestone. Collapse ends the
+          peak Population. A Milestone marks each doubling of your starting
+          Population: 2,000, 4,000, 8,000 people and so on. Collapse ends the
           run below half the starting Population. There is no fixed winning
           Population.
         </p>

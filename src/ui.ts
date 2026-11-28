@@ -775,19 +775,40 @@ function renderCountry(state: GameState, preview?: PlayerPlan): void {
     preview ? "none" : (last?.event ?? "none"),
     population,
   );
-  const caption = preview
-    ? `Plan preview: ${formatCount(cultivated ?? 0)} of ${formatCount(state.arableLandHectares)} ha cultivated (${Math.round(fraction * 100)}%).${preview.preparedHectares > 0 ? ` ${hectares(preview.preparedHectares)} of new land available next Year.` : ""}`
+  // The caption says only what the legend cannot: which picture this is, land
+  // arriving next Year and faded houses. The hectares stay in the legend; the
+  // landscape's accessible label keeps the cultivated share.
+  const picture = preview
+    ? "Plan preview"
     : cultivated === undefined
       ? year === undefined
-        ? "No harvest resolved yet."
-        : `Year ${year}: cultivation was not recorded in this legacy save.`
-      : `${save.pendingTurn ? "This Year" : `Year ${year}`}: ${formatCount(cultivated)} of ${formatCount(state.arableLandHectares)} ha cultivated (${Math.round(fraction * 100)}%). Latest harvest.`;
-  const village =
-    villageHouses(population, state.highestPopulation).faded > 0
-      ? `${caption} Faded houses show Population lost since its peak.`
-      : caption;
-  el<HTMLElement>("country-caption").textContent = village;
-  el<SVGElement>("country-svg").setAttribute("aria-label", village);
+        ? "No harvest resolved yet"
+        : `Year ${year}: cultivation was not recorded in this legacy save`
+      : save.pendingTurn
+        ? "This Year's harvest"
+        : `Year ${year} harvest`;
+  const share =
+    cultivated === undefined
+      ? ""
+      : `: ${formatCount(cultivated)} of ${formatCount(state.arableLandHectares)} ha cultivated (${Math.round(fraction * 100)}%)`;
+  const notes = [
+    ...(preview && preview.preparedHectares > 0
+      ? [
+          `${hectares(preview.preparedHectares)} of new land available next Year.`,
+        ]
+      : []),
+    ...(villageHouses(population, state.highestPopulation).faded > 0
+      ? ["Faded houses show Population lost since its peak."]
+      : []),
+  ];
+  el<HTMLElement>("country-caption").textContent = [
+    `${picture}.`,
+    ...notes,
+  ].join(" ");
+  el<SVGElement>("country-svg").setAttribute(
+    "aria-label",
+    [`${picture}${share}.`, ...notes].join(" "),
+  );
   text(
     "land-cultivated",
     cultivated === undefined ? "Unknown" : hectares(cultivated),
@@ -818,16 +839,13 @@ function renderCountry(state: GameState, preview?: PlayerPlan): void {
   // Milestone progress is a planning aid; the Collapse summary carries the Score.
   el<HTMLElement>("milestone-meter").hidden = state.collapsed;
   text("milestone-target", `${formatCount(threshold)} people`);
+  text("milestone-score", formatCount(state.highestPopulation));
   const progress = el<HTMLProgressElement>("milestone-progress");
   progress.max = threshold;
   progress.value = Math.min(population, threshold);
   progress.setAttribute(
     "aria-valuetext",
     `${formatCount(population)} of ${formatCount(threshold)} people`,
-  );
-  text(
-    "milestone-caption",
-    `Population doubles at each Milestone · Score ${formatCount(state.highestPopulation)}`,
   );
   const landmarks = el<HTMLElement>("country-technologies");
   landmarks.hidden = state.ownedTechnologies.length === 0;

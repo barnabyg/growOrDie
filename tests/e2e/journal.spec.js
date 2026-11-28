@@ -65,8 +65,13 @@ test("a fresh run opens on the viable plan, a live forecast shows the shortfall 
   await expect(page.locator("#land-cultivated")).toHaveText("0 ha");
   await page.locator("#plan-hectares").fill("125");
   await expect(page.locator("#plan-hectares-slider")).toHaveValue("125");
-  await expect(page.locator("#country-caption")).toContainText(
-    "Plan preview: 125",
+  // The caption names the picture; the hectares stay in the legend and the
+  // landscape's accessible label.
+  await expect(page.locator("#country-caption")).toHaveText("Plan preview.");
+  await expect(page.locator("#land-cultivated")).toHaveText("125 ha");
+  await expect(page.locator("#country-svg")).toHaveAttribute(
+    "aria-label",
+    "Plan preview: 125 of 2,000 ha cultivated (6%).",
   );
   await page.locator("#plan-prep").fill("100");
   await expect(page.locator("#plan-error")).toBeVisible();
@@ -822,7 +827,7 @@ test("a doubling celebrates a Milestone and advances the next population goal", 
   await page.locator("#allocate-btn").click();
   await expect(page.locator("#milestone-banner")).toBeVisible();
   await expect(page.locator("#milestone-banner")).toContainText("×2");
-  await expect(page.locator("#milestone-caption")).toContainText("Score 2,048");
+  await expect(page.locator("#milestone-score")).toHaveText("2,048");
   await expect(page.locator("#milestone-target")).toHaveText("4,000 people");
   await page.reload();
   await expect(page.locator("#milestone-target")).toHaveText("4,000 people");
@@ -903,9 +908,7 @@ for (const width of [390, 1280]) {
     await expect(labels).toHaveText(primary);
     await expect(page.locator("#stat-population-change")).toHaveText("");
     await expect(page.locator(".turn-steps")).toHaveCount(0);
-    await expect(page.locator("#milestone-caption")).toContainText(
-      "Score 1,000",
-    );
+    await expect(page.locator("#milestone-score")).toHaveText("1,000");
     expect(await visibleYearMentions(page, 1)).toBeLessThanOrEqual(2);
     await page.locator("#confirm-btn").click();
     await expect(page.locator("#stats-note")).toBeVisible();

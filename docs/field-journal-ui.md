@@ -108,7 +108,16 @@ meter appears only once a Technology is owned. Loading or reloading shows the sa
 country without animating; later changes still animate unless reduced motion is
 set. Editing production shows a labelled planning preview. Allocation and
 completed reports show the actual resolved year; older saves without
-cultivation data say Unknown.
+cultivation data say Unknown. The caption says only what the legend cannot:
+whether the picture is the plan preview, this Year's harvest or the Year N
+harvest, new land arriving next Year while it is being prepared, and the
+faded-houses note. Hectare figures appear only in the legend; the landscape's
+accessible label still states the cultivated share, for example "Year 1
+harvest: 400 of 2,000 ha cultivated (20%).". Score is its own labelled value
+beside the Milestone meter ("Score 1,000 · Next Milestone 2,000 people"); the
+meter's accessible value text is unchanged, and the Milestone rule lives in
+How to play: a Milestone marks each doubling of the starting Population
+(2,000, 4,000, 8,000 people and so on), not a doubling of the current one.
 
 The resource header answers where you are and what you have: Year, Population
 with the latest Year's change, Storage and Budget. A one-line status describes
@@ -379,7 +388,10 @@ Turn wording appear on plan, allocation, report, chronicle or Collapse screens.
 `tests/e2e/layout.spec.js` also checks that shortcut actions render as bordered
 chips with AA contrast in light and dark mode, distinct hover and dashed
 disabled states, and targets of at least 24 px (fine pointer) or 44 px (coarse
-pointer). `tests/e2e/country.spec.js` checks that legend swatches match the
+pointer). `tests/e2e/country.spec.js` checks that no hectare figure appears
+in both the caption and the legend on the plan, allocation and report screens,
+that the landscape's label keeps the cultivated share, that Score is a labelled
+value beside the Milestone, and that legend swatches match the
 drawn land and weather tint, faded houses are explained, a reload starts no
 landscape transitions, and the desktop chronicle sits beneath the country,
 with columns that end within 400 px of each other on every screen;
