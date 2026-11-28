@@ -116,6 +116,11 @@ function foodBalance(
 }
 
 // Screen-reader text spells the unit out; a lone "t" may be read as a letter.
+/** A count of Settlement newcomers, e.g. "1 newcomer" or "30 newcomers". */
+function newcomers(n: number): string {
+  return `${formatCount(n)} ${n === 1 ? "newcomer" : "newcomers"}`;
+}
+
 function spokenTons(n: number): string {
   return `${formatCount(n)} tons`;
 }
@@ -204,6 +209,9 @@ function renderPlan(state: GameState): void {
   const prepInput = productionInput("plan-prep");
   prepInput.max = String(maxPrep);
   prepInput.value = "0";
+  // Settlement is a one-Year choice: every plan starts with nobody settling.
+  productionInput("plan-settle").value = "0";
+  text("plan-settle-price", coinRate(CONFIG.settlementCostPerPerson, "person"));
 
   const owned = new Set(state.ownedTechnologies);
   for (const id of TECHNOLOGY_IDS) {
@@ -238,6 +246,10 @@ function readPlanInputs(state: GameState): PlayerPlan {
   const preparedHectares = !Number.isFinite(rawPrep)
     ? 0
     : Math.max(0, Math.min(Math.floor(rawPrep), maxPrep));
+  const rawSettlers = Number(productionInput("plan-settle").value);
+  const settlers = !Number.isFinite(rawSettlers)
+    ? 0
+    : Math.max(0, Math.floor(rawSettlers));
   // Only unowned Technologies can be purchased this Turn.
   const purchaseTechnologies = TECHNOLOGY_IDS.filter(
     (id) =>
@@ -250,6 +262,7 @@ function readPlanInputs(state: GameState): PlayerPlan {
     preparedHectares,
     storeTons: 0,
     purchaseTechnologies,
+    settlers,
   };
 }
 
@@ -263,7 +276,7 @@ function updatePlanPreview(state: GameState): void {
     fertilizerInput.value = String(plan.fertilizedHectares);
   }
   for (const id of PRODUCTION_INPUT_IDS) {
-    const value = plan[PRODUCTION_INPUTS[id]];
+    const value = plan[PRODUCTION_INPUTS[id]] ?? 0;
     const input = productionInput(id);
     if (Number.isFinite(input.valueAsNumber) && input.valueAsNumber !== value) {
       input.value = String(value);
@@ -285,6 +298,8 @@ function updatePlanPreview(state: GameState): void {
   el<HTMLElement>("plan-fert-cost").textContent = coins(fertilizerCost);
   el<HTMLElement>("plan-prep-cost").textContent = coins(prepCost);
   el<HTMLElement>("plan-tech-cost").textContent = coins(technologyCost);
+  text("plan-settle-cost", coins(costs.settlement));
+  text("plan-civic-cost", coins(costs.civic));
   el<HTMLElement>("plan-total-cost").textContent = coins(totalCost);
 
   const remaining = state.budgetCoins - totalCost;
@@ -378,6 +393,7 @@ const PRODUCTION_INPUTS = {
   "plan-hectares": "cultivatedHectares",
   "plan-fertilizer": "fertilizedHectares",
   "plan-prep": "preparedHectares",
+  "plan-settle": "settlers",
 } as const satisfies Record<string, ProductionInput>;
 type ProductionInputId = keyof typeof PRODUCTION_INPUTS;
 const PRODUCTION_INPUT_IDS = Object.keys(
@@ -406,7 +422,7 @@ function productionLimits(
       id,
       input,
       max: affordableAmount(state, plan, input, CONFIG),
-      value: plan[input],
+      value: plan[input] ?? 0,
     };
   });
 }
@@ -434,7 +450,8 @@ function renderProductionLimits(
   blamed: readonly ProductionInput[],
 ): void {
   for (const { id, input, max } of limits) {
-    text(`${id}-affordable`, `Up to ${hectares(max)} affordable`);
+    const amount = input === "settlers" ? newcomers(max) : hectares(max);
+    text(`${id}-affordable`, `Up to ${amount} affordable`);
     const range = Number(el<HTMLInputElement>(`${id}-slider`).max);
     el<HTMLElement>(`${id}-range`).style.setProperty(
       "--affordable",
@@ -443,7 +460,7 @@ function renderProductionLimits(
     renderFieldError(
       id,
       blamed.includes(input)
-        ? `Over Budget: at most ${hectares(max)} is affordable with the rest of this plan.`
+        ? `Over Budget: at most ${amount} ${input === "settlers" && max !== 1 ? "are" : "is"} affordable with the rest of this plan.`
         : undefined,
     );
   }
@@ -732,6 +749,16 @@ function renderReport(result: TurnResult): void {
 
   el<HTMLElement>("report-pop-change").textContent =
     populationTransition(report);
+  const settled = report.settlementCostCoins ?? 0;
+  text(
+    "report-settlement",
+    settled === 0
+      ? "—"
+      : report.famine === "none"
+        ? `-${coins(settled)} (${newcomers(report.settlersArrived ?? 0)})`
+        : `-${coins(settled)} (nobody came: Famine)`,
+  );
+  text("report-civic", `-${coins(report.civicUpkeepCoins ?? 0)}`);
 
   el<HTMLElement>("report-seeds").textContent =
     `-${coins(report.seedCostCoins)}`;

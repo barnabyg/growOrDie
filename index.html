@@ -2914,6 +2914,14 @@
                 <td id="report-technologies"></td>
               </tr>
               <tr>
+                <td>Budget: Settlement</td>
+                <td id="report-settlement"></td>
+              </tr>
+              <tr>
+                <td>Budget: Civic upkeep</td>
+                <td id="report-civic"></td>
+              </tr>
+              <tr>
                 <td>Exported (auto, at World price)</td>
                 <td id="report-export"></td>
               </tr>
@@ -3051,84 +3059,126 @@
                 <p class="field-detail" id="plan-prep-keep-up" hidden></p>
               </div>
             </div>
-            <section class="food-outlook" aria-labelledby="forecast-title">
-              <h3 id="forecast-title">Can you feed everyone?</h3>
-              <div class="meter-label">
-                <span>Harvest + opening Storage</span
-                ><strong id="forecast-available"></strong>
+            <div class="outlook-column">
+              <section class="food-outlook" aria-labelledby="forecast-title">
+                <h3 id="forecast-title">Can you feed everyone?</h3>
+                <div class="meter-label">
+                  <span>Harvest + opening Storage</span
+                  ><strong id="forecast-available"></strong>
+                </div>
+                <div
+                  class="meter food-bar"
+                  role="img"
+                  id="forecast-food-meter"
+                  aria-label="Forecast food"
+                  aria-describedby="forecast-food-description"
+                >
+                  <span id="forecast-harvest-bar"></span
+                  ><span id="forecast-storage-bar"></span
+                  ><span id="forecast-shortfall-bar"></span
+                  ><span id="forecast-consumption-marker"></span>
+                </div>
+                <p class="sr-only" id="forecast-food-description"></p>
+                <ul class="forecast-key">
+                  <li>
+                    <span
+                      class="key-swatch key-harvest"
+                      aria-hidden="true"
+                    ></span
+                    >Harvest <strong id="forecast-harvest"></strong>
+                  </li>
+                  <li>
+                    <span
+                      class="key-swatch key-storage"
+                      aria-hidden="true"
+                    ></span
+                    >Storage <strong id="forecast-storage"></strong>
+                  </li>
+                  <li>
+                    <span
+                      class="key-swatch key-consumption"
+                      aria-hidden="true"
+                    ></span
+                    >Consumption <strong id="forecast-consumption"></strong>
+                  </li>
+                </ul>
+                <p
+                  class="food-balance"
+                  id="forecast-balance"
+                  aria-live="polite"
+                ></p>
+                <p class="drought-outcome" id="forecast-drought-outcome"></p>
+                <p class="next-consumption" id="forecast-next-year"></p>
+                <details name="plan-details">
+                  <summary>Weather scenarios</summary>
+                  <table class="scenario-table">
+                    <caption class="sr-only">
+                      Possible food balances after Consumption, not the rolled
+                      Event
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th>Scenario</th>
+                        <th>Harvest</th>
+                        <th>Food balance</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Ordinary</td>
+                        <td id="forecast-ordinary-harvest"></td>
+                        <td id="forecast-ordinary-balance"></td>
+                      </tr>
+                      <tr>
+                        <td>Drought</td>
+                        <td id="forecast-drought-harvest"></td>
+                        <td id="forecast-drought-balance"></td>
+                      </tr>
+                      <tr>
+                        <td>Flood</td>
+                        <td id="forecast-flood-harvest"></td>
+                        <td id="forecast-flood-balance"></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <p class="preview" id="forecast-flood-note"></p>
+                </details>
+              </section>
+              <div class="plan-field">
+                <div class="field-heading">
+                  <label for="plan-settle">Settle newcomers</label
+                  ><span class="field-detail"
+                    ><span id="plan-settle-price"></span> · this Year</span
+                  >
+                </div>
+                <div class="input-pair">
+                  <span class="budget-range" id="plan-settle-range"
+                    ><input
+                      type="range"
+                      id="plan-settle-slider"
+                      min="0"
+                      step="1"
+                      aria-label="Adjust newcomers to settle"
+                      aria-describedby="plan-settle-affordable plan-settle-error" /></span
+                  ><input
+                    type="number"
+                    id="plan-settle"
+                    min="0"
+                    step="1"
+                    aria-describedby="settlement-help plan-settle-affordable plan-settle-error"
+                  />
+                </div>
+                <p
+                  class="field-detail field-limit"
+                  id="plan-settle-affordable"
+                ></p>
+                <p class="field-error" id="plan-settle-error" hidden></p>
+                <p class="field-detail" id="settlement-help">
+                  They join at Year end if nobody starves, and eat from next
+                  Year
+                </p>
               </div>
-              <div
-                class="meter food-bar"
-                role="img"
-                id="forecast-food-meter"
-                aria-label="Forecast food"
-                aria-describedby="forecast-food-description"
-              >
-                <span id="forecast-harvest-bar"></span
-                ><span id="forecast-storage-bar"></span
-                ><span id="forecast-shortfall-bar"></span
-                ><span id="forecast-consumption-marker"></span>
-              </div>
-              <p class="sr-only" id="forecast-food-description"></p>
-              <ul class="forecast-key">
-                <li>
-                  <span class="key-swatch key-harvest" aria-hidden="true"></span
-                  >Harvest <strong id="forecast-harvest"></strong>
-                </li>
-                <li>
-                  <span class="key-swatch key-storage" aria-hidden="true"></span
-                  >Storage <strong id="forecast-storage"></strong>
-                </li>
-                <li>
-                  <span
-                    class="key-swatch key-consumption"
-                    aria-hidden="true"
-                  ></span
-                  >Consumption <strong id="forecast-consumption"></strong>
-                </li>
-              </ul>
-              <p
-                class="food-balance"
-                id="forecast-balance"
-                aria-live="polite"
-              ></p>
-              <p class="drought-outcome" id="forecast-drought-outcome"></p>
-              <p class="next-consumption" id="forecast-next-year"></p>
-              <details name="plan-details">
-                <summary>Weather scenarios</summary>
-                <table class="scenario-table">
-                  <caption class="sr-only">
-                    Possible food balances after Consumption, not the rolled
-                    Event
-                  </caption>
-                  <thead>
-                    <tr>
-                      <th>Scenario</th>
-                      <th>Harvest</th>
-                      <th>Food balance</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td>Ordinary</td>
-                      <td id="forecast-ordinary-harvest"></td>
-                      <td id="forecast-ordinary-balance"></td>
-                    </tr>
-                    <tr>
-                      <td>Drought</td>
-                      <td id="forecast-drought-harvest"></td>
-                      <td id="forecast-drought-balance"></td>
-                    </tr>
-                    <tr>
-                      <td>Flood</td>
-                      <td id="forecast-flood-harvest"></td>
-                      <td id="forecast-flood-balance"></td>
-                    </tr>
-                  </tbody>
-                </table>
-                <p class="preview" id="forecast-flood-note"></p>
-              </details>
-            </section>
+            </div>
           </div>
           <section id="technologies" aria-labelledby="technologies-title">
             <div class="section-heading">
@@ -3340,6 +3390,14 @@
                   <td id="plan-tech-cost"></td>
                 </tr>
                 <tr>
+                  <td>Settlement</td>
+                  <td id="plan-settle-cost"></td>
+                </tr>
+                <tr>
+                  <td>Mandatory Civic upkeep</td>
+                  <td id="plan-civic-cost"></td>
+                </tr>
+                <tr>
                   <td>Mandatory Storage upkeep</td>
                   <td id="plan-upkeep-cost"></td>
                 </tr>
@@ -3495,6 +3553,13 @@
         <p>
           Technologies are one-off purchases whose effects start the next Year.
           Owned Technologies appear as landmarks in your country.
+        </p>
+        <p>
+          Settlement converts spare coins into people: newcomers you pay for
+          join at the end of a Year without Famine, on top of ordinary growth. A
+          Famine Year spends the money but brings nobody. Every person above
+          your founding Population costs mandatory Civic upkeep each Year, so a
+          large country needs income to match.
         </p>
         <p>
           Only new Harvest can be exported; food in Storage never leaves the

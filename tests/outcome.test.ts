@@ -95,6 +95,23 @@ describe("Population change", () => {
       populationTransition({ populationStart: 1000, populationEnd: 1000 }),
     ).toBe("1,000 → 1,000 (+0)");
   });
+
+  it("names Settlement newcomers within the change", () => {
+    expect(
+      populationTransition({
+        populationStart: 1200,
+        populationEnd: 1290,
+        settlersArrived: 30,
+      }),
+    ).toBe("1,200 → 1,290 (+90, incl. 30 newcomers)");
+    expect(
+      populationTransition({
+        populationStart: 1000,
+        populationEnd: 1051,
+        settlersArrived: 1,
+      }),
+    ).toBe("1,000 → 1,051 (+51, incl. 1 newcomer)");
+  });
 });
 
 describe("Surplus terms", () => {

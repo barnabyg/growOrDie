@@ -63,7 +63,7 @@ export function preparedLand(current: number, arriving: number): string {
  * fixed decimals, "10.00 coins/t". */
 export function coinRate(
   n: number,
-  per: "t" | "ha",
+  per: "t" | "ha" | "person",
   fractionDigits?: number,
 ): string {
   const value =
