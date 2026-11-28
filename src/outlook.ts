@@ -92,6 +92,9 @@ export interface LandOutlook {
   /** Hectares to prepare this Year so prepared land covers next Year's
    * Consumption; 0 when it already does, capped at unprepared land. */
   keepUpHectares: number;
+  /** True when even all arable land, fully fertilized, cannot grow next
+   * Year's Consumption, however much is prepared this Year. */
+  outgrowsLand: boolean;
 }
 
 export function landOutlook(
@@ -124,5 +127,13 @@ export function landOutlook(
             Math.ceil(missingTons / tonsPerHectare - TOLERANCE),
           )
         : unprepared;
-  return { nextConsumptionTons, preparedHectares, peopleFed, keepUpHectares };
+  const outgrowsLand =
+    nextConsumptionTons > state.arableLandHectares * tonsPerHectare + TOLERANCE;
+  return {
+    nextConsumptionTons,
+    preparedHectares,
+    peopleFed,
+    keepUpHectares,
+    outgrowsLand,
+  };
 }

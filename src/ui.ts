@@ -41,6 +41,7 @@ import {
   formatCount,
   formatDecimal,
   hectares,
+  people,
   preparedLand,
   tons,
 } from "./format.js";
@@ -499,14 +500,18 @@ function renderLandOutlook(state: GameState, plan: PlayerPlan): void {
   );
   text(
     "plan-prep-capacity",
-    `Fully fertilized, ${hectares(land.preparedHectares)}${plan.preparedHectares > 0 ? " next Year" : ""} feeds ${formatCount(land.peopleFed)} ${land.peopleFed === 1 ? "person" : "people"}`,
+    `Fully fertilized, ${hectares(land.preparedHectares)}${plan.preparedHectares > 0 ? " next Year" : ""} feeds ${people(land.peopleFed)}`,
   );
-  const keepUp = el<HTMLElement>("plan-prep-keep-up");
-  const short = plan.preparedHectares < land.keepUpHectares;
-  keepUp.hidden = !short;
-  keepUp.textContent = short
-    ? `Prepare at least ${hectares(land.keepUpHectares)} this Year to keep up`
-    : "";
+  const hint = el<HTMLElement>("plan-prep-keep-up");
+  // Even preparing every hectare cannot keep up: say so rather than fall
+  // silent once no unprepared land is left.
+  const message = land.outgrowsLand
+    ? "Even all arable land, fully fertilized, cannot grow next Year's Consumption"
+    : plan.preparedHectares < land.keepUpHectares
+      ? `Prepare at least ${hectares(land.keepUpHectares)} this Year to keep up`
+      : "";
+  hint.hidden = message === "";
+  hint.textContent = message;
 }
 
 function renderCommitButton(

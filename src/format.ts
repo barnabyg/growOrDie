@@ -82,6 +82,11 @@ export function famineLabel(famine: FamineSeverity): string {
   return FAMINE_LABELS[famine];
 }
 
+/** A count of people, e.g. "1 person", "1,600 people". */
+export function people(n: number): string {
+  return `${formatCount(n)} ${Math.abs(n) === 1 ? "person" : "people"}`;
+}
+
 /** A number of Turns, displayed in-game as Years, e.g. "1 Year", "6 Years". */
 export function years(n: number): string {
   return `${formatCount(n)} ${n === 1 ? "Year" : "Years"}`;

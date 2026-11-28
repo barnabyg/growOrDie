@@ -184,5 +184,15 @@ describe("land outlook", () => {
   it("caps the preparation needed at the unprepared land", () => {
     const outlook = landOutlook(growing(20_000), plan, CONFIG);
     expect(outlook.keepUpHectares).toBe(1600);
+    expect(outlook.outgrowsLand).toBe(true);
+  });
+
+  it("still warns once no unprepared land is left", () => {
+    const state = { ...growing(8_000), preparedLandHectares: 2_000 };
+    const outlook = landOutlook(state, plan, CONFIG);
+    // 2,000 ha grow 8,000 t against 8,400 t next Year.
+    expect(outlook.keepUpHectares).toBe(0);
+    expect(outlook.outgrowsLand).toBe(true);
+    expect(landOutlook(growing(1950), plan, CONFIG).outgrowsLand).toBe(false);
   });
 });

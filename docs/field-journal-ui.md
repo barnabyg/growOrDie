@@ -73,7 +73,9 @@ fertilized, 400 ha feeds 1,600 people", or "450 ha next Year" while land is
 being prepared). When that is below next Year's Consumption a second detail
 reads "Prepare at least 112 ha this Year to keep up" until the planned
 preparation covers it, so the procedural late game's Famine is visible Years
-before new land can no longer arrive in time. Neither is a forecast of Events.
+before new land can no longer arrive in time. Once even all arable land, fully
+fertilized, cannot grow next Year's Consumption, the detail says so instead of
+falling silent. Neither is a forecast of Events.
 
 Cultivate, Fertilize and Prepare each show the most hectares affordable while
 keeping the other current choices, including mandatory Storage upkeep and

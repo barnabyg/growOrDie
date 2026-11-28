@@ -956,6 +956,19 @@ test("the plan looks one Year ahead: next Year's Consumption and the land needed
   await expect(page.locator("#plan-prep-capacity")).toHaveText(
     "Fully fertilized, 512 ha next Year feeds 2,048 people",
   );
+
+  // With every hectare prepared the warning stays rather than falling silent.
+  await fixture(page, {
+    state: {
+      population: 8000,
+      highestPopulation: 8000,
+      preparedLandHectares: 2000,
+      budgetCoins: 50000,
+    },
+  });
+  await expect(keepUp).toHaveText(
+    "Even all arable land, fully fertilized, cannot grow next Year's Consumption",
+  );
 });
 
 for (const width of [1280, 390]) {
