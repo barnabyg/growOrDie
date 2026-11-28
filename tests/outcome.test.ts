@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { CONFIG } from "../src/config.js";
-import { outcomeHeadline, populationTransition } from "../src/outcome.js";
+import {
+  outcomeHeadline,
+  populationTransition,
+  surplusTerms,
+} from "../src/outcome.js";
 import { newSave } from "../src/persistence.js";
 import { beginTurn } from "../src/turn.js";
 
@@ -88,5 +92,48 @@ describe("Population change", () => {
     expect(
       populationTransition({ populationStart: 1000, populationEnd: 1000 }),
     ).toBe("1,000 → 1,000 (+0)");
+  });
+});
+
+describe("Surplus terms", () => {
+  it("adds opening Storage to the Harvest before taking Consumption", () => {
+    // Issue #104's Year 20: the Surplus equals the Harvest because opening
+    // Storage exactly covered Consumption.
+    expect(
+      surplusTerms({
+        harvestTons: 12000,
+        availableFoodTons: 14529,
+        storageDestroyedTons: 0,
+        consumptionTons: 2529,
+      }),
+    ).toBe(
+      "12,000 t Harvest + 2,529 t opening Storage - 2,529 t Consumption = 12,000 t Surplus",
+    );
+  });
+
+  it("shows Storage lost to a Flood as its own term", () => {
+    expect(
+      surplusTerms({
+        harvestTons: 960,
+        availableFoodTons: 2460,
+        storageDestroyedTons: 500,
+        consumptionTons: 1000,
+      }),
+    ).toBe(
+      "960 t Harvest + 2,000 t opening Storage - 500 t lost to Flood - 1,000 t Consumption = 1,460 t Surplus",
+    );
+  });
+
+  it("ends in a shortfall during Famine", () => {
+    expect(
+      surplusTerms({
+        harvestTons: 800,
+        availableFoodTons: 800,
+        storageDestroyedTons: 0,
+        consumptionTons: 1000,
+      }),
+    ).toBe(
+      "800 t Harvest + 0 t opening Storage - 1,000 t Consumption = 200 t shortfall",
+    );
   });
 });

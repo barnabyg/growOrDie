@@ -9,8 +9,13 @@ import type { FoodOutlook } from "./outlook.js";
 import { finishButton, resolveButton } from "./commit.js";
 import type { CommitButtonState } from "./commit.js";
 import { resourceHeader } from "./header.js";
-import { outcomeHeadline, populationTransition } from "./outcome.js";
+import {
+  outcomeHeadline,
+  populationTransition,
+  surplusTerms,
+} from "./outcome.js";
 import { restartWarning } from "./restart.js";
+import { storageRangeText } from "./storage-range.js";
 import { GameSound } from "./sound.js";
 import {
   affordableHectares,
@@ -24,7 +29,7 @@ import { carriedPlan } from "./carryover.js";
 import { collapseSummary } from "./collapse.js";
 import { CONFIG } from "./config.js";
 import { eventIcon, eventSummary } from "./event-text.js";
-import { floodStorageRisk, oldFoodMustStay } from "./storage-text.js";
+import { floodStorageRisk } from "./storage-text.js";
 import { technologyBenefit, technologyStatus } from "./technology.js";
 import { chronicleRows, UNKNOWN } from "./chronicle.js";
 import {
@@ -35,6 +40,7 @@ import {
   formatCount,
   formatDecimal,
   hectares,
+  preparedLand,
   tons,
 } from "./format.js";
 import type {
@@ -529,6 +535,7 @@ function renderAllocation(): void {
   el<HTMLElement>("allocation-surplus").textContent = tons(
     Math.max(0, report.availableFoodTons - report.consumptionTons),
   );
+  text("allocation-surplus-terms", surplusTerms(report));
   el<HTMLElement>("allocation-price").textContent = coinRate(
     report.exportPriceCoins,
     "t",
@@ -558,14 +565,18 @@ function renderAllocation(): void {
   }
   text("plan-upkeep-price", coinRate(pending.storageUpkeepPerTon, "t"));
   text("plan-store-flood", floodStorageRisk(CONFIG));
-  const range = `${exactTons(pending.minStoreTons)}–${exactTons(pending.maxStoreTons)} affordable`;
   text(
     "plan-store-range",
-    pending.maxStoreTons === 0
-      ? "No affordable Surplus to store"
-      : pending.minStoreTons > 0
-        ? `${range} · ${oldFoodMustStay(pending.minStoreTons)}`
-        : range,
+    storageRangeText({
+      minTons: pending.minStoreTons,
+      maxTons: pending.maxStoreTons,
+      surplusTons: Math.max(
+        0,
+        report.availableFoodTons - report.consumptionTons,
+      ),
+      budgetLeftCoins: Math.max(0, report.budgetCarryOverCoins),
+      upkeepPerTon: pending.storageUpkeepPerTon,
+    }),
   );
   updateAllocationPreview();
 }
@@ -747,7 +758,16 @@ function renderCountry(state: GameState, preview?: PlayerPlan): void {
     "land-cultivated",
     cultivated === undefined ? "Unknown" : hectares(cultivated),
   );
-  text("land-prepared", hectares(state.preparedLandHectares));
+  text(
+    "land-prepared",
+    preparedLand(
+      state.preparedLandHectares,
+      save.pendingTurn
+        ? save.pendingTurn.result.state.preparedLandHectares -
+            state.preparedLandHectares
+        : 0,
+    ),
+  );
   text(
     "land-unprepared",
     hectares(state.arableLandHectares - state.preparedLandHectares),

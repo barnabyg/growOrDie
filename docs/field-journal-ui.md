@@ -17,7 +17,11 @@ them. Each panel keeps at most one short helper line, marked `.helper`: the
 Technologies timing ("One-off · effects start next Year") in the plan and the
 Storage range in allocation ("500 t–1,460 t affordable · 500 t of old food must
 stay"), which carries only decision information: the affordable range and any
-mandatory minimum, with the upkeep rate beside the Storage label. The general
+mandatory minimum, with the upkeep rate beside the Storage label. When the
+Budget the plan left, rather than the Surplus, caps Storage, the line names that
+Budget and the upkeep rate ("0 t–14 t affordable: your plan left 14 coins for
+upkeep at 1 coin/t", or "None of the Surplus is affordable: …" when it left
+nothing); with no Surplus it reads "No affordable Surplus to store". The general
 explanations (fertilizer and weather, the forecast being an estimate until the
 Event is rolled, mandatory Storage upkeep in plan spending, Technology timing
 and landmarks, the Storage and export trade-off, export of new Harvest only,
@@ -74,7 +78,10 @@ hectares; they do not introduce separate fields to manage. Each legend swatch
 is drawn like its land: planted rows (tinted by drought or flood), furrowed
 soil for prepared hectares, and rough pasture with trees for unprepared hectares,
 which clear as land is prepared. The parcels narrow towards the village for
-perspective, and a partial parcel's drawn area is exactly its share. Dark mode
+perspective, and a partial parcel's drawn area is exactly its share. From the
+moment a plan that prepares land is resolved until the next Year, the legend's
+Prepared figure also shows the land arriving, for example **400 ha (+136 ha
+next Year)**; a reload during allocation keeps the same wording. Dark mode
 shows the same country at night. Each house
 stands for up to 500 people; faded houses show Population lost since its peak,
 and the caption says so when any appear. The landmark line below the Milestone
@@ -96,7 +103,8 @@ Consumption and surplus, then previews retained Storage, exports, income, upkeep
 and the next Budget. The Storage choice opens at the minimum: last Year's
 Storage left after feeding everyone, which can't be exported, and the range line
 says so. Beneath it, the Storage field states the configured share of stored
-food a flood destroys. Keep minimum and Keep maximum each show their Storage and
+food a flood destroys. Set to minimum and Set to maximum each fill in the
+Storage field (only Finish year ends the Year) and show their Storage and
 next Budget. Invalid
 storage entries hide those totals until corrected.
 
@@ -108,7 +116,12 @@ Partial famine or Total famine), so Famine never relies on colour alone.
 Allocation states the Event once, with its icon, as supporting context. The
 remaining figures sit in a shared stat row at a readable size: Population,
 Harvest, Consumption, Surplus and export price during allocation; Population,
-peak, Storage and Budget in the Year report. Completed reports put detailed
+peak, Storage and Budget in the Year report. Below the allocation stat row, one
+line writes the Surplus as a sum of every term so it can be checked: Harvest
+plus opening Storage, less any Storage lost to a Flood and Consumption (for
+example "960 t Harvest + 2,000 t opening Storage - 500 t lost to Flood -
+1,000 t Consumption = 1,460 t Surplus"); a Famine ends the sum in a shortfall.
+Completed reports put detailed
 accounting behind an expandable disclosure.
 Windows at least 1,800 px wide use a full-screen, three-column arrangement
 instead; see [the responsive layout notes](mobile-layout.md#full-screen-layout-on-large-screens).
@@ -216,8 +229,8 @@ set `$env:PORT='0'` before starting and open the printed address.
    "+50 people" over "No famine", with "No event" stated once beneath it; with
    300 ha unfertilized instead it reads "400 t shortfall" over "Partial
    famine". Allocation should open at 0 t kept,
-   exporting 600 t with a next Budget of 12,200 coins. Keep minimum should read
-   0 t kept and 12,200 coins; Keep maximum should read 600 t kept and 5,600
+   exporting 600 t with a next Budget of 12,200 coins. Set to minimum should read
+   0 t kept and 12,200 coins; Set to maximum should read 600 t kept and 5,600
    coins. Reload: the same default should return. Retain 200 t. The preview
    and saved report should agree: export 400 t, income 4,000 coins, upkeep 200 coins, next Budget
    10,000 coins and Population 1,050. Reload and check the report and chronicle.
@@ -227,11 +240,14 @@ set `$env:PORT='0'` before starting and open the printed address.
    style (800 t plus 200 t Storage against 1,050 t); the button stays enabled.
    Restore 400 ha and edit inputs to check the label updates live.
 5. Use seed 29 with opening Storage of 2,000 t. The same production plan should
-   reveal a flood: 500 t destroyed, 960 t harvested and 1,460 t surplus. Minimum
+   reveal a flood: 500 t destroyed, 960 t harvested and 1,460 t surplus, with
+   the sum "960 t Harvest + 2,000 t opening Storage - 500 t lost to Flood -
+   1,000 t Consumption = 1,460 t Surplus" beneath the stat row. Minimum
    retention should be 500 t, and the range line should explain it as last
    Year's Storage left after feeding everyone that can't be exported. Entering
-   499 should disable confirmation and hide stale preview totals. Retaining 600 t should export 860 t for 8,600 coins,
-   charge 600 coins upkeep and leave a next Budget of 14,200 coins.
+   499 should disable confirmation and hide stale preview totals. Retaining
+   600 t should export 860 t for 8,600 coins, charge 600 coins upkeep and leave
+   a next Budget of 14,200 coins.
 6. Resolve a fresh game with zero cultivation. Collapse should take focus and
    replace planning and Technology controls. The header should still show
    Year 1, the run length should read 1 Year and the report should say Total
@@ -335,7 +351,10 @@ pointer). `tests/e2e/country.spec.js` checks that legend swatches match the
 drawn land and weather tint, faded houses are explained, a reload starts no
 landscape transitions, and the desktop chronicle sits beneath the country,
 with columns that end within 400 px of each other on every screen;
-`tests/landscape.test.ts` covers the house counts. `tests/e2e/panels.spec.js`
+`tests/landscape.test.ts` covers the house counts. `tests/e2e/journal.spec.js`
+checks that land prepared this Year shows as arriving in the Prepared figure
+during allocation and after a reload, then joins Prepared once the Year ends.
+`tests/e2e/panels.spec.js`
 checks that no tinted container sits inside another on the plan, allocation,
 report and Collapse screens in light and dark mode, that no eyebrow labels
 remain, that each panel shows at most one helper line (counting the allocation

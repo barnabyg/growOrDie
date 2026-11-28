@@ -71,6 +71,9 @@ test("flood losses, consumption, exports and retained food conserve the opening 
   );
   await expect(page.locator("#allocation-harvest")).toHaveText("960 t");
   await expect(page.locator("#allocation-surplus")).toHaveText("1,460 t");
+  await expect(page.locator("#allocation-surplus-terms")).toHaveText(
+    "960 t Harvest + 2,000 t opening Storage - 500 t lost to Flood - 1,000 t Consumption = 1,460 t Surplus",
+  );
   await expect(page.locator("#plan-store")).toHaveAttribute("min", "500");
   await page.locator("#plan-store").fill("499");
   await expect(page.locator("#allocate-btn")).toBeDisabled();
@@ -101,6 +104,9 @@ test("issue #10 zero-harvest flood retains 500 tons without export income", asyn
   await loadFixture(page, { runSeed: 29, state: { storageTons: 2000 } });
   await resolveHarvest(page, { hectares: 0, fertilizer: 0 });
   await expect(page.locator("#allocation-surplus")).toHaveText("500 t");
+  await expect(page.locator("#allocation-surplus-terms")).toHaveText(
+    "0 t Harvest + 2,000 t opening Storage - 500 t lost to Flood - 1,000 t Consumption = 500 t Surplus",
+  );
   await expect(page.locator("#plan-store")).toHaveAttribute("min", "500");
   await expect(page.locator("#plan-store")).toBeDisabled();
   await expect(page.locator("#plan-store")).toHaveValue("500");
@@ -201,6 +207,9 @@ test("production, post-harvest allocation and reload preserve one committed outc
   await resolveHarvest(page);
   await expect(page.locator("#allocation-harvest")).toHaveText("1,600 t");
   await expect(page.locator("#allocation-surplus")).toHaveText("600 t");
+  await expect(page.locator("#allocation-surplus-terms")).toHaveText(
+    "1,600 t Harvest + 0 t opening Storage - 1,000 t Consumption = 600 t Surplus",
+  );
   await expect(page.locator("#stat-year")).toHaveText("1");
   const pending = await saved(page);
   await page.reload();

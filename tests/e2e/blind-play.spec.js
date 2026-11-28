@@ -6,7 +6,7 @@ import {
   readScreen,
   startRun,
 } from "../../scripts/blind-play/page.js";
-import { playBlind } from "../../scripts/blind-play/player.js";
+import { describeResult, playBlind } from "../../scripts/blind-play/player.js";
 
 let server;
 let origin;
@@ -22,10 +22,17 @@ test.afterAll(async () => {
   await new Promise((done) => server.close(done));
 });
 
-const numbered = (screen, pattern, kind = "button") =>
+// Match on element ids, which other work on the page's wording leaves alone.
+const numbered = (screen, id) =>
+  screen.controls.find((control) => control.id === id)?.number;
+// Sections have no ids of their own; match them on a stable label prefix.
+const section = (screen, pattern) =>
   screen.controls.find(
-    (control) => control.kind === kind && pattern.test(control.label),
+    (control) => control.kind === "summary" && pattern.test(control.label),
   )?.number;
+// The commit button of whichever phase is on screen.
+const commit = (screen) =>
+  numbered(screen, "confirm-btn") ?? numbered(screen, "allocate-btn");
 
 test("the player sees the plan's controls and not the run-ending ones", async ({
   page,
@@ -66,35 +73,33 @@ test("a choice sets fields, opens sections and reports what it could not do", as
 }) => {
   await startRun(page, origin, 5);
   let screen = await readScreen(page);
-  const details = numbered(screen, /^Weather scenarios \(closed\)/, "summary");
-  expect(
-    await applyChoice(page, screen, {
-      settings: [
-        { control: numbered(screen, /^Fertilize$/, "number"), value: "1,00" },
-        { control: 999, value: "1" },
-        { control: numbered(screen, /^Granary/, "checkbox"), value: "yes" },
-      ],
-      press: details,
-    }),
-  ).toEqual([
+  const details = section(screen, /^Weather scenarios \(closed\)/);
+  const problems = await applyChoice(page, screen, {
+    settings: [
+      { control: numbered(screen, "plan-fertilizer"), value: "1,00" },
+      { control: 999, value: "1" },
+      { control: numbered(screen, "tech-granary"), value: "yes" },
+    ],
+    press: details,
+  });
+  expect(problems).toEqual([
     "There is no control 999.",
-    'Set Granary · 2,500 coins · 50% less Storage upkeep to "on" or "off", not "yes".',
+    expect.stringMatching(/^Set Granary\b.* to "on" or "off", not "yes"\.$/),
   ]);
   await expect(page.locator("#plan-fertilizer")).toHaveValue("100");
+  const before = screen;
   screen = await readScreen(page);
+  expect(describeResult(before, screen, problems)).toMatch(
+    /Settings applied: Fertilize \d+ → 100\. Opened Weather scenarios\. Still Year 1, the plan\.$/,
+  );
   expect(screen.text).toContain("Ordinary");
   expect(
     screen.controls.find((control) => control.kind === "summary").label,
   ).toMatch(/\(open\)$/);
 
   const over = await applyChoice(page, screen, {
-    settings: [
-      {
-        control: numbered(screen, /^Prepare new land$/, "number"),
-        value: "1600",
-      },
-    ],
-    press: numbered(screen, /^Resolve/),
+    settings: [{ control: numbered(screen, "plan-prep"), value: "1600" }],
+    press: numbered(screen, "confirm-btn"),
   });
   expect(over).toEqual([expect.stringMatching(/^Resolve.*is disabled\.$/)]);
   expect((await readScreen(page)).errors.join(" ")).not.toBe("");
@@ -118,18 +123,19 @@ test("a scripted player plays the real game to the Year limit", async ({
         };
       }
       const screen = await game.read();
-      const fertilize = numbered(screen, /^Fertilize$/, "number");
+      const fertilize = numbered(screen, "plan-fertilizer");
       return {
         value: {
           understanding: "",
-          lastStep: "",
+          asExpected: true,
+          difference: "",
           puzzled: "",
           learned: true,
           settings:
             fertilize === undefined
               ? []
               : [{ control: fertilize, value: "400" }],
-          press: numbered(screen, /^(Resolve|Finish)/),
+          press: commit(screen),
           expect: "",
           notes: "",
         },
@@ -164,11 +170,12 @@ test("Collapse ends the run", async ({ page }) => {
               ? { howItWorks: "", ending: "", confusing: "", explainBetter: "" }
               : {
                   understanding: "",
-                  lastStep: "",
+                  asExpected: true,
+                  difference: "",
                   puzzled: "",
                   learned: false,
                   settings: [],
-                  press: numbered(screen, /^(Resolve|Finish)/),
+                  press: commit(screen),
                   expect: "",
                   notes: "",
                 },

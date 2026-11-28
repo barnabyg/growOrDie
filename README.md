@@ -49,11 +49,15 @@ hectares under the default configuration. Each Year has two decisions:
    dropped before cultivation). Preparation and Technologies start at zero.
 2. **Allocate the actual Surplus.** The game reveals one Event, Harvest,
    Consumption/Famine, available Surplus, and the applicable Export price.
-   Choose how much food to keep within the affordable Storage range, then
-   confirm allocation. Last Year's Storage left after feeding everyone can't be
-   exported, so it must stay stored; the permitted remainder of new food is
-   exported automatically. Upkeep uses the current
-   Budget; tax and export revenue fund the next Year along with unspent coins.
+   The Surplus is written out as a sum: Harvest plus opening Storage, less any
+   Storage lost to a Flood and Consumption. Choose how much food to keep within
+   the affordable Storage range, then confirm allocation. Last Year's Storage
+   left after feeding everyone can't be exported, so it must stay stored; the
+   permitted remainder of new food is exported automatically. Upkeep uses the
+   current Budget; tax and export revenue fund the next Year along with unspent
+   coins.
+   Land prepared this Year appears in the country legend as arriving, for
+   example **Prepared 400 ha (+136 ha next Year)**.
 
 For a first attempt at the default settings, cultivate and fertilize all 400
 prepared hectares. That costs 2,000 coins before Storage upkeep and produces
@@ -88,8 +92,9 @@ Milestone meter; the export price appears during allocation. After resolving, a
 single **Opening values** note marks the header as this Year's opening resources,
 separate from the actual outcome. Allocation shows food kept, automatic Export income, upkeep, and the
 next-Year Budget together. Allocation opens at the minimum Storage, so surplus
-is exported unless you choose to keep it. **Keep minimum** respects surviving
-old food; **Keep maximum** respects the affordable range. Each shows the food it
+is exported unless you choose to keep it. **Set to minimum** respects surviving
+old food; **Set to maximum** respects the affordable range. Each fills in the
+Storage field and shows the food it
 keeps and the resulting next-Year Budget before you choose. Allocation and the
 Year report each lead with one headline: the Population change (such as
 **+50 people**), or the shortfall in tons during Famine, followed by the Famine
