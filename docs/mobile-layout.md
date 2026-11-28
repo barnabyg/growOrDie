@@ -89,11 +89,21 @@ opens over the panels rather than moving them.
 
 Anything that outgrows its share of the window, such as an expanded disclosure,
 scrolls inside its own panel or plan column, so Resolve harvest stays on screen.
+A column that scrolls says so: it draws a thin scrollbar even where the system
+would use hidden overlay scrollbars (as Chrome does on Windows 11), and a soft
+shadow along its bottom edge disappears once the end is reached. Weather
+scenarios and Spending breakdown open exclusively, so opening one closes the
+other and a single disclosure rarely forces a scroll. While the chronicle is
+short the right column's panel shrinks to its content instead of standing as a
+tall, mostly empty panel; a long chronicle scrolls inside it.
 Narrower windows keep the layouts described above. `tests/e2e/wide.spec.js`
 checks 1,920 x 930, 2,560 x 1,310 and 3,840 x 2,020 windows on the plan,
 allocation, report and Collapse screens: no page scrolling, columns spanning the
 window, a landscape over a quarter of the width and 40% of the height, and commit
-and Restart buttons fully visible, including with disclosures open.
+and Restart buttons fully visible, including with disclosures open. At 1,920 x
+930 and 2,560 x 1,310 it also checks that the plan disclosures are exclusive,
+that every overflowing column draws a scrollbar, and that the Year 1 chronicle
+panel is no taller than its content.
 
 For manual verification, run `.\run.bat` in the repository root and maximize the
 browser window, or press F11. Expect no page scrollbar on any screen.

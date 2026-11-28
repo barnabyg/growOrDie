@@ -1706,20 +1706,40 @@
         section {
           padding: 1rem;
         }
+        /* Columns that scroll say so: a thin, always-drawn scrollbar (overlay
+           scrollbars stay hidden until hovered) and a shadow along the bottom
+           edge that the content's end covers once scrolled to it. */
         main > section,
         .content,
-        .content > section {
+        .content > section,
+        .planning-grid,
+        #technologies {
           min-height: 0;
           overflow-y: auto;
+          scrollbar-width: thin;
+          scrollbar-color: var(--muted) transparent;
+          scrollbar-gutter: stable;
+          background-image:
+            linear-gradient(transparent, var(--panel) 70%),
+            linear-gradient(transparent, rgb(0 0 0 / 16%));
+          background-position: bottom;
+          background-size:
+            100% 2rem,
+            100% 0.9rem;
+          background-repeat: no-repeat;
+          background-attachment: local, scroll;
+        }
+        /* While the chronicle is short it shrinks to its content, leaving the
+           height to the landscape and the plan instead of an empty panel. */
+        .history-section {
+          align-self: start;
+          max-height: 100%;
         }
         .content > #report {
           padding-block: 0.75rem;
         }
         .report-hero {
           align-items: center;
-        }
-        #report .stat-row {
-          margin: 0.5rem 0;
         }
         .outcome-headline {
           margin-top: 0.4rem;
@@ -3021,7 +3041,7 @@
               ></p>
               <p class="drought-outcome" id="forecast-drought-outcome"></p>
               <p class="next-consumption" id="forecast-next-year"></p>
-              <details>
+              <details name="plan-details">
                 <summary>Weather scenarios</summary>
                 <table class="scenario-table">
                   <caption class="sr-only">
@@ -3244,7 +3264,7 @@
             >
               <span id="budget-bar"></span>
             </div>
-            <details>
+            <details name="plan-details">
               <summary>Spending breakdown</summary>
               <table class="report">
                 <caption class="sr-only">

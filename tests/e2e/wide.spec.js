@@ -61,9 +61,9 @@ for (const [width, height] of [
     // Expanding a disclosure scrolls its own column, not the page: the commit
     // button stays on screen.
     await page.getByText("Weather scenarios").click();
+    await fills("plan with Weather scenarios", "#confirm-btn");
     await page.getByText("Spending breakdown").click();
-    await fills("plan with details", "#confirm-btn");
-    await page.getByText("Weather scenarios").click();
+    await fills("plan with Spending breakdown", "#confirm-btn");
     await page.getByText("Spending breakdown").click();
 
     // With the Budget spent every Technology shows its "Need coins" line, and
@@ -116,6 +116,57 @@ for (const [width, height] of [
     await expect(page.locator("#collapse-summary")).toBeVisible();
     await expect(page.locator("#production")).toBeHidden();
     await fills("Collapse", "#collapse-restart-btn");
+  });
+}
+
+for (const [width, height] of [
+  [1920, 930],
+  [2560, 1310],
+]) {
+  test(`at ${width}x${height} plan columns show when they scroll and the chronicle leaves no empty panel`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto(origin);
+    const weather = page.locator(".food-outlook details");
+    const spending = page.locator(".budget-summary details");
+    // The two plan disclosures open exclusively.
+    await weather.locator("summary").click();
+    await expect(weather).toHaveAttribute("open", "");
+    await spending.locator("summary").click();
+    await expect(spending).toHaveAttribute("open", "");
+    await expect(weather).not.toHaveAttribute("open", "");
+
+    // Every column that overflows draws a scrollbar, so no card or table row
+    // is cut off without a sign of more content.
+    const scrollers = async () =>
+      page
+        .locator(".planning-grid, #technologies, main > section")
+        .evaluateAll((nodes) =>
+          nodes
+            .filter((node) => node.scrollHeight > node.clientHeight + 1)
+            .map((node) => ({
+              id: node.id || node.className,
+              scrollbar: node.offsetWidth - node.clientWidth,
+            })),
+        );
+    for (const disclosure of [weather, spending]) {
+      await disclosure.locator("summary").click();
+      await expect(disclosure).toHaveAttribute("open", "");
+      for (const { id, scrollbar } of await scrollers())
+        expect(scrollbar, id).toBeGreaterThan(0);
+      await expect(page.locator("#confirm-btn")).toBeInViewport({ ratio: 1 });
+    }
+
+    // In Year 1 the chronicle panel shrinks to its content.
+    const history = await page.locator(".history-section").evaluate((node) => ({
+      height: node.getBoundingClientRect().height,
+      content: node.scrollHeight,
+      column: node.parentElement.getBoundingClientRect().height,
+    }));
+    // scrollHeight leaves out the 1 px borders.
+    expect(history.height).toBeLessThanOrEqual(history.content + 4);
+    expect(history.height).toBeLessThan(history.column / 2);
   });
 }
 
