@@ -17,11 +17,13 @@ approaches what the land can feed.
   population, so a mature economy runs near break-even instead of piling up
   cash. A fully fertilized balance-study policy that spends its spare cash
   should end Year 40 below **100,000 coins**.
-- **Milestones come faster but end at the land.** A strong player should reach
-  the first Milestone (2,000 people) around Year 10–14 instead of 17–19, and
-  later doublings sooner still, until the population nears what all Arable
-  land can feed. Near that limit, Droughts and Floods threaten Famine again, so
-  Storage and spending choices stay real in the last Years.
+- **Milestones come faster, and the land sets the pace.** A strong player
+  should reach the first Milestone (2,000 people) around Year 10–14 instead of
+  17–19, and later doublings sooner still, until the population nears what the
+  Arable land can feed. Past that point growth needs reclaimed land, which costs
+  more than the original land, so it slows down without stopping. Near the
+  limit of the land, Droughts and Floods threaten Famine again, so Storage and
+  spending choices stay real in the last Years.
 - **The opening is unchanged.** Years 1–3 keep their investment-versus-survival
   tension: Civic upkeep charges nothing for the founding population and
   Settlement costs money the opening does not have.
@@ -40,6 +42,17 @@ The newcomers join at the end of the Year on top of ordinary growth, but only
 in a Year without Famine; in a Famine Year nobody comes and the money is spent.
 Newcomers count towards the Score and Milestones and eat from the next Year.
 
+**Land reclamation** is a production choice that becomes available once every
+Arable hectare is prepared. The player pays a per-hectare price, above the
+price of preparing ordinary land, and the reclaimed hectares join both the
+Arable and the prepared land at the end of the Year, so they can be cultivated
+from the next Year like newly prepared land. Reclamation does not depend on the
+Year's weather. It gives spare cash a use after the land is full: without it,
+Settlement stops once the population reaches what the fixed land can feed, and
+the first blind play of Civic upkeep and Settlement ended Year 30 holding
+146,000–233,000 coins. Keeping it closed until the land is full leaves the
+opening and middle game unchanged.
+
 ## Rejected alternatives
 
 - **A cap on Budget or loss of unspent Budget** removes hoarding but gives cash
@@ -48,7 +61,13 @@ Newcomers count towards the Score and Milestones and eat from the next Year.
   make the hidden Event, not the player, decide the late game.
 - **A recurring cost alone** restores scarcity but leaves the plan unchanged
   from Year to Year.
+- **Higher Civic upkeep once the land is full** was measured: raising it from
+  3 to 3.5 or 4 coins a person barely moved the study Budgets, and it would
+  only take cash away rather than give it a use.
+- **Food imports** to feed people beyond the land would be a second, opposite
+  use of the export market and a recurring bill with no lasting asset; land is
+  simpler to reason about and already part of the plan.
 
-Both numbers live in the configuration block and are tuned with
+All three prices live in the configuration block and are tuned with
 `scripts/balance-study.js`; the results are recorded in
 `docs/balance-playtests.md`.

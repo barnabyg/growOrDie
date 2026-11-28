@@ -14,7 +14,7 @@ _Avoid_: disaster, incident
 
 ### Land and food
 
-**Arable land**: The finite total hectares of the country that can ever be cultivated.
+**Arable land**: The total hectares of the country that can be cultivated; it grows only through Land reclamation.
 _Avoid_: territory, farmland (for the total pool)
 
 **Prepared land**: Hectares on which the one-off preparation cost has been paid; they can be cultivated in any future year without re-preparation.
@@ -52,6 +52,9 @@ _Avoid_: tax (tax is revenue), maintenance
 
 **Settlement**: A production choice that pays a per-person price to bring newcomers into the country; they join at the end of a Year without Famine, on top of ordinary growth.
 _Avoid_: immigration, housing
+
+**Land reclamation**: A production choice, open once every Arable hectare is prepared, that pays a per-hectare price to add new land that is both Arable and prepared at the end of the Year.
+_Avoid_: land purchase, expansion
 
 **World price**: The price paid per ton of exported food; it varies within fixed bounds year to year and is visible to the player before they allocate.
 _Avoid_: market rate, exchange rate
