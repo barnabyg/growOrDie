@@ -405,3 +405,44 @@ Findings:
   coins however carefully it spends. Every settling policy ends Year 40 with
   at most 81,007 coins unspent, but single runs of Reserve, Growth and Export
   still open Year 41 with 112,951–133,446 coins.
+
+#### Blind play with Land reclamation
+
+Three more blind play runs (`gpt-6-luna`, prompt `blind-player-v2`, 30 Years,
+seeds 5, 43 and 2026) on the same build:
+
+| Seed | Land full from | Hectares reclaimed (Year) | Population at Year 31 | Budget at Year 31 | Years 11–30 with a new Settlement amount | Famine after Year 10 |
+| ---: | -------------- | ------------------------- | --------------------: | ----------------: | ---------------------------------------: | -------------------- |
+|    5 | Year 9         | none                      |                10,268 |            69,833 |                                       14 | Year 25 Flood        |
+|   43 | Year 24        | none                      |                 9,857 |            64,794 |                                       16 | None                 |
+| 2026 | Year 12        | 776 (23), 100 (29)        |                12,212 |           232,446 |                                       10 | Year 23 Flood        |
+
+Findings:
+
+- **Only one player reclaimed land, and the price did its job there.** In seed
+  2026 the player reclaimed 776 ha in Year 23 for 417,100 coins, the most it
+  could afford, then 100 ha in Year 29 at 926 coins a hectare for 97,550. Both
+  times it gave food security as the reason. The rising price is what kept the
+  second purchase small.
+- **Reclaimed land refilled the Budget through exports.** After reclamation,
+  seed 2026 farmed 2,776 ha for about 11,000 people and exported the
+  difference. Its expected Budget grew from 88,246 coins in Year 25 to 348,278
+  in Year 28, when it settled 1,000 newcomers. It ended Year 30 with 232,446
+  coins, against 232,508 in the earlier run on the same seed.
+- **The two players who did not reclaim ended below 100,000 coins**, but
+  because of their own choices, not reclamation. In seed 5 the player settled
+  500 newcomers in Year 30 and stored the whole surplus instead of exporting it.
+  In seed 43 the player kept settling up to the affordable limit. Both mention
+  Reclaim land in their plans and chose Settlement and Storage instead.
+- **Late-game decisions held up.** Each run chose a new Settlement amount in
+  10–16 of Years 11–30, and Floods still caused Famines after Year 10.
+- **New confusions:** In seed 43 the player could not see how the 92 newcomers
+  made up part of a +557 population change, because the chronicle shows only
+  the total. In seed 2026 the player took the plan's 43,702-coin spending for
+  seed and fertilizer alone, missing the mandatory Civic upkeep within it.
+
+Overall, Land reclamation gives cash a use once the land is full, and the rising
+price stops reclaimed land from compounding without limit. It does not stop a
+player who exports from accumulating cash, because export income itself is not
+limited. Holding the Budget under 100,000 coins for every player would take a
+limit on export income, which is outside ADR 0004's decision.
