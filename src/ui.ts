@@ -10,8 +10,10 @@ import { finishButton, resolveButton } from "./commit.js";
 import type { CommitButtonState } from "./commit.js";
 import { resourceHeader } from "./header.js";
 import {
+  milestoneMessage,
   outcomeHeadline,
   populationTransition,
+  reportHeadline,
   surplusTerms,
 } from "./outcome.js";
 import { restartWarning } from "./restart.js";
@@ -710,19 +712,22 @@ function renderReport(result: TurnResult): void {
     report.availableFoodTons,
   );
 
-  const headline = outcomeHeadline(report);
+  // A Milestone Year leads with the Milestone in gold beside a trophy.
+  const headline = reportHeadline(report, CONFIG.startingPopulation);
+  section.classList.toggle("milestone", headline.milestone);
   text("report-outcome-lead", headline.lead);
   text("report-famine", headline.context);
-
-  const milestoneLevel = report.milestoneLevel;
-  const milestoneEl = el<HTMLElement>("milestone-banner");
-  if (milestoneLevel !== null) {
-    const threshold = CONFIG.startingPopulation * 2 ** milestoneLevel;
-    milestoneEl.textContent = `Milestone — population reached ×${2 ** milestoneLevel} of the starting value: ${formatCount(threshold)} people`;
-    milestoneEl.hidden = false;
-  } else {
-    milestoneEl.hidden = true;
-  }
+  el<SVGUseElement>("report-hero-icon").setAttribute(
+    "href",
+    headline.milestone ? "#icon-trophy" : "#icon-people",
+  );
+  el<HTMLElement>("milestone-banner").hidden = report.milestoneLevel === null;
+  text(
+    "milestone-text",
+    report.milestoneLevel === null
+      ? ""
+      : milestoneMessage(report.milestoneLevel),
+  );
 
   el<HTMLElement>("report-pop-change").textContent =
     populationTransition(report);
@@ -875,6 +880,8 @@ function renderCountry(state: GameState, preview?: PlayerPlan): void {
   text("milestone-target", `${formatCount(threshold)} people`);
   text("milestone-score", formatCount(state.highestPopulation));
   const progress = el<HTMLProgressElement>("milestone-progress");
+  cancelAnimationFrame(meterAnimation);
+  el<HTMLElement>("milestone-meter").classList.remove("celebrate");
   progress.max = threshold;
   progress.value = Math.min(population, threshold);
   progress.setAttribute(
@@ -884,6 +891,39 @@ function renderCountry(state: GameState, preview?: PlayerPlan): void {
   const landmarks = el<HTMLElement>("country-technologies");
   landmarks.hidden = state.ownedTechnologies.length === 0;
   landmarks.textContent = `In your landscape: ${state.ownedTechnologies.map((id) => TECHNOLOGY_NAMES[id]).join(", ")}`;
+}
+
+// The running Milestone meter animation frame, cancelled by any later render.
+let meterAnimation = 0;
+
+/** Fill the Milestone meter to the target just reached, then reset it and fill
+ * to the new value toward the next target. Reduced motion keeps the final state
+ * that renderCountry already drew. */
+function celebrateMilestone(from: { value: number; max: number }): void {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const meter = el<HTMLElement>("milestone-meter");
+  const progress = el<HTMLProgressElement>("milestone-progress");
+  const final = { value: progress.value, max: progress.max };
+  const phase = 600; // ms for each of the fill and the refill
+  const start = performance.now();
+  meter.classList.add("celebrate");
+  const step = (now: number): void => {
+    const t = Math.min(1, (now - start) / phase);
+    if (t < 1) {
+      progress.max = from.max;
+      progress.value = from.value + (from.max - from.value) * t;
+    } else {
+      const u = Math.min(1, (now - start - phase) / phase);
+      progress.max = final.max;
+      progress.value = final.value * u;
+      if (u >= 1) {
+        meter.classList.remove("celebrate");
+        return;
+      }
+    }
+    meterAnimation = requestAnimationFrame(step);
+  };
+  meterAnimation = requestAnimationFrame(step);
 }
 
 function renderEventLog(): void {
@@ -966,8 +1006,12 @@ function confirmAllocation(): void {
     result,
   });
   saveFailed = !persist(save);
+  const progress = el<HTMLProgressElement>("milestone-progress");
+  const meterBefore = { value: progress.value, max: progress.max };
   renderReport(result);
   render();
+  if (result.report.milestoneLevel !== null && !save.state.collapsed)
+    celebrateMilestone(meterBefore);
   void sound.play(
     result.report.milestoneLevel !== null
       ? "milestone"

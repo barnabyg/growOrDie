@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { CONFIG } from "../src/config.js";
 import {
+  milestoneMessage,
   outcomeHeadline,
   populationTransition,
+  reportHeadline,
   surplusTerms,
 } from "../src/outcome.js";
 import { newSave } from "../src/persistence.js";
@@ -134,6 +136,62 @@ describe("Surplus terms", () => {
       }),
     ).toBe(
       "800 t Harvest + 0 t opening Storage - 1,000 t Consumption = 200 t shortfall",
+    );
+  });
+});
+
+describe("Year report headline", () => {
+  it("names the Milestone and keeps the Population change as context", () => {
+    expect(
+      reportHeadline(
+        {
+          ...fed,
+          populationStart: 1950,
+          populationEnd: 2048,
+          milestoneLevel: 1,
+        },
+        1000,
+      ),
+    ).toEqual({
+      lead: "2,000 people — Milestone reached",
+      context: "+98 people",
+      famine: false,
+      milestone: true,
+    });
+  });
+
+  it("names the highest doubling crossed", () => {
+    expect(
+      reportHeadline(
+        {
+          ...fed,
+          populationStart: 3900,
+          populationEnd: 4100,
+          milestoneLevel: 2,
+        },
+        1000,
+      ).lead,
+    ).toBe("4,000 people — Milestone reached");
+  });
+
+  it("matches the outcome headline on other Years", () => {
+    expect(reportHeadline({ ...fed, milestoneLevel: null }, 1000)).toEqual({
+      ...outcomeHeadline(fed),
+      milestone: false,
+    });
+  });
+});
+
+describe("Milestone message", () => {
+  it("says in words how far the population has grown since Year 1", () => {
+    expect(milestoneMessage(1)).toBe(
+      "Your population has doubled since Year 1.",
+    );
+    expect(milestoneMessage(2)).toBe(
+      "Your population has quadrupled since Year 1.",
+    );
+    expect(milestoneMessage(3)).toBe(
+      "Your population has grown 8-fold since Year 1.",
     );
   });
 });

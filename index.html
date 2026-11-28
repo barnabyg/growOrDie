@@ -1279,6 +1279,36 @@
       .history-section h2 {
         margin-bottom: 0.3rem;
       }
+      .milestone-banner:not([hidden]) {
+        display: flex;
+      }
+      .milestone-banner {
+        gap: 0.6rem;
+        align-items: center;
+        margin: 0.9rem 0;
+        padding: 0.75rem 0.9rem;
+        border: 2px solid var(--gold);
+        border-radius: 8px;
+        color: var(--gold-ink);
+        font-size: 1.05rem;
+        font-weight: 600;
+        animation: reveal 0.35s ease-out;
+      }
+      .milestone-banner > .icon {
+        flex: none;
+        width: 1.5rem;
+        height: 1.5rem;
+        color: var(--gold);
+      }
+      /* While the meter fills to the Milestone and resets, it glows gold. */
+      .milestone-progress.celebrate progress {
+        animation: milestone-glow 1.2s ease-out;
+      }
+      @keyframes milestone-glow {
+        30% {
+          box-shadow: 0 0 0 4px color-mix(in srgb, var(--gold) 45%, transparent);
+        }
+      }
       .report-hero {
         display: flex;
         gap: 0.75rem;
@@ -1292,17 +1322,16 @@
       #report.famine .report-hero > .icon {
         color: var(--danger);
       }
+      /* A Milestone Year is the game's celebration: the headline and hero icon
+         turn gold. */
+      #report.milestone .report-hero > .icon {
+        color: var(--gold);
+      }
+      #report.milestone .outcome-lead {
+        color: var(--gold-ink);
+      }
       #report h2 {
         margin: 0.15rem 0 0;
-      }
-      .milestone-banner {
-        margin: 0.9rem 0;
-        padding: 0.9rem;
-        border: 1px solid var(--gold);
-        border-radius: 8px;
-        color: var(--gold-ink);
-        font-size: 1rem;
-        animation: reveal 0.35s ease-out;
       }
       #collapse-summary {
         border-color: var(--danger);
@@ -1936,7 +1965,8 @@
       }
       @media (prefers-reduced-motion: reduce) {
         .event-reveal,
-        .milestone-banner {
+        .milestone-banner,
+        .milestone-progress.celebrate progress {
           animation: none;
         }
         .village-house,
@@ -2797,7 +2827,7 @@
         <section id="report" hidden aria-labelledby="report-title">
           <div class="report-hero">
             <svg class="icon" aria-hidden="true">
-              <use href="#icon-people" />
+              <use id="report-hero-icon" href="#icon-people" />
             </svg>
             <h2 id="report-title">
               Year <span id="report-year"></span> report
@@ -2814,7 +2844,11 @@
               ><span id="report-event-summary"></span
             ></span>
           </p>
-          <div class="milestone-banner" id="milestone-banner" hidden></div>
+          <p class="milestone-banner" id="milestone-banner" hidden>
+            <svg class="icon" aria-hidden="true">
+              <use href="#icon-trophy" /></svg
+            ><span id="milestone-text"></span>
+          </p>
           <details id="report-details">
             <summary>Harvest, Event &amp; Budget details</summary>
             <table class="report">
