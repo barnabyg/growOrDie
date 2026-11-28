@@ -3319,48 +3319,51 @@
           </dl>
           <p class="surplus-terms" id="allocation-surplus-terms"></p>
           <div class="allocation-choice">
-            <div class="field-heading">
-              <label for="plan-store">Keep in Storage</label
-              ><span class="field-detail"
-                ><span id="plan-upkeep-price"></span> upkeep</span
-              >
+            <p id="allocation-fixed" hidden></p>
+            <div class="storage-controls" id="storage-controls">
+              <div class="field-heading">
+                <label for="plan-store">Keep in Storage</label
+                ><span class="field-detail"
+                  ><span id="plan-upkeep-price"></span> upkeep</span
+                >
+              </div>
+              <div class="input-pair">
+                <input
+                  type="range"
+                  id="plan-store-slider"
+                  step="any"
+                  aria-label="Adjust Storage allocation"
+                /><input
+                  type="number"
+                  id="plan-store"
+                  min="0"
+                  step="any"
+                  aria-describedby="plan-store-range plan-store-flood"
+                />
+              </div>
+              <div class="field-actions">
+                <button class="quiet" id="store-min-btn" type="button">
+                  Set to minimum<span
+                    class="choice-outcome"
+                    id="store-min-outcome"
+                  ></span></button
+                ><button class="quiet" id="store-max-btn" type="button">
+                  Set to maximum<span
+                    class="choice-outcome"
+                    id="store-max-outcome"
+                  ></span>
+                </button>
+              </div>
+              <p class="helper field-limit" id="plan-store-range"></p>
+              <p class="field-detail" id="plan-store-flood"></p>
+              <p id="allocation-error" role="alert" hidden></p>
+              <p class="allocation-totals" id="allocation-totals">
+                Export <strong id="allocation-exported"></strong> for
+                <strong id="allocation-income"></strong> · upkeep
+                <strong id="allocation-upkeep"></strong> → next-Year Budget
+                <strong id="allocation-next-budget"></strong>
+              </p>
             </div>
-            <div class="input-pair">
-              <input
-                type="range"
-                id="plan-store-slider"
-                step="any"
-                aria-label="Adjust Storage allocation"
-              /><input
-                type="number"
-                id="plan-store"
-                min="0"
-                step="any"
-                aria-describedby="plan-store-range plan-store-flood"
-              />
-            </div>
-            <div class="field-actions">
-              <button class="quiet" id="store-min-btn" type="button">
-                Set to minimum<span
-                  class="choice-outcome"
-                  id="store-min-outcome"
-                ></span></button
-              ><button class="quiet" id="store-max-btn" type="button">
-                Set to maximum<span
-                  class="choice-outcome"
-                  id="store-max-outcome"
-                ></span>
-              </button>
-            </div>
-            <p class="helper field-limit" id="plan-store-range"></p>
-            <p class="field-detail" id="plan-store-flood"></p>
-            <p id="allocation-error" role="alert" hidden></p>
-            <p class="allocation-totals" id="allocation-totals">
-              Export <strong id="allocation-exported"></strong> for
-              <strong id="allocation-income"></strong> · upkeep
-              <strong id="allocation-upkeep"></strong> → next-Year Budget
-              <strong id="allocation-next-budget"></strong>
-            </p>
             <p class="sr-only" id="allocation-preview" aria-live="polite"></p>
           </div>
           <button type="button" id="allocate-btn" class="commit-button">

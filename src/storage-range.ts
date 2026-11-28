@@ -1,4 +1,4 @@
-import { coinRate, coins, exactTons } from "./format.js";
+import { coinRate, coins, exactTons, tons } from "./format.js";
 import { TOLERANCE } from "./tolerance.js";
 
 export interface StorageRange {
@@ -34,4 +34,33 @@ function storageLimit(range: StorageRange): string {
         ? `${exactTons(minTons)} affordable`
         : "None of the Surplus is affordable";
   return `${affordable}: your plan left ${coins(range.budgetLeftCoins)} for upkeep at ${coinRate(range.upkeepPerTon, "t")}`;
+}
+
+export interface FixedStorage {
+  storableTons: number; // new food in the Surplus, beyond old food that must stay
+  keptTons: number; // the only Storage amount allowed (old food that must stay)
+  exportTons: number;
+  exportIncomeCoins: number;
+  nextBudgetCoins: number;
+}
+
+/** The whole allocation when there is nothing to choose (the minimum and
+ * maximum Storage are equal): one sentence in place of the Storage controls. */
+export function fixedStorageText(fixed: FixedStorage): string {
+  const reason =
+    fixed.storableTons <= TOLERANCE
+      ? "No Surplus to store this Year."
+      : "None of the Surplus is affordable to keep this Year.";
+  const outcomes = [
+    ...(fixed.keptTons > TOLERANCE
+      ? [`${exactTons(fixed.keptTons)} of old food stays in Storage`]
+      : []),
+    ...(fixed.exportTons > TOLERANCE
+      ? [
+          `${tons(fixed.exportTons)} is exported for ${coins(fixed.exportIncomeCoins)}`,
+        ]
+      : []),
+    `next-Year Budget ${coins(fixed.nextBudgetCoins)}`,
+  ].join("; ");
+  return `${reason} ${outcomes.charAt(0).toUpperCase()}${outcomes.slice(1)}.`;
 }

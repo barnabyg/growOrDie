@@ -15,7 +15,7 @@ import {
   surplusTerms,
 } from "./outcome.js";
 import { restartWarning } from "./restart.js";
-import { storageRangeText } from "./storage-range.js";
+import { fixedStorageText, storageRangeText } from "./storage-range.js";
 import { GameSound } from "./sound.js";
 import {
   affordableHectares,
@@ -645,6 +645,25 @@ function updateAllocationPreview(): void {
     return;
   }
   const { report, state } = finishTurn(pending, value, CONFIG);
+  // With nothing to choose, one sentence replaces the Storage controls.
+  const fixed = pending.minStoreTons === pending.maxStoreTons;
+  el<HTMLElement>("storage-controls").hidden = fixed;
+  el<HTMLElement>("allocation-fixed").hidden = !fixed;
+  text(
+    "allocation-fixed",
+    fixed
+      ? fixedStorageText({
+          storableTons:
+            pending.result.report.availableFoodTons -
+            pending.result.report.consumptionTons -
+            pending.minStoreTons,
+          keptTons: value,
+          exportTons: report.exportTons,
+          exportIncomeCoins: report.exportIncomeCoins,
+          nextBudgetCoins: state.budgetCoins,
+        })
+      : "",
+  );
   text("allocation-exported", tons(report.exportTons));
   text("allocation-income", coins(report.exportIncomeCoins));
   text("allocation-upkeep", coins(report.storageUpkeepCoins));

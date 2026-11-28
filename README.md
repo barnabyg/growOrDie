@@ -111,7 +111,9 @@ separate from the actual outcome. Allocation shows Export, its income, upkeep an
 next-Year Budget in one live sentence. Allocation opens at the minimum Storage, so surplus
 is exported unless you choose to keep it. **Set to minimum** respects surviving
 old food; **Set to maximum** respects the affordable range. Each fills in the
-Storage field and shows the food it keeps before you choose. Allocation and the
+Storage field and shows the food it keeps before you choose. When there is
+nothing to choose, such as in a Famine Year, one sentence states any old food
+that stays and the next-Year Budget instead of the Storage controls. Allocation and the
 Year report each lead with one headline: the Population change (such as
 **+50 people**), or the shortfall in tons during Famine, followed by the Famine
 outcome in words. Allocation states the Event once beneath it, and the other

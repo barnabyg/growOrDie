@@ -1039,3 +1039,49 @@ for (const width of [1280, 390]) {
     expect(text).not.toContain("next Budget");
   });
 }
+
+for (const width of [1280, 390]) {
+  test(`at ${width}px an allocation with nothing to choose is one sentence and the commit button`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    // No Harvest: the Surplus is old food that must stay, so nothing is chosen.
+    await fixture(page, { state: { storageTons: 2000 } });
+    await page.locator("#plan-hectares").fill("0");
+    await page.locator("#confirm-btn").click();
+    await expect(page.locator("#allocation")).toBeVisible();
+    const sentence = page.locator("#allocation-fixed");
+    await expect(sentence).toHaveText(
+      /^No Surplus to store this Year\. 1,000 t of old food stays in Storage; next-Year Budget [\d,]+ coins\.$/,
+    );
+    for (const id of [
+      "plan-store-slider",
+      "plan-store",
+      "store-min-btn",
+      "store-max-btn",
+      "plan-store-range",
+      "allocation-totals",
+    ])
+      await expect(page.locator(`#${id}`), id).toBeHidden();
+    await expect(page.locator("#allocation-harvest")).toHaveText("0 t");
+    await expect(page.locator("#allocate-btn")).toBeEnabled();
+    if (width === 390) {
+      // The pinned bar still mirrors the commit button and finishes the Year.
+      await expect(page.locator("#commit-bar-btn")).toHaveText("Finish year");
+      await page.locator("#commit-bar-btn").click();
+    } else {
+      await page.locator("#allocate-btn").click();
+    }
+    await expect(page.locator("#stat-storage")).toHaveText("1,000 t");
+
+    // A Famine Year has no old food left to keep.
+    await fixture(page);
+    await page.locator("#plan-hectares").fill("300");
+    await page.locator("#plan-fertilizer").fill("0");
+    await page.locator("#confirm-btn").click();
+    await expect(sentence).toHaveText(
+      /^No Surplus to store this Year\. Next-Year Budget [\d,]+ coins\.$/,
+    );
+    await expect(page.locator("#plan-store-slider")).toBeHidden();
+  });
+}

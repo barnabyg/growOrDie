@@ -136,6 +136,13 @@ food a flood destroys. Set to minimum and Set to maximum each fill in the
 Storage field (only Finish year ends the Year) and show the Storage they keep;
 the resulting Budget is left to the result sentence so it is not stated three
 times. Invalid storage entries hide the result sentence until corrected.
+When there is nothing to choose (the minimum and maximum Storage are equal, as
+in a Famine Year or when the Surplus is only old food that must stay), one
+sentence replaces the slider, field, presets, range line and result, for
+example "No Surplus to store this Year. 73 t of old food stays in Storage;
+next-Year Budget 4,892 coins."; when the Budget cannot keep any new food it
+says so and states the export instead. The headline, stat row and Finish year
+remain, and the phone's pinned bar still mirrors Finish year.
 
 Allocation and completed reports share one outcome presentation
 (`src/outcome.ts`). A single headline leads with the key number: the
