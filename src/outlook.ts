@@ -95,7 +95,7 @@ export interface LandOutlook {
    * Consumption; 0 when it already does, capped at unprepared land. Once the
    * land is full, these are the hectares to reclaim instead. */
   keepUpHectares: number;
-  /** True when unprepared land remains but even all arable land, fully
+  /** True when unprepared land remains but even all Arable land, fully
    * fertilized, cannot grow next Year's Consumption, however much is prepared
    * this Year. Land reclamation opens only once that land is prepared. */
   outgrowsLand: boolean;
