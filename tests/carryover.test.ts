@@ -37,11 +37,20 @@ function completedYear(
 }
 
 describe("carried plan", () => {
-  it("keeps today's default for a new run", () => {
+  it("opens a new run on the viable plan: cultivate and fertilize all prepared land", () => {
     const state = createNewGame(CONFIG);
     expect(carriedPlan(state, undefined, CONFIG)).toEqual({
       cultivatedHectares: 400,
-      fertilizedHectares: 0,
+      fertilizedHectares: 400,
+    });
+  });
+
+  it("fits a new run's opening plan to the Budget, dropping fertilizer first", () => {
+    const state = { ...createNewGame(CONFIG), budgetCoins: 1_400 };
+    // 400 ha of seeds cost 800 coins; the 600 left fertilize 200 ha.
+    expect(carriedPlan(state, undefined, CONFIG)).toEqual({
+      cultivatedHectares: 400,
+      fertilizedHectares: 200,
     });
   });
 

@@ -120,7 +120,6 @@ test("headings carry no eyebrow labels that repeat them", async ({ page }) => {
       ).toHaveCount(0);
   };
   await check("plan");
-  await page.locator("#suggest-plan-btn").click();
   await page.locator("#confirm-btn").click();
   await check("allocation");
   await page.locator("#allocate-btn").click();
@@ -174,7 +173,6 @@ test("each panel has at most one helper line and How to play holds the explanati
   };
   await check("plan");
   await absent("plan");
-  await page.locator("#suggest-plan-btn").click();
   await page.locator("#confirm-btn").click();
   await check("allocation");
   await absent("allocation");
@@ -210,11 +208,9 @@ test("on mobile in Year 2 no label butts against the Cultivate field", async ({
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await fixture(page);
-  await page.locator("#suggest-plan-btn").click();
   await page.locator("#confirm-btn").click();
   await page.locator("#allocate-btn").click();
   await expect(page.locator("#stat-year")).toHaveText("2");
-  await expect(page.locator("#first-plan")).toBeHidden();
   // The nearest visible text above the Cultivate label leaves clear space.
   const gap = await page.evaluate(() => {
     const label = document.querySelector('label[for="plan-hectares"]');

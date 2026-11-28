@@ -63,6 +63,7 @@ test("on a phone the pinned bar tracks the plan and allocation and commits each 
   await expect(bar(page)).toBeVisible();
   const box = await bar(page).boundingBox();
   expect(box.y + box.height).toBeCloseTo(844, 0);
+  await page.locator("#plan-fertilizer").fill("0");
   await expect(barLabels(page)).toHaveText(["Food", "Budget after plan"]);
   await expect(barValues(page)).toHaveText([
     "200 t shortfall",
@@ -73,7 +74,7 @@ test("on a phone the pinned bar tracks the plan and allocation and commits each 
   await expectMirrors(page, "confirm-btn");
 
   // Values update live while the plan changes.
-  await page.locator("#suggest-plan-btn").click();
+  await page.locator("#fertilize-all-btn").click();
   await expect(barValues(page).first()).toHaveText("600 t Surplus");
   await expect(barValues(page).nth(1)).toHaveText(
     (await page.locator("#plan-remaining").textContent()) ?? "",

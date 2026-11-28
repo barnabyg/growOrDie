@@ -41,7 +41,10 @@ access, with the name as its label and cost, benefit and status as its
 description. Owned cards cannot be toggled.
 
 Production sliders and exact number inputs stay in sync. Shortcuts cultivate or
-fertilize all available land; the first-year suggestion selects both. Later
+fertilize all available land. A new run opens on the viable plan, cultivating
+and fertilizing all prepared land (reduced to the Budget if a tuned
+configuration requires it), so the first screen shows **Resolve harvest** in
+its normal style; lowering fertilizer shows the shortfall appear live. Later
 Years open with the previous Year's cultivation and fertilization, derived from
 the latest saved outcome and clamped to prepared land and the Budget left after
 mandatory upkeep (fertilizer is reduced before cultivation). Legacy
@@ -127,9 +130,8 @@ Windows at least 1,800 px wide use a full-screen, three-column arrangement
 instead; see [the responsive layout notes](mobile-layout.md#full-screen-layout-on-large-screens).
 Previous years remain in the Country chronicle, which continues the country
 column beneath the landscape on desktop. While planning, the latest Year report
-spans both desktop columns above the country and the plan, and the first-year
-suggestion sits beside the plan heading, so neither column is left mostly
-empty; after Collapse the report follows the Collapse summary. Small screens
+spans both desktop columns above the country and the plan, so neither column
+is left mostly empty; after Collapse the report follows the Collapse summary. Small screens
 keep their order. It is a compact table of Year, Event,
 Harvest, Population change and the Budget carried forward, newest Year first.
 Famine Years are labelled in text (Partial famine, Total famine, plus Collapse)
@@ -185,13 +187,13 @@ Use Node.js 24.13 or later within major version 24. After `npm.cmd ci` and
 existing progress, use a disposable browser profile or a new loopback origin:
 set `$env:PORT='0'` before starting and open the printed address.
 
-1. Start a fresh game. Cultivating 400 ha without fertilizer forecasts 800 t
-   against 1,000 t Consumption: a 200 t shortfall, shaded at the end of the
-   food bar up to the Consumption marker, and the warning-styled button reads
-   "Resolve with 200 t shortfall". Choose the first-year suggestion; the button
-   returns to "Resolve harvest". Cultivation and fertilization should both read
-   400 ha, spending should be 2,000 coins and ordinary surplus should be 600 t,
-   with no shaded shortfall. Without expanding anything, the drought line should
+1. Start a fresh game. Cultivation and fertilization should both read 400 ha,
+   spending should be 2,000 coins, ordinary surplus should be 600 t with no
+   shaded shortfall, and the button should read "Resolve harvest" in its normal
+   style. Set fertilizer to 0: the forecast becomes 800 t against 1,000 t
+   Consumption, a 200 t shortfall shaded at the end of the food bar up to the
+   Consumption marker, and the warning-styled button reads "Resolve with 200 t
+   shortfall". Choose All cultivated; the button returns to "Resolve harvest". Without expanding anything, the drought line should
    read 800 t Harvest and a 200 t shortfall. Expand weather scenarios: flood
    should yield 960 t with a 40 t shortfall, and the note beneath should say a
    Flood destroys 25% of the food in Storage.

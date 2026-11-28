@@ -44,6 +44,7 @@ hectares under the default configuration. Each Year has two decisions:
    commitments. Select **Resolve harvest** to commit the plan. If the ordinary
    forecast falls short of Consumption, the button turns to a warning such as
    **Resolve with 250 t shortfall**; resolving is still allowed.
+   Year 1 opens with all prepared land cultivated and fertilized.
    From Year 2, cultivation and fertilization start at the previous Year's
    values, reduced if needed to fit prepared land and the Budget (fertilizer is
    dropped before cultivation). Preparation and Technologies start at zero.
@@ -59,16 +60,16 @@ hectares under the default configuration. Each Year has two decisions:
    Land prepared this Year appears in the country legend as arriving, for
    example **Prepared 400 ha (+136 ha next Year)**.
 
-For a first attempt at the default settings, cultivate and fertilize all 400
-prepared hectares. That costs 2,000 coins before Storage upkeep and produces
-1,600 tons before Events, against 1,000 tons of Consumption. Weather can still
-cause a shortfall. Keeping food provides a buffer but costs upkeep; exporting
-provides money instead. Storage has no capacity limit, but a Flood destroys 25%
-of the food in Storage.
+A new run opens on a viable plan: all 400 prepared hectares cultivated and
+fertilized. That costs 2,000 coins before Storage upkeep and produces 1,600
+tons before Events, against 1,000 tons of Consumption. Lowering fertilizer
+shows the shortfall appear live, and weather can still cause one. Keeping food
+provides a buffer but costs upkeep; exporting provides money instead. Storage
+has no capacity limit, but a Flood destroys 25% of the food in Storage.
 
 The Field journal interface pairs sliders with exact number inputs. **All prepared**
-and **All cultivated** are shortcuts; the first-Year suggestion fills both without
-committing the plan. Live food and Budget meters show the tradeoffs: one food bar
+and **All cultivated** are shortcuts that fill an input without committing the
+plan. Live food and Budget meters show the tradeoffs: one food bar
 shows Harvest and opening Storage against a Consumption marker, shading any
 shortfall, and the Drought outcome is always shown beneath it. Each
 production input shows the most hectares affordable with the rest of the plan,

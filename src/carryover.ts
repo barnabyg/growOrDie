@@ -47,9 +47,10 @@ function previousPlan(
   };
 }
 
-/** Opening values for this Year's production inputs. Without a complete saved
- * outcome (a new run or a legacy summary) this is the long-standing default:
- * cultivate all prepared land, fertilize none. A carried plan is reduced to
+/** Opening values for this Year's production inputs. A new run opens on the
+ * viable plan: cultivate and fertilize all prepared land. A legacy summary
+ * without a complete saved outcome keeps the old default: cultivate all
+ * prepared land, fertilize none. A carried (or new-run) plan is reduced to
  * fit prepared land, then to the Budget as judged by the Resolve gate
  * (including mandatory Storage upkeep): fertilizer is dropped before
  * cultivation, and without a positive Budget both are 0. Preparation and
@@ -59,7 +60,12 @@ export function carriedPlan(
   latest: EventLogEntry | undefined,
   config: GameConfig,
 ): CarriedPlan {
-  const previous = previousPlan(latest, config);
+  const previous = latest
+    ? previousPlan(latest, config)
+    : {
+        cultivatedHectares: state.preparedLandHectares,
+        fertilizedHectares: state.preparedLandHectares,
+      };
   if (!previous)
     return {
       cultivatedHectares: state.preparedLandHectares,

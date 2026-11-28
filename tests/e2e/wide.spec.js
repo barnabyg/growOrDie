@@ -66,7 +66,6 @@ for (const [width, height] of [
     await page.getByText("Weather scenarios").click();
     await page.getByText("Spending breakdown").click();
 
-    await page.locator("#suggest-plan-btn").click();
     // With the Budget spent every Technology shows its "Need coins" line, and
     // all six cards still fit.
     await page.locator("#plan-prep").fill("33");

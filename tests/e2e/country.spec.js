@@ -35,7 +35,6 @@ test("legend swatches are drawn like the land they describe, including weather t
   page,
 }) => {
   await fixture(page, { runSeed: 4 });
-  await page.locator("#suggest-plan-btn").click();
   const legend = page.locator(".land-legend");
   const swatch = (category) => legend.locator(`.swatch.${category}`);
   const unprepared = page.locator("#country-fields .unprepared-field").last();
@@ -192,7 +191,6 @@ test("loading shows the village without animating, while later changes still ani
     });
   });
   await fixture(page, { runSeed: 4 });
-  await page.locator("#suggest-plan-btn").click();
   await page.locator("#confirm-btn").click();
   await expect(page.locator("#country-green")).toHaveClass(/drought/);
   await page.reload();
@@ -264,7 +262,6 @@ test("on desktop the chronicle continues the country column and no column is lef
     ).toBeLessThan(400);
   };
   await columns("plan", { wideReport: false });
-  await page.locator("#suggest-plan-btn").click();
   await page.locator("#confirm-btn").click();
   await expect(page.locator("#allocation")).toBeVisible();
   await columns("allocation", { wideReport: false });

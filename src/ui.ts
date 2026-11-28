@@ -157,8 +157,6 @@ function renderPlan(state: GameState): void {
     CONFIG.fertilizerYieldMultiplier,
   );
   text("plan-seed-price", coinRate(CONFIG.seedCostPerHectare, "ha"));
-  el<HTMLElement>("first-plan").hidden =
-    state.year !== 1 || save.eventLog.length > 0;
   el<HTMLElement>("plan-year").textContent = String(state.year);
   const maxHectares = state.preparedLandHectares;
   el<HTMLElement>("plan-max").textContent = formatCount(maxHectares);
@@ -1015,15 +1013,6 @@ function init(): void {
     );
     planEdited = true;
     lastPlanChange = "fertilizedHectares";
-    updatePlanPreview(save.state);
-  });
-  el<HTMLButtonElement>("suggest-plan-btn").addEventListener("click", () => {
-    for (const id of ["plan-hectares", "plan-fertilizer"] as const) {
-      productionInput(id).value = String(save.state.preparedLandHectares);
-    }
-    planEdited = true;
-    // Both production inputs changed; neither one nor a Technology is to blame.
-    lastPlanChange = undefined;
     updatePlanPreview(save.state);
   });
   el<HTMLButtonElement>("sound-btn").addEventListener("click", () => {
