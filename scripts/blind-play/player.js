@@ -4,7 +4,7 @@
 // where the words or numbers confuse, and which steps teach nothing. A run is
 // a report to read, never a pass or a fail.
 
-export const PROMPT_VERSION = "blind-player-v1";
+export const PROMPT_VERSION = "blind-player-v2";
 export const DEFAULT_YEARS = 30;
 /** Steps a run is given for each Year unless told otherwise. */
 export const STEPS_PER_YEAR = 6;
@@ -21,7 +21,7 @@ export const PLAYER_PROMPT = [
   "You are playing a browser game called Grow or Die for the first time. You know nothing about it beyond what the page shows you.",
   "Each turn you are shown the page as a screen reader reads it, a numbered list of the controls on it with their current values, what happened in your last few steps, and your own notes. Set any number fields or checkboxes you want, then press one button or expandable section. A closed section hides what is inside it until you open it, and opening one takes a turn. A disabled control cannot be used.",
   "Play as a thoughtful newcomer would: try to understand how the game works, and play it as well as you can by your own judgment.",
-  "With each choice keep an honest journal. Say how you now think the game works. Say what you expect your press to do. If what happened after your last step was not what you expected, say exactly how it differed; otherwise leave that empty. If anything confused you, contradicted something the page said, or seemed to have no purpose, say exactly what; otherwise leave that empty. Say whether your last step taught you anything new.",
+  "With each choice keep an honest journal. Say how you now think the game works. Say what you expect your press to do. Say in asExpected whether what happened after your last step was what you expected it to do (true on your first step). Only when it was not, say exactly how it differed in difference; when it went as expected, leave difference empty and do not describe it. If anything confused you, contradicted something the page said, or seemed to have no purpose, say exactly what; otherwise leave that empty. Say whether your last step taught you anything new.",
   "Your notes are your only memory beyond the last few steps. Rewrite them each turn to hold what you have learned about how the game works, what has happened to your country, and what you mean to do.",
 ].join("\n\n");
 
@@ -34,7 +34,8 @@ export const CHOICE_SCHEMA = {
   additionalProperties: false,
   required: [
     "understanding",
-    "lastStep",
+    "asExpected",
+    "difference",
     "puzzled",
     "learned",
     "settings",
@@ -47,10 +48,15 @@ export const CHOICE_SCHEMA = {
       ...text,
       description: "How you now think the game works.",
     },
-    lastStep: {
+    asExpected: {
+      type: "boolean",
+      description:
+        "Whether what happened after your last step was what you expected; true on your first step.",
+    },
+    difference: {
       ...text,
       description:
-        "How what happened after your last step differed from what you expected; empty if it did not, or on your first step.",
+        "Only when asExpected is false: exactly how what happened differed from what you expected. Empty otherwise.",
     },
     puzzled: {
       ...text,
@@ -109,10 +115,11 @@ export function checkChoice(value) {
     throw new Error(`The model's choice had ${what}.`);
   };
   if (value === null || typeof value !== "object") fail("no object");
-  for (const key of ["understanding", "lastStep", "puzzled", "expect"]) {
+  for (const key of ["understanding", "difference", "puzzled", "expect"]) {
     if (typeof value[key] !== "string") fail(`no ${key}`);
   }
   if (typeof value.notes !== "string") fail("no notes");
+  if (typeof value.asExpected !== "boolean") fail("no asExpected");
   if (typeof value.learned !== "boolean") fail("no learned");
   if (!Number.isInteger(value.press)) fail("no press");
   if (
@@ -128,7 +135,8 @@ export function checkChoice(value) {
   }
   return {
     understanding: clip(value.understanding, MAX_FIELD),
-    lastStep: clip(value.lastStep, MAX_FIELD),
+    asExpected: value.asExpected,
+    difference: clip(value.difference, MAX_FIELD),
     puzzled: clip(value.puzzled, MAX_FIELD),
     learned: value.learned,
     settings: value.settings.map(({ control, value }) => ({ control, value })),
@@ -180,6 +188,42 @@ const PHASES = {
   unknown: "an unrecognised screen",
 };
 
+const SECTION_STATE = / \((open|closed)\)$/;
+
+/**
+ * What changed on a screen that did not move on: number fields and checkboxes
+ * whose values differ, and sections opened or closed, matched by element id.
+ */
+function changesOnScreen(before, after) {
+  const settings = [];
+  const sections = [];
+  for (const old of before.controls) {
+    const now = after.controls.find((control) => control.id === old.id);
+    if (!now) continue;
+    // A checkbox's label runs on into its cost and benefit; its name is enough.
+    const name = old.label.split(" · ")[0];
+    if (old.kind === "number" && old.value !== now.value) {
+      settings.push(
+        `${name} ${old.value || "empty"} → ${now.value || "empty"}`,
+      );
+    } else if (old.kind === "checkbox" && old.checked !== now.checked) {
+      const state = (checked) => (checked ? "on" : "off");
+      settings.push(`${name} ${state(old.checked)} → ${state(now.checked)}`);
+    } else if (old.kind === "summary") {
+      const was = old.label.match(SECTION_STATE)?.[1];
+      const is = now.label.match(SECTION_STATE)?.[1];
+      if (was && is && was !== is) {
+        const section = old.label.replace(SECTION_STATE, "");
+        sections.push(`${is === "open" ? "Opened" : "Closed"} ${section}.`);
+      }
+    }
+  }
+  return [
+    ...(settings.length ? [`Settings applied: ${settings.join(", ")}.`] : []),
+    ...sections,
+  ];
+}
+
 /** What a choice did, in a line, from the screens before and after it. */
 export function describeResult(before, after, problems) {
   const parts = [...problems];
@@ -188,7 +232,13 @@ export function describeResult(before, after, problems) {
       `The page moved on to Year ${after.year}, ${PHASES[after.phase]}.`,
     );
   } else {
-    parts.push("The page did not move on.");
+    const changes = changesOnScreen(before, after);
+    const where = `Year ${after.year}, ${PHASES[after.phase]}.`;
+    parts.push(
+      ...(changes.length
+        ? [...changes, `Still ${where}`]
+        : [`No field or section changed; still ${where}`]),
+    );
   }
   if (after.errors.length) parts.push(`It shows: ${after.errors.join(" / ")}`);
   return parts.join(" ");
@@ -297,7 +347,8 @@ export async function playBlind({
       pressed: label(choice.press),
       pressedId: screen.controls.find((c) => c.number === choice.press)?.id,
       understanding: choice.understanding,
-      lastStep: choice.lastStep,
+      asExpected: choice.asExpected,
+      difference: choice.difference,
       puzzled: choice.puzzled,
       learned: choice.learned,
       expect: choice.expect,
@@ -396,10 +447,11 @@ export function renderJournal(report) {
   listed(
     "Surprises",
     report.steps
-      .filter((step) => step.lastStep && step.number > 1)
+      // `asExpected` speaks of the step before; name that step.
+      .filter((step) => !step.asExpected && step.number > 1)
       .map(
         (step) =>
-          `- After step ${step.number - 1} (Year ${report.steps[step.number - 2]?.year}): ${step.lastStep}`,
+          `- After step ${step.number - 1} (Year ${report.steps[step.number - 2]?.year}): ${step.difference || "(no difference given)"}`,
       ),
   );
   listed(
@@ -453,7 +505,10 @@ export function renderJournal(report) {
       `- Pressed: ${step.pressed}`,
       `- Thinks: ${step.understanding}`,
       `- Expects: ${step.expect}`,
-      ...(step.lastStep ? [`- Last step differed: ${step.lastStep}`] : []),
+      ...(step.number > 1
+        ? [`- Step before went as expected: ${step.asExpected ? "yes" : "no"}`]
+        : []),
+      ...(step.difference ? [`- How it differed: ${step.difference}`] : []),
       ...(step.puzzled ? [`- Puzzled: ${step.puzzled}`] : []),
       `- Learned from the step before: ${step.learned ? "yes" : "no"}`,
       `- Result: ${step.result}`,
