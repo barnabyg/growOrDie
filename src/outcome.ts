@@ -1,6 +1,7 @@
 import {
   famineLabel,
   formatCount,
+  newcomers,
   people,
   signedCount,
   tons,
@@ -109,9 +110,6 @@ export function populationTransition(
   >,
 ): string {
   const arrived = report.settlersArrived ?? 0;
-  const settled =
-    arrived > 0
-      ? `, incl. ${formatCount(arrived)} ${arrived === 1 ? "newcomer" : "newcomers"}`
-      : "";
+  const settled = arrived > 0 ? `, incl. ${newcomers(arrived)}` : "";
   return `${formatCount(report.populationStart)} → ${formatCount(report.populationEnd)} (${signedCount(report.populationEnd - report.populationStart)}${settled})`;
 }

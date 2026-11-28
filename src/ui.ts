@@ -43,6 +43,7 @@ import {
   formatCount,
   formatDecimal,
   hectares,
+  newcomers,
   people,
   preparedLand,
   tons,
@@ -116,11 +117,6 @@ function foodBalance(
 }
 
 // Screen-reader text spells the unit out; a lone "t" may be read as a letter.
-/** A count of Settlement newcomers, e.g. "1 newcomer" or "30 newcomers". */
-function newcomers(n: number): string {
-  return `${formatCount(n)} ${n === 1 ? "newcomer" : "newcomers"}`;
-}
-
 function spokenTons(n: number): string {
   return `${formatCount(n)} tons`;
 }

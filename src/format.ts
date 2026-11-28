@@ -87,6 +87,11 @@ export function people(n: number): string {
   return `${formatCount(n)} ${Math.abs(n) === 1 ? "person" : "people"}`;
 }
 
+/** A count of Settlement newcomers, e.g. "1 newcomer" or "30 newcomers". */
+export function newcomers(n: number): string {
+  return `${formatCount(n)} ${n === 1 ? "newcomer" : "newcomers"}`;
+}
+
 /** A number of Turns, displayed in-game as Years, e.g. "1 Year", "6 Years". */
 export function years(n: number): string {
   return `${formatCount(n)} ${n === 1 ? "Year" : "Years"}`;
