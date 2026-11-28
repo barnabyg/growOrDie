@@ -1048,7 +1048,7 @@ for (const width of [1280, 390]) {
     await page.locator("#plan-fertilizer").fill("0");
     await page.locator("#confirm-btn").click();
     await page.locator("#allocate-btn").click();
-    await expect(page.locator("#report-title")).toHaveText("Year 1 report");
+    await expect(page.locator("#report-title")).toHaveText("Report · Year 1");
     const strip = page.locator("#report-headline");
     await expect(page.locator("#report-event-summary")).not.toBeEmpty();
     const figures = (value) => value.match(/\d[\d,]*/g) ?? [];
@@ -1146,12 +1146,13 @@ for (const width of [1280, 390]) {
     await expect(page.locator("#allocation-harvest")).toHaveText("0 t");
     await expect(page.locator("#allocate-btn")).toBeEnabled();
     if (width === 390) {
-      // The pinned bar still mirrors the commit button and finishes the Year.
+      // The short screen shows Finish year in the page, so the pinned bar
+      // steps aside instead of stacking an identical button beneath it.
+      await expect(page.locator("#allocate-btn")).toBeInViewport({ ratio: 1 });
+      await expect(page.locator("#commit-bar")).toBeHidden();
       await expect(page.locator("#commit-bar-btn")).toHaveText("Finish year");
-      await page.locator("#commit-bar-btn").click();
-    } else {
-      await page.locator("#allocate-btn").click();
     }
+    await page.locator("#allocate-btn").click();
     await expect(page.locator("#stat-storage")).toHaveText("1,000 t");
 
     // A Famine Year has no old food left to keep.
