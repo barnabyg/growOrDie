@@ -147,6 +147,9 @@ between 0 and 1, summing to 1 within floating-point tolerance; invalid settings
 throw rather than silently changing the shock probability.
 The reproducible policy results and hands-on observations are recorded in the
 [balance and strategic-depth study](docs/balance-playtests.md).
+[Blind play](docs/blind-play.md) (`npm run blind-play`) has a live model play
+the game as a first-time player and keep a journal of what confused it; it runs
+only when asked for.
 
 The two-decision Turn, Field journal interface, responsive layout, outcome
 history, storage-failure recovery, and configuration-driven descriptions are

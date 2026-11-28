@@ -5,3 +5,4 @@ dist/
 verification-results/
 test-results/
 playwright-report/
+.scratch/
