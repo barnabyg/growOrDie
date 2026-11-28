@@ -1,7 +1,13 @@
 import { CONFIG } from "../dist/config.js";
 import { createNewGame } from "../dist/simulation.js";
 import { estimateHarvestTons } from "../dist/simulation.js";
-import { beginTurn, finishTurn, productionCosts } from "../dist/turn.js";
+import { landIsFull } from "../dist/economy.js";
+import {
+  affordableAmount,
+  beginTurn,
+  finishTurn,
+  productionCosts,
+} from "../dist/turn.js";
 
 // Tuning experiments may override configuration values without editing the
 // source, e.g. BALANCE_OVERRIDES='{"settlementCostPerPerson":30}'.
@@ -103,7 +109,7 @@ const policies = {
   },
   growthNoSettlement: {
     description:
-      "Use the growth policy but never fund Settlement, as a counterfactual for holding cash.",
+      "Use the growth policy but never fund Settlement or Land reclamation, as a counterfactual for holding cash.",
     fertilizer: "all",
     prepTarget: 100,
     storageYears: 0,
@@ -116,6 +122,24 @@ const policies = {
       "granary",
     ],
     priority: "land",
+  },
+  growthReclaimOnly: {
+    description:
+      "Use the growth policy, never fund Settlement, but spend spare cash on Land reclamation once the land is full, as a counterfactual for reclaiming land to export.",
+    fertilizer: "all",
+    prepTarget: 100,
+    storageYears: 0,
+    technologyOrder: [
+      "landSurvey",
+      "highYieldSeeds",
+      "fertilizerWorks",
+      "irrigation",
+      "tradeRoutes",
+      "granary",
+    ],
+    priority: "land",
+    reclaimOnly: true,
+    reserveYears: 0.5,
   },
   noTechnology: {
     description:
@@ -199,7 +223,48 @@ function choosePlan(state, policy) {
   if (policy.priority === "technology") {
     plan = maximizePreparation(state, plan, policy.prepTarget);
   }
-  return settle(state, plan, policy);
+  return reclaim(state, settle(state, plan, policy), policy);
+}
+
+/** The spare cash left after the policy's reserve and this plan. */
+function spareCoins(state, plan, policy) {
+  const costs = productionCosts(state, plan, CONFIG);
+  const grown = Math.round(
+    state.population * (1 + CONFIG.populationGrowthRate),
+  );
+  const reserve =
+    costs.total * policy.reserveYears +
+    grown * policy.storageYears * CONFIG.storageUpkeepPerTonPerYear;
+  return Math.max(0, state.budgetCoins - costs.total - reserve);
+}
+
+/** Land reclamation: once all Arable land is prepared, spend whatever spare
+ * cash Settlement left on reclaimed land, which next Year's Settlement then
+ * fills. Policies that never settle never reclaim, except the reclaim-only
+ * counterfactual. */
+function reclaim(state, plan, policy) {
+  if (
+    (policy.settleMargin === undefined && !policy.reclaimOnly) ||
+    !landIsFull(state)
+  )
+    return plan;
+  const spare = spareCoins(state, plan, policy);
+  // Largest hectares whose rising cost fits both the spare cash and the
+  // Budget; the cost grows with the hectares, so bisect.
+  let low = 0;
+  let high = affordableAmount(state, plan, "reclaimedHectares", CONFIG);
+  while (low < high) {
+    const mid = Math.ceil((low + high) / 2);
+    const cost = productionCosts(
+      state,
+      { ...plan, reclaimedHectares: mid },
+      CONFIG,
+    ).reclamation;
+    if (cost <= spare) low = mid;
+    else high = mid - 1;
+  }
+  const reclaimedHectares = low;
+  return reclaimedHectares > 0 ? { ...plan, reclaimedHectares } : plan;
 }
 
 /** Settlement: after the rest of the plan, spend spare cash on newcomers, but
@@ -228,11 +293,7 @@ function settle(state, plan, policy) {
         grown,
     ),
   );
-  const costs = productionCosts(state, plan, CONFIG);
-  const reserve =
-    costs.total * policy.reserveYears +
-    grown * policy.storageYears * CONFIG.storageUpkeepPerTonPerYear;
-  const spare = Math.max(0, state.budgetCoins - costs.total - reserve);
+  const spare = spareCoins(state, plan, policy);
   let settlers = Math.min(
     room,
     CONFIG.settlementCostPerPerson > 0
@@ -250,6 +311,10 @@ function run(seed, name, policy) {
   let settlementCoins = 0;
   let civicUpkeepCoins = 0;
   let settlersArrived = 0;
+  let reclaimedHectares = 0;
+  let finalCarryOverCoins = 0;
+  let landFullYear = null;
+  let reclamationCoins = 0;
   let famineYearsAfterTen = 0;
   let eventCount = 0;
   let absorbedEventCount = 0;
@@ -288,6 +353,14 @@ function run(seed, name, policy) {
     settlementCoins += report.settlementCostCoins ?? 0;
     civicUpkeepCoins += report.civicUpkeepCoins ?? 0;
     settlersArrived += report.settlersArrived ?? 0;
+    reclaimedHectares += report.reclaimedHectares ?? 0;
+    finalCarryOverCoins = report.budgetCarryOverCoins;
+    if (
+      landFullYear === null &&
+      state.preparedLandHectares >= state.arableLandHectares
+    )
+      landFullYear = state.year;
+    reclamationCoins += report.reclamationCostCoins ?? 0;
     if (state.year > 10 && report.famine !== "none") famineYearsAfterTen++;
     for (const check of recoveryChecks) {
       if (
@@ -323,11 +396,15 @@ function run(seed, name, policy) {
     peakPopulation: state.highestPopulation,
     finalPopulation: state.population,
     finalBudgetCoins: Math.round(state.budgetCoins),
+    finalCarryOverCoins: Math.round(finalCarryOverCoins),
+    landFullYear,
     finalStorageTons: Math.round(state.storageTons),
     firstMilestoneYear: milestoneYears[0] ?? null,
     milestoneYears,
     settlersArrived,
     settlementCoins: Math.round(settlementCoins),
+    reclaimedHectares,
+    reclamationCoins: Math.round(reclamationCoins),
     civicUpkeepCoins: Math.round(civicUpkeepCoins),
     famineYearsAfterTen,
     badEvents: eventCount,
@@ -373,8 +450,18 @@ const summary = Object.keys(policies).map((policy) => {
       ) / 10,
     badEventOutcomes: `${runs.reduce((sum, run) => sum + run.badEventsAbsorbed, 0)} absorbed + ${runs.reduce((sum, run) => sum + run.recoveredWithinFiveYears, 0)} recovered within five years / ${runs.reduce((sum, run) => sum + run.badEvents, 0)} total`,
     maxFinalBudgetCoins: Math.max(...runs.map((run) => run.finalBudgetCoins)),
+    meanFinalCarryOverCoins: Math.round(
+      runs.reduce((sum, run) => sum + run.finalCarryOverCoins, 0) / runs.length,
+    ),
+    maxFinalCarryOverCoins: Math.max(
+      ...runs.map((run) => run.finalCarryOverCoins),
+    ),
+    landFullRuns: runs.filter((run) => run.landFullYear !== null).length,
     meanSettlersArrived: Math.round(
       runs.reduce((sum, run) => sum + run.settlersArrived, 0) / runs.length,
+    ),
+    meanReclaimedHectares: Math.round(
+      runs.reduce((sum, run) => sum + run.reclaimedHectares, 0) / runs.length,
     ),
     meanCivicUpkeepCoins: Math.round(
       runs.reduce((sum, run) => sum + run.civicUpkeepCoins, 0) / runs.length,

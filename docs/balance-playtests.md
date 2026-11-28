@@ -348,3 +348,60 @@ Findings:
 - **Players asked whether the weather scenarios include owned Technologies**
   (seed 5) and to separate this Year's surplus allocation from Storage carried
   over (seed 43).
+
+### Land reclamation
+
+The blind play above showed cash piling up once all 2,000 ha were prepared, so
+[ADR 0004](adr/0004-late-game-pressure.md) adds **Land reclamation**: once
+every Arable hectare is prepared, the player can pay to add land that is both
+Arable and prepared at the end of the Year. The first hectare costs 150 coins,
+and every hectare already reclaimed adds 1 coin to the price of the next.
+
+The study gives every policy that settles a reclamation rule: once the land is
+full, it spends whatever spare cash Settlement left, beyond its reserve, on
+reclaimed land, which the next Year's Settlement fills. A new **Growth, reclaim
+only** counterfactual plays Growth, never settles, but reclaims land with its
+spare cash. The JSON now also reports hectares reclaimed and their cost, the
+Year the land filled, and the final carry-over: the coins left unspent at the
+end of Year 40, before that Year's tax and export income.
+
+Results with reclamation, compared with a flat 150-coin price
+(`BALANCE_OVERRIDES='{"landReclamationCostIncreasePerHectare":0}'`):
+
+| Policy                | Land full (runs, mean Year) | Hectares reclaimed, mean (highest) | Mean peak population | Mean final Budget | Highest final Budget | Mean (highest) final carry-over | Flat price: mean final Budget |
+| --------------------- | --------------------------- | ---------------------------------: | -------------------: | ----------------: | -------------------: | ------------------------------: | ----------------------------: |
+| Reserve               | 0                           |                              0 (0) |                8,147 |            68,771 |              112,951 |                 39,868 (81,007) |                        68,771 |
+| Reserve, no Storage   | 0                           |                              0 (0) |                6,765 |            63,343 |               91,660 |                 21,083 (34,128) |                        63,343 |
+| Growth                | 10, 19.0                    |                          141 (239) |               12,188 |            80,740 |              124,986 |                 16,895 (20,516) |                        83,645 |
+| Export                | 10, 34.5                    |                           28 (202) |               10,799 |            92,197 |              133,446 |                 32,593 (44,296) |                        93,029 |
+| Lean                  | 8, 34.3                     |                              0 (0) |                5,429 |            29,035 |               54,983 |                   4,447 (7,949) |                        29,035 |
+| No Technology         | 10, 34.7                    |                              0 (0) |                5,410 |            51,341 |               79,793 |                  9,852 (12,429) |                        51,341 |
+| Growth, no Settlement | 10, 19.0                    |                              0 (0) |                5,722 |         2,992,008 |            3,888,258 |           2,898,428 (3,758,469) |                     2,992,008 |
+| Growth, reclaim only  | 10, 19.0                    |                      3,228 (3,886) |                5,722 |           344,586 |              509,466 |                 17,372 (18,792) |                   176,803,156 |
+
+Findings:
+
+- **The study policies barely need it.** Most fill the land only in Years 34–35,
+  or never, and a settling economy near its land runs close to break-even (4
+  coins of tax against 3 of Civic upkeep and about 0.6 of seed and fertilizer
+  a person), so there is little spare cash to reclaim with. Growth fills its
+  land by Year 19 and reclaims 141 ha on average; its mean peak rises from
+  11,931 to 12,188 people and its mean final Budget from 75,605 to 80,740
+  coins. Export reclaims 28 ha (peak 10,799, Budget 92,197); the other
+  policies reclaim nothing and their figures in the Results table above are
+  unchanged.
+- **The price has to rise.** A fully fertilized hectare exports 35–68 coins of
+  food a Year and needs nobody to farm it. At a flat 150 coins, Growth,
+  reclaim only, reinvests its exports into 2.9 million hectares and ends Year
+  40 with 177 million coins on average. With the rising price it reclaims
+  3,228 ha and ends with 344,586: about a tenth of Growth, no Settlement's
+  Budget, with the same peak population of 5,722. Steps of 0.5, 2 and 4 coins
+  left that Budget at 475,582, 261,989 and 211,026 coins and changed at most
+  2,020 coins of Growth's mean final Budget; 1 coin keeps reclaimed land
+  affordable for a player who fills it with people.
+- **The 100,000-coin target is a carry-over target in practice.** The Budget a
+  Year opens with includes that Year's tax, about 4 coins a person, and export
+  income, so a country of 12,000 people opens each Year with about 50,000
+  coins however carefully it spends. Every settling policy ends Year 40 with
+  at most 81,007 coins unspent, but single runs of Reserve, Growth and Export
+  still open Year 41 with 112,951–133,446 coins.
