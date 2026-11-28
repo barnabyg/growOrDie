@@ -47,6 +47,12 @@ _Avoid_: treasury, cash
 
 **Revenue**: What refills the budget each turn: per-capita tax on the population plus income from exports.
 
+**Civic upkeep**: The mandatory annual bill for public services: a fixed number of coins per person above the founding population, charged at production commitment.
+_Avoid_: tax (tax is revenue), maintenance
+
+**Settlement**: A production choice that pays a per-person price to bring newcomers into the country; they join at the end of a Year without Famine, on top of ordinary growth.
+_Avoid_: immigration, housing
+
 **World price**: The price paid per ton of exported food; it varies within fixed bounds year to year and is visible to the player before they allocate.
 _Avoid_: market rate, exchange rate
 

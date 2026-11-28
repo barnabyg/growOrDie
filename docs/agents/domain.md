@@ -9,6 +9,7 @@ How the engineering skills should consume this repo's domain documentation when 
   - `0001-annual-turn-model.md` — production commitment followed by post-harvest allocation
   - `0002-unlimited-food-storage.md` — unlimited storage capacity, upkeep per ton
   - `0003-static-web-app-localstorage.md` — static web app, state in localStorage
+  - `0004-late-game-pressure.md` — Civic upkeep and Settlement give cash a late-game use
 
 If a referenced domain document is missing, report the missing path and use the implementation and issue specification to identify the unresolved question.
 
@@ -22,7 +23,8 @@ Single-context repo:
 └── docs/adr/
     ├── 0001-annual-turn-model.md
     ├── 0002-unlimited-food-storage.md
-    └── 0003-static-web-app-localstorage.md
+    ├── 0003-static-web-app-localstorage.md
+    └── 0004-late-game-pressure.md
 ```
 
 ## Use the glossary's vocabulary
