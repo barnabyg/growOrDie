@@ -8,6 +8,7 @@ import {
   formatCount,
   formatDecimal,
   hectares,
+  preparedLand,
   signedCount,
   tons,
   years,
@@ -75,5 +76,16 @@ describe("player-facing formatter", () => {
     expect(years(1)).toBe("1 Year");
     expect(years(6)).toBe("6 Years");
     expect(years(0)).toBe("0 Years");
+  });
+});
+
+describe("Prepared land figure", () => {
+  it("shows only the current hectares when no land is arriving", () => {
+    expect(preparedLand(400, 0)).toBe("400 ha");
+  });
+
+  it("adds the hectares arriving next Year", () => {
+    expect(preparedLand(400, 136)).toBe("400 ha (+136 ha next Year)");
+    expect(preparedLand(1200, 2000)).toBe("1,200 ha (+2,000 ha next Year)");
   });
 });

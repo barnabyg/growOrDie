@@ -34,6 +34,7 @@ import {
   formatCount,
   formatDecimal,
   hectares,
+  preparedLand,
   tons,
 } from "./format.js";
 import type {
@@ -745,7 +746,16 @@ function renderCountry(state: GameState, preview?: PlayerPlan): void {
     "land-cultivated",
     cultivated === undefined ? "Unknown" : hectares(cultivated),
   );
-  text("land-prepared", hectares(state.preparedLandHectares));
+  text(
+    "land-prepared",
+    preparedLand(
+      state.preparedLandHectares,
+      save.pendingTurn
+        ? save.pendingTurn.result.state.preparedLandHectares -
+            state.preparedLandHectares
+        : 0,
+    ),
+  );
   text(
     "land-unprepared",
     hectares(state.arableLandHectares - state.preparedLandHectares),

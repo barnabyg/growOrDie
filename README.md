@@ -53,6 +53,8 @@ hectares under the default configuration. Each Year has two decisions:
    confirm allocation. Surviving old food must stay stored; the permitted
    remainder of new food is exported automatically. Upkeep uses the current
    Budget; tax and export revenue fund the next Year along with unspent coins.
+   Land prepared this Year appears in the country legend as arriving, for
+   example **Prepared 400 ha (+136 ha next Year)**.
 
 For a first attempt at the default settings, cultivate and fertilize all 400
 prepared hectares. That costs 2,000 coins before Storage upkeep and produces

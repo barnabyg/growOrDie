@@ -51,6 +51,14 @@ export function hectares(n: number): string {
   return `${formatCount(n)} ha`;
 }
 
+/** Prepared land with any hectares still arriving, e.g. "400 ha" or, after a
+ * resolved plan prepared more, "400 ha (+136 ha next Year)". */
+export function preparedLand(current: number, arriving: number): string {
+  return arriving > 0
+    ? `${hectares(current)} (+${hectares(arriving)} next Year)`
+    : hectares(current);
+}
+
 /** A price per ton or hectare, e.g. "1 coin/t", "1.8 coins/ha" or, with
  * fixed decimals, "10.00 coins/t". */
 export function coinRate(
