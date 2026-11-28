@@ -55,9 +55,7 @@ it("marks opening values once while a Harvest awaits allocation", () => {
   const header = resourceHeader(save);
   expect(header.opening).toBe(true);
   expect(header.population).toBe("1,000");
-  expect(header.status).toBe(
-    "Harvest committed · choose Storage to finish the Year",
-  );
+  expect(header.status).toBe("Harvest resolved · choose how much to keep");
   expect(header.status).not.toMatch(/Year \d/);
 });
 

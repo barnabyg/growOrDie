@@ -101,6 +101,36 @@ test("plan, allocation, report, chronicle and Collapse never show raw identifier
   await expectCleanCopy(page, "Collapse");
 });
 
+test("Storage presets read as setting the field, not finishing the Year", async ({
+  page,
+}) => {
+  await fixture(page);
+  await plan(page, 400, 400);
+  await page.locator("#confirm-btn").click();
+  // The status must not sound like a reply to the player's last press.
+  await expect(page.locator("#turn-status")).toHaveText(
+    "Harvest resolved · choose how much to keep",
+  );
+  const setMin = page.getByRole("button", { name: /^Set to minimum\b/ });
+  const setMax = page.getByRole("button", { name: /^Set to maximum\b/ });
+  await expect(setMin).toHaveAccessibleName(
+    "Set to minimum 0 t kept · next Budget 12,200 coins",
+  );
+  await expect(setMax).toHaveAccessibleName(
+    "Set to maximum 600 t kept · next Budget 5,600 coins",
+  );
+  await setMax.click();
+  await expect(page.locator("#plan-store")).toHaveValue("600");
+  // Only Finish year ends the Year; the presets leave allocation open.
+  await expect(page.locator("#allocate-btn")).toBeVisible();
+  await expect(page.locator("#turn-status")).toHaveText(
+    "Harvest resolved · choose how much to keep",
+  );
+  const rendered = await renderedText(page);
+  expect(rendered).not.toMatch(/Keep (?:minimum|maximum)/);
+  expect(rendered).not.toMatch(/Harvest committed/);
+});
+
 test("after Collapse the header shows the final Year played and the run length in Years", async ({
   page,
 }) => {

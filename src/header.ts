@@ -33,7 +33,7 @@ export function resourceHeader(save: SaveData): ResourceHeader {
     status: state.collapsed
       ? "Run complete · start a new country when you're ready"
       : save.pendingTurn
-        ? "Harvest committed · choose Storage to finish the Year"
+        ? "Harvest resolved · choose how much to keep"
         : latest
           ? `Year ${latest.year} complete · plan the next Harvest`
           : "Your first Year · plan a Harvest to feed your people",
