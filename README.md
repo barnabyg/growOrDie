@@ -49,7 +49,8 @@ hectares under the default configuration. Each Year has two decisions:
    dropped before cultivation). Preparation and Technologies start at zero.
 2. **Allocate the actual Surplus.** The game reveals one Event, Harvest,
    Consumption/Famine, available Surplus, and the applicable Export price.
-   Choose how much food to keep within the affordable Storage range, then
+   The Surplus is written out as a sum: Harvest plus opening Storage, less any
+   Storage lost to a Flood and Consumption. Choose how much food to keep within the affordable Storage range, then
    confirm allocation. Surviving old food must stay stored; the permitted
    remainder of new food is exported automatically. Upkeep uses the current
    Budget; tax and export revenue fund the next Year along with unspent coins.
