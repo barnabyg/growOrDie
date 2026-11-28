@@ -152,3 +152,20 @@ test("the flood note mentions lost Storage only when some would be lost", async 
     "500 t of opening Storage lost",
   );
 });
+
+test("Storage flood losses are stated before any flood", async ({ page }) => {
+  // An empty Storage still warns in Weather scenarios, before food is kept.
+  await fixture(page);
+  await expect(page.locator("#forecast-flood-note")).toContainText(
+    "A Flood destroys 25% of the food in Storage.",
+  );
+  await page.locator("#suggest-plan-btn").click();
+  await page.locator("#confirm-btn").click();
+  await expect(page.locator("#plan-store-flood")).toHaveText(
+    "A Flood destroys 25% of the food in Storage.",
+  );
+  await expect(page.locator("#plan-store")).toHaveAttribute(
+    "aria-describedby",
+    /plan-store-flood/,
+  );
+});

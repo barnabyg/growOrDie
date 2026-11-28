@@ -24,6 +24,7 @@ import { carriedPlan } from "./carryover.js";
 import { collapseSummary } from "./collapse.js";
 import { CONFIG } from "./config.js";
 import { eventIcon, eventSummary } from "./event-text.js";
+import { floodStorageRisk, oldFoodMustStay } from "./storage-text.js";
 import { technologyBenefit, technologyStatus } from "./technology.js";
 import { chronicleRows, UNKNOWN } from "./chronicle.js";
 import {
@@ -464,7 +465,7 @@ function renderOutlook(state: GameState, outlook: FoodOutlook): void {
   const floodLossTons = state.storageTons - outlook.flood.storageTons;
   text(
     "forecast-flood-note",
-    `${Math.round(floodLossTons) > 0 ? `Flood scenario includes ${tons(floodLossTons)} of opening Storage lost. ` : ""}Purchases and new land preparation take effect next Year.`,
+    `${floodStorageRisk(CONFIG)} ${Math.round(floodLossTons) > 0 ? `Flood scenario includes ${tons(floodLossTons)} of opening Storage lost. ` : ""}Purchases and new land preparation take effect next Year.`,
   );
 }
 
@@ -556,13 +557,14 @@ function renderAllocation(): void {
     );
   }
   text("plan-upkeep-price", coinRate(pending.storageUpkeepPerTon, "t"));
+  text("plan-store-flood", floodStorageRisk(CONFIG));
   const range = `${exactTons(pending.minStoreTons)}–${exactTons(pending.maxStoreTons)} affordable`;
   text(
     "plan-store-range",
     pending.maxStoreTons === 0
       ? "No affordable Surplus to store"
       : pending.minStoreTons > 0
-        ? `${range} · ${exactTons(pending.minStoreTons)} of old food must stay`
+        ? `${range} · ${oldFoodMustStay(pending.minStoreTons)}`
         : range,
   );
   updateAllocationPreview();

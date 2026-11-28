@@ -47,8 +47,9 @@ warning style that states it, for example "Resolve with 250 t shortfall".
 Spending
 and the food outlook update before resolving. The outlook compares ordinary,
 drought and flood harvests against Consumption, including opening Storage and
-food destroyed by floods. It uses only Technology already owned at the start of
-the year. Newly prepared land and newly purchased Technology help next year.
+food destroyed by floods; the Weather scenarios note states the configured
+share of Storage a flood destroys, even while Storage is empty. It uses only
+Technology already owned at the start of the year. Newly prepared land and newly purchased Technology help next year.
 These scenarios describe possible outcomes, rather than predicting the event.
 A single food bar shows Harvest and opening Storage with a Consumption marker;
 any shortfall up to the marker is shaded in the danger colour. Labelled values
@@ -92,8 +93,10 @@ and captions avoid repeating the current Year, so it appears at most twice on
 screen. During allocation, one "Opening values" note marks the header values as
 this Year's opening resources. The allocation panel shows actual Population,
 Consumption and surplus, then previews retained Storage, exports, income, upkeep
-and the next Budget. The Storage choice opens at the minimum (surviving old food
-that must stay), and Keep minimum and Keep maximum each show their Storage and
+and the next Budget. The Storage choice opens at the minimum: last Year's
+Storage left after feeding everyone, which can't be exported, and the range line
+says so. Beneath it, the Storage field states the configured share of stored
+food a flood destroys. Keep minimum and Keep maximum each show their Storage and
 next Budget. Invalid
 storage entries hide those totals until corrected.
 
@@ -177,7 +180,8 @@ set `$env:PORT='0'` before starting and open the printed address.
    400 ha, spending should be 2,000 coins and ordinary surplus should be 600 t,
    with no shaded shortfall. Without expanding anything, the drought line should
    read 800 t Harvest and a 200 t shortfall. Expand weather scenarios: flood
-   should yield 960 t with a 40 t shortfall.
+   should yield 960 t with a 40 t shortfall, and the note beneath should say a
+   Flood destroys 25% of the food in Storage.
 2. Operate production controls by pointer and keyboard. Sliders and number
    inputs should agree; reducing cultivation should also limit fertilization.
    With the suggested plan, each production input should show its affordable
@@ -224,8 +228,9 @@ set `$env:PORT='0'` before starting and open the printed address.
    Restore 400 ha and edit inputs to check the label updates live.
 5. Use seed 29 with opening Storage of 2,000 t. The same production plan should
    reveal a flood: 500 t destroyed, 960 t harvested and 1,460 t surplus. Minimum
-   retention should be 500 t. Entering 499 should disable confirmation and hide
-   stale preview totals. Retaining 600 t should export 860 t for 8,600 coins,
+   retention should be 500 t, and the range line should explain it as last
+   Year's Storage left after feeding everyone that can't be exported. Entering
+   499 should disable confirmation and hide stale preview totals. Retaining 600 t should export 860 t for 8,600 coins,
    charge 600 coins upkeep and leave a next Budget of 14,200 coins.
 6. Resolve a fresh game with zero cultivation. Collapse should take focus and
    replace planning and Technology controls. The header should still show
