@@ -49,9 +49,9 @@ hectares under the default configuration. Each Year has two decisions:
    on top of ordinary growth, if nobody starves, and the money is spent even
    if a Famine keeps them away. Every person above the founding 1,000 costs
    3 coins of mandatory Civic upkeep a Year. Once all Arable land is
-   prepared, **Reclaim land** takes the place of **Prepare new land**: it
-   costs 150 coins a hectare and adds land that is ready to cultivate next
-   Year. The preview includes the
+   prepared, **Reclaim land** takes the place of **Prepare new land**: the
+   first hectare costs 150 coins, each hectare reclaimed adds 1 coin to the
+   price of the next, and the land is ready to cultivate next Year. The preview includes the
    mandatory Civic upkeep and upkeep for retained food and blocks unaffordable
    commitments. Select **Resolve harvest** to commit the plan. If the ordinary
    forecast falls short of Consumption, the button turns to a warning such as

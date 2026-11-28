@@ -200,7 +200,8 @@ it("reloads a committed Year with Land reclamation, and rejects tampered land", 
     1,
     config,
   );
-  expect(pendingTurn.result.report.reclamationCostCoins).toBe(3_000);
+  // 20 ha at 150, 151 … 169 coins.
+  expect(pendingTurn.result.report.reclamationCostCoins).toBe(3_190);
   expect(pendingTurn.result.state.arableLandHectares).toBe(420);
   const saved = { ...save, pendingTurn };
   expect(parseSave(JSON.stringify(saved))).toEqual(saved);

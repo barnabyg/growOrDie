@@ -1539,7 +1539,11 @@ describe("resolveTurn — Civic upkeep", () => {
 });
 
 describe("resolveTurn — Land reclamation", () => {
-  const reclaiming = { ...CONFIG, landReclamationCostPerHectare: 150 };
+  const reclaiming = {
+    ...CONFIG,
+    landReclamationCostPerHectare: 150,
+    landReclamationCostIncreasePerHectare: 0,
+  };
   const fullLand = baselineState({
     population: 1_000,
     arableLandHectares: 400,
@@ -1607,6 +1611,23 @@ describe("resolveTurn — Land reclamation", () => {
     );
     expect(negative.report.reclamationCostCoins).toBe(0);
     expect(negative.state.arableLandHectares).toBe(400);
+  });
+
+  it("raises the price by a step for every hectare already reclaimed", () => {
+    // 100 ha already reclaimed beyond the 2,000 founding hectares: the next
+    // 10 ha cost 250, 251 … 259 coins.
+    const rising = { ...reclaiming, landReclamationCostIncreasePerHectare: 1 };
+    const result = resolveTurn(
+      {
+        ...fullLand,
+        arableLandHectares: 2_100,
+        preparedLandHectares: 2_100,
+      },
+      { ...plan, reclaimedHectares: 10 },
+      5,
+      rising,
+    );
+    expect(result.report.reclamationCostCoins).toBe(2_545);
   });
 
   it("rejects reclamation the Budget cannot pay", () => {

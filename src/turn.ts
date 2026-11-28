@@ -10,6 +10,7 @@ import {
   isAffordable,
   landIsFull,
   planCosts,
+  reclamationPrice,
 } from "./economy.js";
 import { resolveTurn } from "./simulation.js";
 import { TOLERANCE } from "./tolerance.js";
@@ -69,9 +70,10 @@ export function affordableAmount(
           ? state.arableLandHectares - state.preparedLandHectares
           : input === "reclaimedHectares"
             ? landIsFull(state)
-              ? budgetLimit(
+              ? // The price only rises, so the current price bounds the search.
+                budgetLimit(
                   state,
-                  config.landReclamationCostPerHectare,
+                  reclamationPrice(state, config),
                   state.arableLandHectares,
                 )
               : 0

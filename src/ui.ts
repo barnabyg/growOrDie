@@ -27,7 +27,12 @@ import {
   sliderMaximum,
 } from "./turn.js";
 import type { ProductionInput } from "./turn.js";
-import { economyRates, landIsFull } from "./economy.js";
+import {
+  economyRates,
+  landIsFull,
+  reclaimableHectares,
+  reclamationPrice,
+} from "./economy.js";
 import { carriedPlan } from "./carryover.js";
 import { collapseSummary } from "./collapse.js";
 import { CONFIG } from "./config.js";
@@ -195,9 +200,10 @@ function renderPlan(state: GameState): void {
   el<HTMLElement>("reclamation-field").hidden = !full;
   el<HTMLElement>("plan-reclaim-cost-row").hidden = !full;
   text("plan-reclaim-arable", hectares(state.arableLandHectares));
+  text("plan-reclaim-price", coinRate(reclamationPrice(state, CONFIG), "ha"));
   text(
-    "plan-reclaim-price",
-    coinRate(CONFIG.landReclamationCostPerHectare, "ha"),
+    "plan-reclaim-step",
+    coins(CONFIG.landReclamationCostIncreasePerHectare),
   );
   el<HTMLElement>("plan-upkeep-price").textContent = coinRate(
     economyRates(state, CONFIG).upkeep,
@@ -253,11 +259,9 @@ function readPlanInputs(state: GameState): PlayerPlan {
   const preparedHectares = !Number.isFinite(rawPrep)
     ? 0
     : Math.max(0, Math.min(Math.floor(rawPrep), maxPrep));
-  const rawReclaim = Number(productionInput("plan-reclaim").value);
-  const reclaimedHectares =
-    landIsFull(state) && Number.isFinite(rawReclaim)
-      ? Math.max(0, Math.floor(rawReclaim))
-      : 0;
+  const reclaimedHectares = reclaimableHectares(state, {
+    reclaimedHectares: Number(productionInput("plan-reclaim").value),
+  });
   const rawSettlers = Number(productionInput("plan-settle").value);
   const settlers = !Number.isFinite(rawSettlers)
     ? 0
@@ -546,7 +550,7 @@ function renderLandOutlook(state: GameState, plan: PlayerPlan): void {
   // Even preparing every hectare cannot keep up: say so rather than fall
   // silent; reclamation opens once that land is prepared.
   const message = land.outgrowsLand
-    ? "Even all arable land, fully fertilized, cannot grow next Year's Consumption; once it is all prepared you can reclaim more"
+    ? "Even all Arable land, fully fertilized, cannot grow next Year's Consumption; once it is all prepared you can reclaim more"
     : added < land.keepUpHectares
       ? `${full ? "Reclaim" : "Prepare"} at least ${hectares(land.keepUpHectares)} this Year to keep up`
       : "";

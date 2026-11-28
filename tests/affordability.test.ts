@@ -187,16 +187,21 @@ describe("production slider range", () => {
   });
 
   it("ends the Land reclamation slider at the affordable hectares once the land is full", () => {
-    // 20,000 - 800 seeds - 1,200 fertilizer = 18,000 coins: 120 ha at 150.
+    // 20,000 - 800 seeds - 1,200 fertilizer = 18,000 coins. Each hectare is a
+    // coin dearer than the last: 92 ha cost 17,986 coins, 93 ha 18,228.
     const full = {
       ...createNewGame(CONFIG),
       arableLandHectares: 400,
       budgetCoins: 20_000,
     };
     const plan = { ...opening, fertilizedHectares: 400 };
-    const config = { ...CONFIG, landReclamationCostPerHectare: 150 };
-    expect(affordableAmount(full, plan, "reclaimedHectares", config)).toBe(120);
-    expect(sliderMaximum(full, plan, "reclaimedHectares", config)).toBe(120);
+    const config = {
+      ...CONFIG,
+      landReclamationCostPerHectare: 150,
+      landReclamationCostIncreasePerHectare: 1,
+    };
+    expect(affordableAmount(full, plan, "reclaimedHectares", config)).toBe(92);
+    expect(sliderMaximum(full, plan, "reclaimedHectares", config)).toBe(92);
     const open = { ...full, arableLandHectares: 2_000 };
     expect(affordableAmount(open, plan, "reclaimedHectares", config)).toBe(0);
     expect(sliderMaximum(open, plan, "reclaimedHectares", config)).toBe(0);

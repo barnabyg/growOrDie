@@ -1026,7 +1026,7 @@ test("the plan looks one Year ahead: next Year's Consumption and the land needed
     state: { population: 20000, highestPopulation: 20000, budgetCoins: 50000 },
   });
   await expect(keepUp).toHaveText(
-    "Even all arable land, fully fertilized, cannot grow next Year's Consumption; once it is all prepared you can reclaim more",
+    "Even all Arable land, fully fertilized, cannot grow next Year's Consumption; once it is all prepared you can reclaim more",
   );
 
   // With every hectare prepared, Reclaim land takes over the outlook.

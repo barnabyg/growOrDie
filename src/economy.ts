@@ -42,8 +42,11 @@ export function planCosts(
   );
   const upkeep = storageTons * rates.upkeep;
   const settlement = settlerCount(plan) * config.settlementCostPerPerson;
-  const reclamation =
-    reclaimableHectares(state, plan) * config.landReclamationCostPerHectare;
+  const reclamation = reclamationCost(
+    state,
+    reclaimableHectares(state, plan),
+    config,
+  );
   const civic = civicUpkeep(state, config);
   const production =
     seeds + fertilizer + preparation + technologies + settlement + reclamation;
@@ -84,6 +87,37 @@ export function reclaimableHectares(
   return landIsFull(state) && Number.isFinite(hectares)
     ? Math.max(0, Math.floor(hectares))
     : 0;
+}
+
+/** The price of the next reclaimed hectare: the base price plus a step for
+ * every hectare reclaimed so far, so reclaimed land never becomes an endless
+ * export business. */
+export function reclamationPrice(
+  state: Pick<GameState, "arableLandHectares">,
+  config: GameConfig,
+): number {
+  const reclaimed = Math.max(
+    0,
+    state.arableLandHectares - config.startingArableLandHectares,
+  );
+  return (
+    config.landReclamationCostPerHectare +
+    config.landReclamationCostIncreasePerHectare * reclaimed
+  );
+}
+
+/** Cost of reclaiming `hectares` this Turn, each one a step dearer than the
+ * last. */
+export function reclamationCost(
+  state: Pick<GameState, "arableLandHectares">,
+  hectares: number,
+  config: GameConfig,
+): number {
+  return (
+    hectares * reclamationPrice(state, config) +
+    (config.landReclamationCostIncreasePerHectare * hectares * (hectares - 1)) /
+      2
+  );
 }
 
 /** This Turn's mandatory Civic upkeep: only people above the founding
