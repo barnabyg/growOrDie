@@ -126,15 +126,16 @@ decisions and the active panel already shows which one is due. Score sits with
 the Milestone meter and the export price with the allocation results. Headings
 and captions avoid repeating the current Year, so it appears at most twice on
 screen. During allocation, one "Opening values" note marks the header values as
-this Year's opening resources. The allocation panel shows actual Population,
-Consumption and surplus, then previews retained Storage, exports, income, upkeep
-and the next Budget. The Storage choice opens at the minimum: last Year's
+this Year's opening resources. The allocation panel shows the actual outcome,
+then one live result sentence, for example "Export 600 t for 6,000 coins ·
+upkeep 0 coins → next-Year Budget 12,200 coins", which updates as Storage
+changes. The Storage choice opens at the minimum: last Year's
 Storage left after feeding everyone, which can't be exported, and the range line
 says so. Beneath it, the Storage field states the configured share of stored
 food a flood destroys. Set to minimum and Set to maximum each fill in the
-Storage field (only Finish year ends the Year) and show their Storage and
-next Budget. Invalid
-storage entries hide those totals until corrected.
+Storage field (only Finish year ends the Year) and show the Storage they keep;
+the resulting Budget is left to the result sentence so it is not stated three
+times. Invalid storage entries hide the result sentence until corrected.
 
 Allocation and completed reports share one outcome presentation
 (`src/outcome.ts`). A single headline leads with the key number: the
@@ -142,8 +143,10 @@ Population change ("+50 people"), or during Famine the food shortfall in tons
 ("400 t shortfall"). Beneath it the Famine outcome is written out (No famine,
 Partial famine or Total famine), so Famine never relies on colour alone.
 Allocation states the Event once, with its icon, as supporting context. The
-remaining figures sit in a shared stat row at a readable size: Population,
-Harvest, Consumption, Surplus and export price during allocation. While
+remaining figures sit in a stat row at a readable size: Harvest, Consumption,
+Surplus and export price, on one line at 1,280 px and in two even columns on a
+phone. The Population transition joins the Famine outcome beneath the headline
+("No famine · 1,000 → 1,050") rather than repeating the headline as a stat. While
 planning, the Year report ("Year 6 report") is a compact strip rather than a
 second set of resources: one wrapping line with the headline, the Famine
 outcome, the Event with its icon and, only when Population has fallen below it,

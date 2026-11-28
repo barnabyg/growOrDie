@@ -107,12 +107,11 @@ The header shows the Year, Population with its latest change, Storage and
 Budget, plus a one-line status saying what to do next. Score appears beside the
 Milestone meter; the export price appears during allocation. After resolving, a
 single **Opening values** note marks the header as this Year's opening resources,
-separate from the actual outcome. Allocation shows food kept, automatic Export income, upkeep, and the
-next-Year Budget together. Allocation opens at the minimum Storage, so surplus
+separate from the actual outcome. Allocation shows Export, its income, upkeep and the
+next-Year Budget in one live sentence. Allocation opens at the minimum Storage, so surplus
 is exported unless you choose to keep it. **Set to minimum** respects surviving
 old food; **Set to maximum** respects the affordable range. Each fills in the
-Storage field and shows the food it
-keeps and the resulting next-Year Budget before you choose. Allocation and the
+Storage field and shows the food it keeps before you choose. Allocation and the
 Year report each lead with one headline: the Population change (such as
 **+50 people**), or the shortfall in tons during Famine, followed by the Famine
 outcome in words. Allocation states the Event once beneath it, and the other

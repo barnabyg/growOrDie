@@ -1263,15 +1263,18 @@
         padding-top: 0.65rem;
         border-top: 1px solid var(--border);
       }
-      .allocation-totals p {
-        margin: 0.25rem 0;
-        font-size: 0.85rem;
+      /* Four allocation figures on one line, two even columns on phones. */
+      .allocation-stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
       }
-      .allocation-totals p:last-child {
-        padding-top: 0.65rem;
-        margin-top: 0.65rem;
-        border-top: 1px solid var(--border);
-        font-weight: 600;
+      @media (max-width: 540px) {
+        .allocation-stats {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      .allocation-stats > div {
+        min-width: 0;
       }
       .history-section h2 {
         margin-bottom: 0.3rem;
@@ -3296,11 +3299,7 @@
               <span id="allocation-event"></span>
             </p>
           </div>
-          <dl class="stat-row">
-            <div>
-              <dt>Population</dt>
-              <dd id="allocation-population-change"></dd>
-            </div>
+          <dl class="stat-row allocation-stats">
             <div>
               <dt>Harvest</dt>
               <dd id="allocation-harvest"></dd>
@@ -3356,17 +3355,12 @@
             <p class="helper field-limit" id="plan-store-range"></p>
             <p class="field-detail" id="plan-store-flood"></p>
             <p id="allocation-error" role="alert" hidden></p>
-            <div class="allocation-totals" id="allocation-totals">
-              <p>Keep <strong id="allocation-stored"></strong> for next year</p>
-              <p>
-                Export <strong id="allocation-exported"></strong> for
-                <strong id="allocation-income"></strong>
-              </p>
-              <p>Storage upkeep: <strong id="allocation-upkeep"></strong></p>
-              <p>
-                Next-year Budget: <strong id="allocation-next-budget"></strong>
-              </p>
-            </div>
+            <p class="allocation-totals" id="allocation-totals">
+              Export <strong id="allocation-exported"></strong> for
+              <strong id="allocation-income"></strong> · upkeep
+              <strong id="allocation-upkeep"></strong> → next-Year Budget
+              <strong id="allocation-next-budget"></strong>
+            </p>
             <p class="sr-only" id="allocation-preview" aria-live="polite"></p>
           </div>
           <button type="button" id="allocate-btn" class="commit-button">

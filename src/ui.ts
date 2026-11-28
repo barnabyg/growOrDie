@@ -554,14 +554,18 @@ function renderAllocation(): void {
   el<HTMLElement>("allocation-year").textContent = String(report.year);
   const headline = outcomeHeadline(report);
   text("allocation-outcome-lead", headline.lead);
-  text("allocation-famine", headline.context);
+  // The Population transition joins the Famine outcome, so the headline's
+  // change is not repeated in a stat of its own.
+  text(
+    "allocation-famine",
+    `${headline.context} · ${formatCount(report.populationStart)} → ${formatCount(report.populationEnd)}`,
+  );
   el<HTMLElement>("event-reveal").classList.toggle("famine", headline.famine);
   el<HTMLElement>("allocation-event").textContent = eventSummary(report);
   el<SVGUseElement>("allocation-event-icon").setAttribute(
     "href",
     `#icon-${eventIcon(report.event)}`,
   );
-  text("allocation-population-change", populationTransition(report));
   el<HTMLElement>("allocation-harvest").textContent = tons(report.harvestTons);
   el<HTMLElement>("allocation-consumption").textContent = tons(
     report.consumptionTons,
@@ -591,11 +595,8 @@ function renderAllocation(): void {
   ] as const) {
     el<HTMLButtonElement>(`${id}-btn`).disabled =
       input.disabled || persistenceBlocked();
-    const outcome = finishTurn(pending, storeTons, CONFIG).state;
-    text(
-      `${id}-outcome`,
-      `${exactTons(storeTons)} kept · next Budget ${coins(outcome.budgetCoins)}`,
-    );
+    // The resulting Budget is in the live result sentence, not on the chips.
+    text(`${id}-outcome`, `${exactTons(storeTons)} kept`);
   }
   text("plan-upkeep-price", coinRate(pending.storageUpkeepPerTon, "t"));
   text("plan-store-flood", floodStorageRisk(CONFIG));
@@ -644,7 +645,6 @@ function updateAllocationPreview(): void {
     return;
   }
   const { report, state } = finishTurn(pending, value, CONFIG);
-  text("allocation-stored", exactTons(value));
   text("allocation-exported", tons(report.exportTons));
   text("allocation-income", coins(report.exportIncomeCoins));
   text("allocation-upkeep", coins(report.storageUpkeepCoins));

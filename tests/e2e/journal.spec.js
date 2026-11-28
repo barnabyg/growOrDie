@@ -400,12 +400,8 @@ test("allocation defaults to the minimum Storage and previews both extremes", as
     await expect(page.locator("#allocation-next-budget")).toHaveText(
       "12,200 coins",
     );
-    await expect(page.locator("#store-min-outcome")).toHaveText(
-      "0 t kept · next Budget 12,200 coins",
-    );
-    await expect(page.locator("#store-max-outcome")).toHaveText(
-      "600 t kept · next Budget 5,600 coins",
-    );
+    await expect(page.locator("#store-min-outcome")).toHaveText("0 t kept");
+    await expect(page.locator("#store-max-outcome")).toHaveText("600 t kept");
   };
   await checkDefault();
   await page.locator("#store-max-btn").click();
@@ -413,9 +409,7 @@ test("allocation defaults to the minimum Storage and previews both extremes", as
   await expect(page.locator("#allocation-next-budget")).toHaveText(
     "5,600 coins",
   );
-  await expect(page.locator("#store-min-outcome")).toHaveText(
-    "0 t kept · next Budget 12,200 coins",
-  );
+  await expect(page.locator("#store-min-outcome")).toHaveText("0 t kept");
   expect(await stored(page)).toBe(pending);
   await page.reload();
   expect(await stored(page)).toBe(pending);
@@ -440,9 +434,9 @@ test("each outcome screen has one headline led by the key number and a readable 
   await expect(page.locator("#allocation-outcome-lead")).toHaveText(
     "+50 people",
   );
-  await expect(page.locator("#allocation-famine")).toHaveText("No famine");
-  await expect(page.locator("#allocation-population-change")).toHaveText(
-    "1,000 → 1,050 (+50)",
+  // The Population transition joins the Famine outcome instead of a stat.
+  await expect(page.locator("#allocation-famine")).toHaveText(
+    "No famine · 1,000 → 1,050",
   );
   // The Event is stated once, as supporting context.
   await expect(page.locator("#allocation-event")).toHaveText("No event");
@@ -453,7 +447,7 @@ test("each outcome screen has one headline led by the key number and a readable 
   expect(await fontSize("#allocation-outcome-lead")).toBeGreaterThanOrEqual(24);
   const statSize = await fontSize("#allocation-harvest");
   expect(statSize).toBeGreaterThanOrEqual(16);
-  expect(await fontSize("#allocation-population-change")).toBe(statSize);
+  expect(await fontSize("#allocation-price")).toBe(statSize);
 
   await page.locator("#allocate-btn").click();
   await expect(page.locator("#report-title")).toBeFocused();
@@ -472,7 +466,9 @@ test("each outcome screen has one headline led by the key number and a readable 
   await expect(page.locator("#allocation-outcome-lead")).toHaveText(
     "400 t shortfall",
   );
-  await expect(page.locator("#allocation-famine")).toHaveText("Partial famine");
+  await expect(page.locator("#allocation-famine")).toHaveText(
+    /^Partial famine · /,
+  );
   await page.locator("#allocate-btn").click();
   await expect(page.locator("#report-outcome-lead")).toHaveText(
     "400 t shortfall",
@@ -1002,3 +998,44 @@ test("while planning the Year report is a compact strip that repeats no header f
   const ordinary = figures(await strip.innerText());
   expect(ordinary).toEqual(["50"]);
 });
+
+for (const width of [1280, 390]) {
+  test(`at ${width}px the allocation screen states each outcome figure once`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await fixture(page);
+    await page.locator("#confirm-btn").click();
+    await expect(page.locator("#allocation")).toBeVisible();
+    const stats = page.locator(".allocation-stats > div");
+    await expect(stats.locator("dt")).toHaveText([
+      "Harvest",
+      "Consumption",
+      "Actual Surplus",
+      "Export price",
+    ]);
+    const boxes = await stats.evaluateAll((nodes) =>
+      nodes.map((node) => node.getBoundingClientRect()),
+    );
+    const rows = new Set(boxes.map((box) => Math.round(box.top)));
+    const widths = new Set(boxes.map((box) => Math.round(box.width)));
+    // One line at 1,280 px; two even columns on a phone.
+    expect(rows.size).toBe(width === 1280 ? 1 : 2);
+    expect(widths.size).toBe(1);
+
+    // The result is one live sentence.
+    await expect(page.locator("#allocation-totals")).toHaveText(
+      "Export 600 t for 6,000 coins · upkeep 0 coins → next-Year Budget 12,200 coins",
+    );
+    await page.locator("#store-max-btn").click();
+    await expect(page.locator("#allocation-totals")).toHaveText(
+      "Export 0 t for 0 coins · upkeep 600 coins → next-Year Budget 5,600 coins",
+    );
+    if (width !== 1280) return;
+    // Budget and Population figures appear once in the allocation panel.
+    const text = await page.locator("#allocation").innerText();
+    for (const figure of ["5,600 coins", "1,050", "6,000"])
+      expect(text.split(figure).length - 1, figure).toBeLessThanOrEqual(1);
+    expect(text).not.toContain("next Budget");
+  });
+}

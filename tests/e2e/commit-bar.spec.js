@@ -99,7 +99,7 @@ test("on a phone the pinned bar tracks the plan and allocation and commits each 
     "Next-year Budget",
   ]);
   await expect(barValues(page)).toHaveText([
-    (await page.locator("#allocation-stored").textContent()) ?? "",
+    `${await page.locator("#plan-store").inputValue()} t`,
     (await page.locator("#allocation-next-budget").textContent()) ?? "",
   ]);
   await expect(barButton(page)).toHaveText("Finish year");
@@ -107,7 +107,7 @@ test("on a phone the pinned bar tracks the plan and allocation and commits each 
 
   await page.locator("#store-max-btn").click();
   await expect(barValues(page)).toHaveText([
-    (await page.locator("#allocation-stored").textContent()) ?? "",
+    `${await page.locator("#plan-store").inputValue()} t`,
     (await page.locator("#allocation-next-budget").textContent()) ?? "",
   ]);
 
