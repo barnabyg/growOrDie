@@ -1068,7 +1068,7 @@ for (const width of [1280, 390]) {
     await expect(page.locator("#allocation")).toBeVisible();
     const sentence = page.locator("#allocation-fixed");
     await expect(sentence).toHaveText(
-      /^No Surplus to store this Year\. 1,000 t of old food stays in Storage; next-Year Budget [\d,]+ coins\.$/,
+      /^No new food to store this Year\. 1,000 t of old food stays in Storage; next-Year Budget [\d,]+ coins\.$/,
     );
     for (const id of [
       "plan-store-slider",

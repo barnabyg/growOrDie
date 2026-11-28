@@ -52,6 +52,7 @@ import type {
   TurnResult,
 } from "./types.js";
 import { overspendBlame } from "./overspend.js";
+import { TOLERANCE } from "./tolerance.js";
 import type { PlanChange } from "./overspend.js";
 import { loadSave, newSave, persist } from "./persistence.js";
 import type { SaveData } from "./persistence.js";
@@ -651,17 +652,19 @@ function updateAllocationPreview(): void {
   }
   const { report, state } = finishTurn(pending, value, CONFIG);
   // With nothing to choose, one sentence replaces the Storage controls.
-  const fixed = pending.minStoreTons === pending.maxStoreTons;
+  const fixed = pending.maxStoreTons - pending.minStoreTons <= TOLERANCE;
   el<HTMLElement>("storage-controls").hidden = fixed;
   el<HTMLElement>("allocation-fixed").hidden = !fixed;
   text(
     "allocation-fixed",
     fixed
       ? fixedStorageText({
-          storableTons:
+          storableTons: Math.max(
+            0,
             pending.result.report.availableFoodTons -
-            pending.result.report.consumptionTons -
-            pending.minStoreTons,
+              pending.result.report.consumptionTons -
+              pending.minStoreTons,
+          ),
           keptTons: value,
           exportTons: report.exportTons,
           exportIncomeCoins: report.exportIncomeCoins,

@@ -47,10 +47,14 @@ export interface FixedStorage {
 /** The whole allocation when there is nothing to choose (the minimum and
  * maximum Storage are equal): one sentence in place of the Storage controls. */
 export function fixedStorageText(fixed: FixedStorage): string {
+  // A Surplus made only of old food that must stay has no new food to store;
+  // saying "No Surplus" would contradict the Surplus in the stat row.
   const reason =
-    fixed.storableTons <= TOLERANCE
-      ? "No Surplus to store this Year."
-      : "None of the Surplus is affordable to keep this Year.";
+    fixed.storableTons > TOLERANCE
+      ? "None of the Surplus is affordable to keep this Year."
+      : fixed.keptTons > TOLERANCE
+        ? "No new food to store this Year."
+        : "No Surplus to store this Year.";
   const outcomes = [
     ...(fixed.keptTons > TOLERANCE
       ? [`${exactTons(fixed.keptTons)} of old food stays in Storage`]

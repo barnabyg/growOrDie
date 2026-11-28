@@ -90,7 +90,7 @@ describe("fixed Storage sentence", () => {
         nextBudgetCoins: 4892,
       }),
     ).toBe(
-      "No Surplus to store this Year. 73 t of old food stays in Storage; next-Year Budget 4,892 coins.",
+      "No new food to store this Year. 73 t of old food stays in Storage; next-Year Budget 4,892 coins.",
     );
   });
 

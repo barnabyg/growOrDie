@@ -141,8 +141,9 @@ times. Invalid storage entries hide the result sentence until corrected.
 When there is nothing to choose (the minimum and maximum Storage are equal, as
 in a Famine Year or when the Surplus is only old food that must stay), one
 sentence replaces the slider, field, presets, range line and result, for
-example "No Surplus to store this Year. 73 t of old food stays in Storage;
-next-Year Budget 4,892 coins."; when the Budget cannot keep any new food it
+example "No Surplus to store this Year. Next-Year Budget 4,892 coins." after a
+Famine, or "No new food to store this Year. 73 t of old food stays in Storage;
+next-Year Budget 4,892 coins." when the Surplus is only old food; when the Budget cannot keep any new food it
 says so and states the export instead. The headline, stat row and Finish year
 remain, and the phone's pinned bar still mirrors Finish year.
 
