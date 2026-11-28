@@ -1,6 +1,11 @@
 import { CONFIG } from "../dist/config.js";
 import { createNewGame } from "../dist/simulation.js";
+import { estimateHarvestTons } from "../dist/simulation.js";
 import { beginTurn, finishTurn, productionCosts } from "../dist/turn.js";
+
+// Tuning experiments may override configuration values without editing the
+// source, e.g. BALANCE_OVERRIDES='{"settlementCostPerPerson":30}'.
+Object.assign(CONFIG, JSON.parse(process.env.BALANCE_OVERRIDES ?? "{}"));
 
 const HORIZON = 40;
 const RUN_SEEDS = [0, 3, 4, 29, 43, 100, 250, 999, 2026, 12345];
@@ -21,6 +26,8 @@ const policies = {
       "tradeRoutes",
     ],
     priority: "technology",
+    settleMargin: 0.9,
+    reserveYears: 1,
   },
   reserveNoStorage: {
     description:
@@ -37,6 +44,8 @@ const policies = {
       "tradeRoutes",
     ],
     priority: "technology",
+    settleMargin: 0.9,
+    reserveYears: 1,
   },
   growth: {
     description:
@@ -53,6 +62,8 @@ const policies = {
       "granary",
     ],
     priority: "land",
+    settleMargin: 1.0,
+    reserveYears: 0.5,
   },
   export: {
     description:
@@ -69,6 +80,8 @@ const policies = {
       "granary",
     ],
     priority: "technology",
+    settleMargin: 1.0,
+    reserveYears: 1,
   },
   lean: {
     description:
@@ -85,6 +98,24 @@ const policies = {
       "tradeRoutes",
     ],
     priority: "land",
+    settleMargin: 0.8,
+    reserveYears: 0.25,
+  },
+  growthNoSettlement: {
+    description:
+      "Use the growth policy but never fund Settlement, as a counterfactual for holding cash.",
+    fertilizer: "all",
+    prepTarget: 100,
+    storageYears: 0,
+    technologyOrder: [
+      "landSurvey",
+      "highYieldSeeds",
+      "fertilizerWorks",
+      "irrigation",
+      "tradeRoutes",
+      "granary",
+    ],
+    priority: "land",
   },
   noTechnology: {
     description:
@@ -94,6 +125,8 @@ const policies = {
     storageYears: 0,
     technologyOrder: [],
     priority: "land",
+    settleMargin: 1.0,
+    reserveYears: 0.5,
   },
 };
 
@@ -166,12 +199,58 @@ function choosePlan(state, policy) {
   if (policy.priority === "technology") {
     plan = maximizePreparation(state, plan, policy.prepTarget);
   }
-  return plan;
+  return settle(state, plan, policy);
+}
+
+/** Settlement: after the rest of the plan, spend spare cash on newcomers, but
+ * only as many as next Year's ordinary fully fertilized Harvest on the land
+ * prepared by then can feed (times the policy's food margin), and keep a cash
+ * reserve of `reserveYears` times this Year's spending plus the upkeep on the
+ * policy's Storage target. */
+function settle(state, plan, policy) {
+  if (policy.settleMargin === undefined) return plan;
+  const seeds =
+    state.ownedTechnologies.includes("highYieldSeeds") ||
+    plan.purchaseTechnologies.includes("highYieldSeeds");
+  const capacityTons = estimateHarvestTons(
+    CONFIG,
+    state.preparedLandHectares + plan.preparedHectares,
+    state.preparedLandHectares + plan.preparedHectares,
+    seeds,
+  );
+  const grown = Math.round(
+    state.population * (1 + CONFIG.populationGrowthRate),
+  );
+  const room = Math.max(
+    0,
+    Math.floor(
+      (capacityTons * policy.settleMargin) / CONFIG.consumptionPerPerson -
+        grown,
+    ),
+  );
+  const costs = productionCosts(state, plan, CONFIG);
+  const reserve =
+    costs.total * policy.reserveYears +
+    grown * policy.storageYears * CONFIG.storageUpkeepPerTonPerYear;
+  const spare = Math.max(0, state.budgetCoins - costs.total - reserve);
+  let settlers = Math.min(
+    room,
+    CONFIG.settlementCostPerPerson > 0
+      ? Math.floor(spare / CONFIG.settlementCostPerPerson)
+      : room,
+  );
+  while (settlers > 0 && !isAffordable(state, { ...plan, settlers }))
+    settlers--;
+  return settlers > 0 ? { ...plan, settlers } : plan;
 }
 
 function run(seed, name, policy) {
   let state = createNewGame(CONFIG);
   let storageUpkeepCoins = 0;
+  let settlementCoins = 0;
+  let civicUpkeepCoins = 0;
+  let settlersArrived = 0;
+  let famineYearsAfterTen = 0;
   let eventCount = 0;
   let absorbedEventCount = 0;
   let recoveredEventCount = 0;
@@ -198,6 +277,7 @@ function run(seed, name, policy) {
         prepare: plan.preparedHectares,
         technology: plan.purchaseTechnologies[0] ?? "none",
         store: Math.round(storage),
+        settle: plan.settlers ?? 0,
       });
     }
     for (const technology of report.technologiesPurchased) {
@@ -205,6 +285,10 @@ function run(seed, name, policy) {
     }
     if (report.milestoneLevel !== null) milestoneYears.push(state.year);
     storageUpkeepCoins += report.storageUpkeepCoins;
+    settlementCoins += report.settlementCostCoins ?? 0;
+    civicUpkeepCoins += report.civicUpkeepCoins ?? 0;
+    settlersArrived += report.settlersArrived ?? 0;
+    if (state.year > 10 && report.famine !== "none") famineYearsAfterTen++;
     for (const check of recoveryChecks) {
       if (
         !check.recovered &&
@@ -241,6 +325,11 @@ function run(seed, name, policy) {
     finalBudgetCoins: Math.round(state.budgetCoins),
     finalStorageTons: Math.round(state.storageTons),
     firstMilestoneYear: milestoneYears[0] ?? null,
+    milestoneYears,
+    settlersArrived,
+    settlementCoins: Math.round(settlementCoins),
+    civicUpkeepCoins: Math.round(civicUpkeepCoins),
+    famineYearsAfterTen,
     badEvents: eventCount,
     badEventsAbsorbed: absorbedEventCount,
     recoveredWithinFiveYears: recoveredEventCount,
@@ -283,6 +372,17 @@ const summary = Object.keys(policies).map((policy) => {
           10,
       ) / 10,
     badEventOutcomes: `${runs.reduce((sum, run) => sum + run.badEventsAbsorbed, 0)} absorbed + ${runs.reduce((sum, run) => sum + run.recoveredWithinFiveYears, 0)} recovered within five years / ${runs.reduce((sum, run) => sum + run.badEvents, 0)} total`,
+    maxFinalBudgetCoins: Math.max(...runs.map((run) => run.finalBudgetCoins)),
+    meanSettlersArrived: Math.round(
+      runs.reduce((sum, run) => sum + run.settlersArrived, 0) / runs.length,
+    ),
+    meanCivicUpkeepCoins: Math.round(
+      runs.reduce((sum, run) => sum + run.civicUpkeepCoins, 0) / runs.length,
+    ),
+    famineYearsAfterTen: runs.reduce(
+      (sum, run) => sum + run.famineYearsAfterTen,
+      0,
+    ),
     meanStorageUpkeepCoins: Math.round(
       runs.reduce((sum, run) => sum + run.storageUpkeepCoins, 0) / runs.length,
     ),

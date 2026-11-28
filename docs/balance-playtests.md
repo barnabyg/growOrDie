@@ -210,3 +210,96 @@ explain their opening risk before resolving it.
 - The hands-on run's random seed is not displayed by the game; its observable
   Event trail and decisions are recorded, while exact seed reproduction comes
   from the automated study.
+
+## Follow-up: late-game pressure (#102)
+
+Issue #102 confirmed finding 2 in blind play: by Year 9 the plan never changed
+and the Budget passed 2,000,000 coins. [ADR 0004](adr/0004-late-game-pressure.md)
+records the intended pressure before tuning: cash should buy Score from Year 10
+to 40, a large country should cost money every Year, a fully fertilized policy
+that spends its spare cash should end Year 40 below **100,000 coins**, and a
+strong player should reach the first Milestone around Year 10–14.
+
+Two mechanics implement it, both in the configuration block:
+
+- **Civic upkeep:** 3 coins a Year for each person above the founding 1,000, a
+  mandatory bill at commitment. The opening pays nothing.
+- **Settlement:** 200 coins for each newcomer. Newcomers join at the end of a
+  Year without Famine, on top of ordinary growth; in a Famine Year the money is
+  spent and nobody comes.
+
+### Method changes
+
+The study keeps the same ten seeds, 40-Year horizon and policies, and adds a
+Settlement rule to each: after the rest of its plan, a policy spends spare cash
+on newcomers, but only as many as next Year's ordinary, fully fertilized
+Harvest on the land prepared by then can feed (90% of it for Reserve, 80% for
+Lean, all of it otherwise), and it keeps a cash reserve of one Year's spending
+(half a Year for Growth and No Technology, a quarter for Lean) plus the upkeep on
+its Storage target. A new **Growth, no Settlement** counterfactual plays Growth
+without ever settling. The JSON now also reports Settlement and Civic upkeep
+spent, newcomers, every Milestone Year, the highest final Budget and Famine
+Years after Year 10. `BALANCE_OVERRIDES` takes JSON configuration overrides for
+tuning sweeps without editing the source:
+
+```powershell
+$env:BALANCE_OVERRIDES = '{"civicUpkeepPerPerson":3,"settlementCostPerPerson":200}'
+node scripts/balance-study.js > balance-study.json
+Remove-Item Env:BALANCE_OVERRIDES
+```
+
+### Tuning sweep
+
+Mean final Budget of the Growth policy and its mean first Milestone Year, from
+the sweep run on 28 November 2026 (all other spending policies follow the same
+trend):
+
+| Civic upkeep (coins/person) | Settlement 10 | Settlement 50 | Settlement 100 | Settlement 200 | Settlement 300 |
+| --------------------------: | ------------- | ------------- | -------------- | -------------- | -------------- |
+|                           2 | 536,052; 6.2  | 116,420; 7.3  | 75,481; 8.3    | —              | —              |
+|                           3 | 254,114; 6.2  | 88,502; 7.3   | 76,818; 8.3    | 75,605; 9.8    | 74,736; 10.7   |
+|                         3.5 | 150,844; 6.2  | 83,397; 7.4   | 78,666; 8.3    | 76,759; 9.8    | 76,830; 10.7   |
+
+Cheap Settlement brings the first Milestone in Year 3–6, far ahead of the
+intended pace; Civic upkeep below 3 coins leaves the mature economy in profit.
+3 coins and 200 coins meet both targets with the least change to the opening.
+
+### Results
+
+| Policy                | Reached 40 Years | Mean peak population | Mean final Budget | Highest final Budget | Milestones (2,000 / 4,000 / 8,000): runs, mean Year | Newcomers, mean | Famine Years after Year 10 | Bad-Event outcomes              |
+| --------------------- | ---------------: | -------------------: | ----------------: | -------------------: | --------------------------------------------------- | --------------: | -------------------------: | ------------------------------- |
+| Reserve               |            10/10 |                8,147 |            68,771 |              112,951 | 10, 11.0 / 10, 20.7 / 7, 36.1                       |           1,336 |                         25 | 100 absorbed + 14 recovered/126 |
+| Reserve, no Storage   |            10/10 |                6,765 |            63,343 |               91,660 | 10, 10.2 / 10, 21.8 / 1, 38.0                       |           2,720 |                         47 | 75 absorbed + 30 recovered/126  |
+| Growth                |            10/10 |               11,931 |            75,605 |              120,057 | 10, 9.8 / 10, 14.7 / 10, 22.3                       |           6,285 |                         46 | 75 absorbed + 26 recovered/126  |
+| Export                |            10/10 |               10,725 |            90,939 |              133,446 | 10, 9.9 / 10, 16.8 / 10, 29.0                       |           4,532 |                         40 | 78 absorbed + 30 recovered/126  |
+| Lean                  |             8/10 |                5,429 |            29,035 |               54,983 | 8, 17.3 / 8, 27.9 / 1, 40.0                         |           1,436 |                         18 | 71 absorbed + 12 recovered/103  |
+| No Technology         |            10/10 |                5,410 |            51,341 |               79,793 | 10, 13.8 / 10, 28.4 / 0                             |           2,122 |                         59 | 55 absorbed + 54 recovered/126  |
+| Growth, no Settlement |            10/10 |                5,722 |         2,992,008 |            3,888,258 | 10, 19.2 / 10, 33.5 / 0                             |               0 |                          0 | 116 absorbed + 10 recovered/126 |
+
+Compared with the #26 study:
+
+- **Cash now has a use.** Every policy that settles ends Year 40 with a mean
+  Budget between 29,035 and 90,939 coins, down from 0.8–3.2 million. What is
+  left is mostly the cash reserve each policy deliberately keeps. Single runs
+  of Reserve, Growth and Export end between 112,951 and 133,446 coins, so the
+  100,000-coin target holds for policy means, not for every seed.
+- **Score rewards spending.** Growth's mean peak rose from 5,722 to 11,931 and
+  Reserve's from 6,415 to 8,147. The fully fertilized policies with
+  Technology reach the first Milestone by Year 10–11 instead of 17–19 (No
+  Technology by 13.8, Lean by 17.3), and Growth and Export reach 8,000 people in
+  every run. The opening barely moves: Year 1 of every run repeats its #26
+  plan, and 61 of 70 Year 2 plans do too. In the other nine, Year 2's 150
+  coins of Civic upkeep delay Growth's Land survey by a Year (three runs), or
+  a policy settles 1–23 newcomers with spare coins (six runs).
+- **The land and Events matter again.** Settling policies now run near what
+  their land can feed, so Droughts and Floods cost people again. In #26 the
+  fully fertilized policies came through 97–121 of 126 bad Events without
+  losing anyone; now 55–100 do, and each settling policy records 18–59 Famine
+  Years after Year 10 across its ten runs. Storage regains value: Reserve
+  absorbs 100 bad Events against 75 without Storage.
+- **Hoarding is still possible, but now costs Score.** Growth without
+  Settlement ends with almost the same cash as before (Civic upkeep takes only
+  176,347 coins over 40 Years from its small population) and peaks at half of
+  Growth's population. Final Budget is still not part of the
+  Score, so this is a dominated strategy rather than a balance failure; a
+  player who ignores Settlement meets the #26 late game.
