@@ -277,6 +277,23 @@ test("selecting an unaffordable Technology shows the overspend on its card", asy
   await expect(page.locator("#plan-error")).toBeVisible();
   await expect(page.locator("#confirm-btn")).toBeDisabled();
 
+  // "Need N coins more" is information, not an error: muted, while only the
+  // overspend on the selected card uses the danger colour.
+  await expect(page.locator("#tech-irrigation-status")).toHaveText(/^Need/);
+  const colors = await page.evaluate(() => {
+    const color = (selector) =>
+      getComputedStyle(document.querySelector(selector)).color;
+    return {
+      need: color("#tech-irrigation-status"),
+      muted: color("#plan-hectares-affordable"),
+      overspend: color("#tech-highYieldSeeds-error"),
+      danger: color("#plan-error"),
+    };
+  });
+  expect(colors.need).toBe(colors.muted);
+  expect(colors.overspend).toBe(colors.danger);
+  expect(colors.need).not.toBe(colors.danger);
+
   // A production change that keeps the plan over Budget moves the message.
   await page.locator("#plan-prep").fill("10");
   await expect(message).toBeHidden();

@@ -1130,8 +1130,10 @@
       .tech-row.owned input {
         cursor: default;
       }
+      /* Not affordable this Year is information, not an error: red is kept for
+         the overspend message on a selected card. */
       .tech-row.unaffordable .tech-status {
-        color: var(--danger);
+        color: var(--muted);
       }
       .event-reveal {
         border-bottom: 1px solid var(--border);

@@ -35,7 +35,9 @@ Year is committed.
 Each Technology card shows its name and cost on one line and a single benefit
 line derived from configuration, such as "50% less Storage upkeep". A status
 line appears only when it differs from the default: Owned, Selected, or the
-coins still needed, such as "Need 1,800 coins more". The whole card is the
+coins still needed, such as "Need 1,800 coins more", in the muted text colour:
+it is information, not an error, so red is kept for the overspend message on a
+selected card. The whole card is the
 click target; a real checkbox inside it keeps keyboard and screen-reader
 access, with the name as its label and cost, benefit and status as its
 description. Owned cards cannot be toggled.
