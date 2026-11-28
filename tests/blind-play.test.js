@@ -10,7 +10,9 @@ import {
   CHOICE_SCHEMA,
   checkChoice,
   describeControl,
+  describeResult,
   PLAYER_PROMPT,
+  PROMPT_VERSION,
   playBlind,
   renderJournal,
   STALL_STOP,
@@ -106,7 +108,8 @@ describe("OpenAI model", () => {
 
 const CHOICE = {
   understanding: "Plant to feed people.",
-  lastStep: "",
+  asExpected: true,
+  difference: "",
   puzzled: "",
   learned: true,
   settings: [],
@@ -130,6 +133,104 @@ describe("checkChoice", () => {
       checkChoice({ ...CHOICE, settings: [{ control: 1, value: 2 }] }),
     ).toThrow("bad settings");
     expect(() => checkChoice(null)).toThrow("no object");
+    expect(() => checkChoice({ ...CHOICE, asExpected: "yes" })).toThrow(
+      "no asExpected",
+    );
+    const { difference: _, ...noDifference } = CHOICE;
+    expect(() => checkChoice(noDifference)).toThrow("no difference");
+  });
+
+  test("asks whether the last step went as expected, then how it differed", () => {
+    expect(PROMPT_VERSION).toBe("blind-player-v2");
+    expect(CHOICE_SCHEMA.properties.asExpected.type).toBe("boolean");
+    expect(CHOICE_SCHEMA.properties).not.toHaveProperty("lastStep");
+    expect(PLAYER_PROMPT).toMatch(/asExpected/);
+    expect(PLAYER_PROMPT).toMatch(/difference/);
+  });
+});
+
+describe("describeResult", () => {
+  const screen = (overrides = {}) => ({
+    year: 2,
+    phase: "plan",
+    text: "",
+    status: "",
+    errors: [],
+    controls: [
+      {
+        number: 1,
+        id: "plan-fertilizer",
+        kind: "number",
+        label: "Fertilize",
+        value: "0",
+        disabled: false,
+      },
+      {
+        number: 2,
+        id: "tech-granary",
+        kind: "checkbox",
+        label: "Granary · 2,500 coins · 50% less Storage upkeep",
+        checked: false,
+        disabled: false,
+      },
+      {
+        number: 3,
+        id: "blind-summary-1",
+        kind: "summary",
+        label: "Weather scenarios (closed)",
+        disabled: false,
+      },
+      {
+        number: 4,
+        id: "confirm-btn",
+        kind: "button",
+        label: "Resolve Year 2",
+        disabled: false,
+      },
+    ],
+    ...overrides,
+  });
+  const changed = (changes) =>
+    screen({
+      controls: screen().controls.map((control) => ({
+        ...control,
+        ...changes[control.id],
+      })),
+    });
+
+  test("says when the page moved on", () => {
+    expect(describeResult(screen(), screen({ phase: "allocate" }), [])).toBe(
+      "The page moved on to Year 2, the harvest allocation.",
+    );
+  });
+
+  test("lists the values that changed when the page stays", () => {
+    const after = changed({
+      "plan-fertilizer": { value: "400" },
+      "tech-granary": { checked: true },
+    });
+    expect(describeResult(screen(), after, [])).toBe(
+      "Settings applied: Fertilize 0 → 400, Granary off → on. Still Year 2, the plan.",
+    );
+  });
+
+  test("names a section opened or closed", () => {
+    const open = changed({
+      "blind-summary-1": { label: "Weather scenarios (open)" },
+    });
+    expect(describeResult(screen(), open, [])).toBe(
+      "Opened Weather scenarios. Still Year 2, the plan.",
+    );
+    expect(describeResult(open, screen(), [])).toBe(
+      "Closed Weather scenarios. Still Year 2, the plan.",
+    );
+  });
+
+  test("says plainly when nothing it can see changed", () => {
+    const after = screen({ errors: ["Plan exceeds the land."] });
+    expect(describeResult(screen(), after, ["There is no control 9."])).toBe(
+      "There is no control 9. No field or section changed; still Year 2, the plan. It shows: Plan exceeds the land.",
+    );
   });
 });
 
@@ -196,7 +297,7 @@ function fakeGame({ collapseYear = Infinity } = {}) {
 }
 
 /** A player that presses `presses` in turn (the last one thereafter). */
-function scripted(presses, { debrief = true } = {}) {
+function scripted(presses, { debrief = true, journal = [] } = {}) {
   const inputs = [];
   let index = 0;
   return {
@@ -216,9 +317,15 @@ function scripted(presses, { debrief = true } = {}) {
         };
       }
       const press = presses[Math.min(index, presses.length - 1)];
+      const entry = journal[index] ?? {};
       index += 1;
       return {
-        value: { ...CHOICE, press, puzzled: press === 2 ? "Why look?" : "" },
+        value: {
+          ...CHOICE,
+          press,
+          puzzled: press === 2 ? "Why look?" : "",
+          ...entry,
+        },
         usage: { inputTokens: 100, outputTokens: 10 },
       };
     },
@@ -328,11 +435,28 @@ describe("playBlind", () => {
 test("the journal leads with the debrief, then the puzzles", async () => {
   const report = await playBlind({
     game: fakeGame(),
-    model: scripted([2, 1]),
+    model: scripted([2, 1], {
+      journal: [
+        {},
+        { asExpected: false, difference: "Nothing opened." },
+        { asExpected: true, difference: "The harvest came, as I thought." },
+      ],
+    }),
     seed: 4,
     years: 1,
   });
+  expect(report.steps[1]).toMatchObject({
+    asExpected: false,
+    difference: "Nothing opened.",
+  });
   const journal = renderJournal(report);
+  const surprises = journal.slice(
+    journal.indexOf("## Surprises"),
+    journal.indexOf("## Puzzled"),
+  );
+  expect(surprises).toContain("- After step 1 (Year 1): Nothing opened.");
+  expect(surprises).not.toContain("as I thought");
+  expect(journal).toContain("prompt blind-player-v2");
   expect(journal).toContain("# Blind play: seed 4");
   expect(journal).toContain("Stopped because it reached the Year limit");
   expect(journal).toContain(

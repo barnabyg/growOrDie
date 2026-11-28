@@ -35,12 +35,20 @@ section. A setting or press that cannot be made (a missing control, a value that
 is not a number, a disabled button) is not made, and the player is told so on
 the next step.
 
+Each step's result says whether the page moved on to another Year or phase. When
+it did not, the result says what changed instead: the number fields and
+checkboxes whose values changed (for example
+`Settings applied: Fertilize 0 → 400. Still Year 2, the plan.`) and any section
+opened or closed, or that no field or section changed.
+
 ## The journal
 
 With each step the player says how it now thinks the game works, what it
-expects its press to do, how what happened after its previous step differed
-from what it expected, what puzzled it, and whether its previous step taught it
-anything. At the end it is asked how the game works, why the run ended as it
+expects its press to do, whether what happened after its previous step was what
+it expected (`asExpected`) and, only when it was not, how it differed
+(`difference`), what puzzled it, and whether its previous step taught it
+anything. Both answers speak of the previous step, and the journal charges them
+to it. At the end it is asked how the game works, why the run ended as it
 did, what confused it most and what the game should show or explain better.
 
 ## Stops
@@ -54,7 +62,8 @@ steps in a row (the player is warned once at six), or on a model error.
 Each run writes to `.scratch/blind-play/seed<n>-<time>/`, or `--output`, which
 Git ignores:
 
-- `journal.md`: the run's outcome, the debrief, then every surprise, puzzle and
+- `journal.md`: the run's outcome, the debrief, then every surprise (the steps
+  whose outcome the player said it did not expect), puzzle and
   choice that could not be made, the Years whose steps taught nothing, and the
   full step log.
 - `report.json`: the same, with each setting and press by element id, so a run
@@ -72,6 +81,10 @@ Git ignores:
 | `--reasoning-effort <e>` | Sent to the model as `reasoning.effort`       |
 | `--output <dir>`         | Where to write the report                     |
 | `--headed`               | Show the browser while the model plays        |
+
+Each report records its prompt version. `blind-player-v2` asks for
+`asExpected` and `difference` in place of v1's `lastStep`, whose answers often
+described steps that went as expected; compare runs only within one version.
 
 ## Limits
 
