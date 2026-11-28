@@ -116,7 +116,10 @@ nothing to choose, such as in a Famine Year, one sentence states any old food
 that stays and the next-Year Budget instead of the Storage controls. Allocation and the
 Year report each lead with one headline: the Population change (such as
 **+50 people**), or the shortfall in tons during Famine, followed by the Famine
-outcome in words. Allocation states the Event once beneath it, and the other
+outcome in words. On a Year that reaches a Milestone, the Year report leads
+with the Milestone instead (such as **2,000 people — Milestone reached**), with
+the Population change beneath and a banner saying how far the population has
+grown since Year 1. Allocation states the Event once beneath it, and the other
 figures share one readable stat row. While planning, the Year report is a
 compact strip (headline, Famine outcome and Event)
 because the header already shows Population, Storage and Budget. Detailed accounting is under **Harvest, Event & Budget details**.
@@ -132,7 +135,8 @@ Year played. On mobile, the
 current decision appears before a compact landscape, and a bar pinned to the
 bottom of the screen keeps the food balance, Budget after the plan and
 **Resolve harvest** in view while planning (Storage kept, next-Year Budget and
-**Finish year** while allocating). Optional synthesized sound
+**Finish year** while allocating); it steps aside while the in-page button
+is on screen. Optional synthesized sound
 starts off in every tab; the header's **Sound** toggle shows On or Off and can
 mute it immediately. Animations respect reduced motion. See
 [interface checks](docs/field-journal-ui.md) for manual examples.

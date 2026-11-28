@@ -233,8 +233,6 @@
         border-radius: 999px;
         padding: 0 0.45rem;
         font-size: var(--text-small);
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
         border: 1px solid var(--border);
         color: var(--muted);
       }
@@ -1279,6 +1277,36 @@
       .history-section h2 {
         margin-bottom: 0.3rem;
       }
+      .milestone-banner:not([hidden]) {
+        display: flex;
+      }
+      .milestone-banner {
+        gap: 0.6rem;
+        align-items: center;
+        margin: 0.9rem 0;
+        padding: 0.75rem 0.9rem;
+        border: 2px solid var(--gold);
+        border-radius: 8px;
+        color: var(--gold-ink);
+        font-size: 1.05rem;
+        font-weight: 600;
+        animation: reveal 0.35s ease-out;
+      }
+      .milestone-banner > .icon {
+        flex: none;
+        width: 1.5rem;
+        height: 1.5rem;
+        color: var(--gold);
+      }
+      /* While the meter fills to the Milestone and resets, it glows gold. */
+      .milestone-progress.celebrate progress {
+        animation: milestone-glow 1.2s ease-out;
+      }
+      @keyframes milestone-glow {
+        30% {
+          box-shadow: 0 0 0 4px color-mix(in srgb, var(--gold) 45%, transparent);
+        }
+      }
       .report-hero {
         display: flex;
         gap: 0.75rem;
@@ -1292,17 +1320,16 @@
       #report.famine .report-hero > .icon {
         color: var(--danger);
       }
+      /* A Milestone Year is the game's celebration: the headline and hero icon
+         turn gold. */
+      #report.milestone .report-hero > .icon {
+        color: var(--gold);
+      }
+      #report.milestone .outcome-lead {
+        color: var(--gold-ink);
+      }
       #report h2 {
         margin: 0.15rem 0 0;
-      }
-      .milestone-banner {
-        margin: 0.9rem 0;
-        padding: 0.9rem;
-        border: 1px solid var(--gold);
-        border-radius: 8px;
-        color: var(--gold-ink);
-        font-size: 1rem;
-        animation: reveal 0.35s ease-out;
       }
       #collapse-summary {
         border-color: var(--danger);
@@ -1351,10 +1378,16 @@
       .event-log tbody th {
         font-weight: 600;
       }
+      /* Event Years stand out; ordinary Years keep "No event" for screen
+         readers but in quieter text. */
       .event-log tr.drought .event-cell,
       .event-log tr.flood .event-cell,
       .event-log tr.priceShock .event-cell {
-        color: var(--gold);
+        color: var(--gold-ink);
+        font-weight: 600;
+      }
+      .event-log tr.none .event-cell {
+        color: var(--muted);
       }
       .event-log .unknown {
         color: var(--muted);
@@ -1572,6 +1605,13 @@
            to wrap onto fewer lines. */
         .commit-bar .commit-button > .icon {
           display: none;
+        }
+        /* While the in-page commit button is fully visible the bar would
+           only repeat it; hiding it this way keeps the reserved padding, so
+           nothing jumps. A focused bar button stays, so keyboard focus is
+           never lost. */
+        .commit-bar.in-page-visible:not(:focus-within) {
+          visibility: hidden;
         }
       }
       @media (max-width: 540px) {
@@ -1936,7 +1976,8 @@
       }
       @media (prefers-reduced-motion: reduce) {
         .event-reveal,
-        .milestone-banner {
+        .milestone-banner,
+        .milestone-progress.celebrate progress {
           animation: none;
         }
         .village-house,
@@ -1962,6 +2003,10 @@
           <path
             d="M5 21 20 6M10 16C5 17 3 13 4 10c4 0 7 2 6 6Zm4-4c-5 1-7-3-6-6 4 0 7 2 6 6Zm4-4c-4 1-6-3-5-6 4 0 6 2 5 6ZM10 16c-1-5 3-7 6-6 0 4-2 7-6 6Zm4-4c-1-5 3-7 6-6 0 4-2 7-6 6Z"
           />
+        </symbol>
+        <symbol id="icon-calendar" viewBox="0 0 24 24">
+          <rect x="3.5" y="5" width="17" height="16" rx="2" />
+          <path d="M3.5 10h17M8 3v4m8-4v4" />
         </symbol>
         <symbol id="icon-people" viewBox="0 0 24 24">
           <circle cx="9" cy="7" r="3" />
@@ -2065,7 +2110,10 @@
       </div>
       <div class="stats">
         <div class="stat">
-          <span class="label">Year</span
+          <span class="label"
+            ><svg class="icon" aria-hidden="true">
+              <use href="#icon-calendar" /></svg
+            >Year</span
           ><span class="value" id="stat-year"></span>
         </div>
         <div class="stat">
@@ -2797,10 +2845,10 @@
         <section id="report" hidden aria-labelledby="report-title">
           <div class="report-hero">
             <svg class="icon" aria-hidden="true">
-              <use href="#icon-people" />
+              <use id="report-hero-icon" href="#icon-people" />
             </svg>
             <h2 id="report-title">
-              Year <span id="report-year"></span> report
+              Report · Year <span id="report-year"></span>
             </h2>
           </div>
           <!-- One compact line while planning: the header already shows
@@ -2814,7 +2862,11 @@
               ><span id="report-event-summary"></span
             ></span>
           </p>
-          <div class="milestone-banner" id="milestone-banner" hidden></div>
+          <p class="milestone-banner" id="milestone-banner" hidden>
+            <svg class="icon" aria-hidden="true">
+              <use href="#icon-trophy" /></svg
+            ><span id="milestone-text"></span>
+          </p>
           <details id="report-details">
             <summary>Harvest, Event &amp; Budget details</summary>
             <table class="report">
@@ -2882,7 +2934,7 @@
         </section>
         <section id="production" aria-labelledby="plan-title">
           <div class="section-heading">
-            <h2 id="plan-title">Plan — Year <span id="plan-year"></span></h2>
+            <h2 id="plan-title">Plan · Year <span id="plan-year"></span></h2>
           </div>
           <div class="planning-grid">
             <div class="production-fields">

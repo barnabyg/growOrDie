@@ -822,12 +822,76 @@ test("a doubling celebrates a Milestone and advances the next population goal", 
   await expect(page.locator("#milestone-target")).toHaveText("2,000 people");
   await page.locator("#confirm-btn").click();
   await page.locator("#allocate-btn").click();
-  await expect(page.locator("#milestone-banner")).toBeVisible();
-  await expect(page.locator("#milestone-banner")).toContainText("×2");
+  // The report headline names the Milestone, with the change as context.
+  await expect(page.locator("#report-outcome-lead")).toHaveText(
+    "2,000 people — Milestone reached",
+  );
+  await expect(page.locator("#report-famine")).toHaveText("+98 people");
+  await expect(page.locator("#report")).toHaveClass(/milestone/);
+  await expect(page.locator("#report-hero-icon")).toHaveAttribute(
+    "href",
+    "#icon-trophy",
+  );
+  await expect(page.locator("#milestone-banner")).toHaveText(
+    "Your population has doubled since Year 1.",
+  );
   await expect(page.locator("#milestone-score")).toHaveText("2,048");
   await expect(page.locator("#milestone-target")).toHaveText("4,000 people");
+  // The meter refills toward the next target and settles on the final value.
+  await expect
+    .poll(() =>
+      page
+        .locator("#milestone-progress")
+        .evaluate((node) => [node.value, node.max]),
+    )
+    .toEqual([2048, 4000]);
+  await expect(page.locator("#milestone-meter")).not.toHaveClass(/celebrate/);
   await page.reload();
   await expect(page.locator("#milestone-target")).toHaveText("4,000 people");
+
+  // The next ordinary Year leads with the Population change again.
+  await page.locator("#confirm-btn").click();
+  await page.locator("#allocate-btn").click();
+  await expect(page.locator("#report-year")).toHaveText("2");
+  await expect(page.locator("#report-outcome-lead")).toHaveText(
+    /^\+\d+ people$/,
+  );
+  await expect(page.locator("#report-famine")).toHaveText("No famine");
+  await expect(page.locator("#report")).not.toHaveClass(/milestone/);
+  await expect(page.locator("#milestone-banner")).toBeHidden();
+});
+
+test("with reduced motion the Milestone meter shows its final state at once", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await fixture(page, {
+    state: {
+      population: 1950,
+      highestPopulation: 1950,
+      preparedLandHectares: 2000,
+      budgetCoins: 20000,
+    },
+  });
+  await page.locator("#confirm-btn").click();
+  await page.locator("#allocate-btn").click();
+  await expect(page.locator("#milestone-banner")).toBeVisible();
+  // Read synchronously after the commit: no frame of animation runs.
+  expect(
+    await page.locator("#milestone-progress").evaluate((node) => ({
+      value: node.value,
+      max: node.max,
+      celebrating: node.parentElement.classList.contains("celebrate"),
+      bannerAnimation: getComputedStyle(
+        document.querySelector("#milestone-banner"),
+      ).animationName,
+    })),
+  ).toEqual({
+    value: 2048,
+    max: 4000,
+    celebrating: false,
+    bannerAnimation: "none",
+  });
 });
 
 test("mobile puts decisions before the landscape, respects reduced motion, and tolerates blocked audio", async ({
@@ -984,7 +1048,7 @@ for (const width of [1280, 390]) {
     await page.locator("#plan-fertilizer").fill("0");
     await page.locator("#confirm-btn").click();
     await page.locator("#allocate-btn").click();
-    await expect(page.locator("#report-title")).toHaveText("Year 1 report");
+    await expect(page.locator("#report-title")).toHaveText("Report · Year 1");
     const strip = page.locator("#report-headline");
     await expect(page.locator("#report-event-summary")).not.toBeEmpty();
     const figures = (value) => value.match(/\d[\d,]*/g) ?? [];
@@ -1082,12 +1146,13 @@ for (const width of [1280, 390]) {
     await expect(page.locator("#allocation-harvest")).toHaveText("0 t");
     await expect(page.locator("#allocate-btn")).toBeEnabled();
     if (width === 390) {
-      // The pinned bar still mirrors the commit button and finishes the Year.
+      // The short screen shows Finish year in the page, so the pinned bar
+      // steps aside instead of stacking an identical button beneath it.
+      await expect(page.locator("#allocate-btn")).toBeInViewport({ ratio: 1 });
+      await expect(page.locator("#commit-bar")).toBeHidden();
       await expect(page.locator("#commit-bar-btn")).toHaveText("Finish year");
-      await page.locator("#commit-bar-btn").click();
-    } else {
-      await page.locator("#allocate-btn").click();
     }
+    await page.locator("#allocate-btn").click();
     await expect(page.locator("#stat-storage")).toHaveText("1,000 t");
 
     // A Famine Year has no old food left to keep.

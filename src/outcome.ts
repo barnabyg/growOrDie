@@ -1,4 +1,10 @@
-import { famineLabel, formatCount, signedCount, tons } from "./format.js";
+import {
+  famineLabel,
+  formatCount,
+  people,
+  signedCount,
+  tons,
+} from "./format.js";
 import type { YearReport } from "./types.js";
 
 /** Headline text shared by the allocation and Year report outcome screens. */
@@ -27,6 +33,41 @@ export function outcomeHeadline(report: OutcomeReport): OutcomeHeadline {
     ? `${tons(Math.max(0, report.consumptionTons - report.availableFoodTons))} shortfall`
     : `${signedCount(change)} ${Math.abs(change) === 1 ? "person" : "people"}`;
   return { lead, context: famineLabel(report.famine), famine };
+}
+
+export interface ReportHeadline extends OutcomeHeadline {
+  milestone: boolean;
+}
+
+/** The Year report's headline. A Milestone Year leads with the doubling
+ * reached, e.g. "2,000 people — Milestone reached", and keeps the Population
+ * change as context; every other Year matches the outcome headline. */
+export function reportHeadline(
+  report: OutcomeReport & Pick<YearReport, "milestoneLevel">,
+  startingPopulation: number,
+): ReportHeadline {
+  const headline = outcomeHeadline(report);
+  if (report.milestoneLevel === null) return { ...headline, milestone: false };
+  const threshold = startingPopulation * 2 ** report.milestoneLevel;
+  // A Milestone Year has no Famine, so the outcome lead is the Population change.
+  return {
+    lead: `${people(threshold)} — Milestone reached`,
+    context: headline.lead,
+    famine: headline.famine,
+    milestone: true,
+  };
+}
+
+/** The Milestone banner in plain words, e.g. "Your population has doubled
+ * since Year 1." */
+export function milestoneMessage(level: number): string {
+  const growth =
+    level === 1
+      ? "doubled"
+      : level === 2
+        ? "quadrupled"
+        : `grown ${formatCount(2 ** level)}-fold`;
+  return `Your population has ${growth} since Year 1.`;
 }
 
 /** Every term of the allocation Surplus written as a sum, so the figure can be

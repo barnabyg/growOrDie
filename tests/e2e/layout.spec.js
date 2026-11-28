@@ -69,14 +69,37 @@ for (const width of [320, 390, 760, 1280]) {
         }
       };
       // Below the mobile breakpoint a pinned commit bar spans the viewport
-      // bottom during planning and allocation; it is absent after Collapse.
+      // bottom during planning and allocation (from the top of the page, while
+      // the in-page commit button is out of view); it is absent after Collapse.
       const commitBar = async (shown) => {
         const bar = page.locator("#commit-bar");
         if (!shown) {
           await expect(bar).toBeHidden();
           return;
         }
-        await expect(bar).toBeVisible();
+        // The bar steps aside only while the in-page commit button is fully on
+        // screen; it keeps its place and size either way.
+        await page.evaluate(() => scrollTo(0, 0));
+        await expect
+          .poll(() =>
+            page.evaluate(() => {
+              const node = document.querySelector("#commit-bar");
+              if (node.getClientRects().length === 0) return "absent";
+              if (getComputedStyle(node).visibility !== "hidden") return "ok";
+              const inPageShown = [
+                ...document.querySelectorAll("#confirm-btn, #allocate-btn"),
+              ].some((button) => {
+                const rect = button.getBoundingClientRect();
+                return (
+                  button.checkVisibility() &&
+                  rect.top >= 0 &&
+                  rect.bottom <= innerHeight
+                );
+              });
+              return inPageShown ? "ok" : "hidden without the in-page button";
+            }),
+          )
+          .toBe("ok");
         const box = await bar.evaluate((node) => {
           const rect = node.getBoundingClientRect();
           return {

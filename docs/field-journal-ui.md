@@ -122,12 +122,15 @@ How to play: a Milestone marks each doubling of the starting Population
 (2,000, 4,000, 8,000 people and so on), not a doubling of the current one.
 
 The resource header answers where you are and what you have: Year, Population
-with the latest Year's change, Storage and Budget. A one-line status describes
+with the latest Year's change, Storage and Budget, each label with its own
+small gold icon (a calendar for Year). A one-line status describes
 the next action; there is no step indicator, because the turn has only two
 decisions and the active panel already shows which one is due. Score sits with
 the Milestone meter and the export price with the allocation results. Headings
 and captions avoid repeating the current Year, so it appears at most twice on
-screen. During allocation, one "Opening values" note marks the header values as
+screen. Panel headings that name a Year share one form, the panel name, a middle
+dot and the Year once: "Plan · Year 1", "Allocate harvest · Year 1" and
+"Report · Year 1". During allocation, one "Opening values" note marks the header values as
 this Year's opening resources. The allocation panel shows the actual outcome,
 then one live result sentence, for example "Export 600 t for 6,000 coins ·
 upkeep 0 coins → next-Year Budget 12,200 coins", which updates as Storage
@@ -157,12 +160,21 @@ remaining figures sit in a stat row at a readable size: Harvest, Consumption,
 Surplus and export price, on one line at 1,280 px and in two even columns on a
 phone. The Population transition joins the Famine outcome beneath the headline
 ("No famine · 1,000 → 1,050") rather than repeating the headline as a stat. While
-planning, the Year report ("Year 6 report") is a compact strip rather than a
+planning, the Year report ("Report · Year 6") is a compact strip rather than a
 second set of resources: one wrapping line with the headline, the Famine
 outcome and the Event with its icon, then the details disclosure. Population,
 Storage and Budget stay in the header and the peak is the country panel's
 Score, so the strip repeats none of their figures and stays within about two
 lines at 1,280 px; on a phone it still comes before the plan.
+A Milestone Year is the one celebration: the report headline names the
+Milestone in gold ("2,000 people — Milestone reached") beside a trophy instead
+of the people icon, the Population change ("+98 people") becomes its context,
+and a gold-outlined banner says it in plain words ("Your population has doubled
+since Year 1.", then quadrupled, then 8-fold). The Milestone meter fills from
+the Year's opening Population to the target just reached, then resets and fills
+toward the next one with a brief gold glow;
+with reduced motion it shows the final value at once. Other Years keep the
+ordinary headline.
 Below the allocation stat row, one
 line writes the Surplus as a sum of every term so it can be checked: Harvest
 plus opening Storage, less any Storage lost to a Flood and Consumption (for
@@ -179,7 +191,9 @@ is left mostly empty; after Collapse the Collapse panel replaces the report. Sma
 keep their order. It is a compact table of Year, Event,
 Harvest, Population change and the Budget carried forward, newest Year first.
 Famine Years are labelled in text (Partial famine, Total famine, plus Collapse)
-with a warning sign as well as colour. Legacy summary-only entries show their
+with a warning sign as well as colour. Event Years (Drought, Flood, price
+shock) are bold gold, while ordinary Years keep the text "No event" in quieter
+muted text, so screen readers still hear it but the eye finds the Events. Legacy summary-only entries show their
 recorded summary as the Event and Unknown for figures they never stored.
 Before the first Harvest the empty chronicle holds a short **How this works**
 card instead of its heading: feed everyone and Population grows 5% a Year (a
@@ -233,7 +247,8 @@ small screens the
 current decision appears before the compact landscape. The interface follows
 the system's light/dark and reduced-motion settings. Sound starts off. The
 header's Sound toggle keeps the stable label "Sound" and shows its state with
-the icon, an On/Off tag and `aria-pressed`; its setting lasts for the current
+the icon, an On/Off tag in sentence case like the other labels and
+`aria-pressed`; its setting lasts for the current
 page only.
 
 ## Manual checks
@@ -342,7 +357,8 @@ set `$env:PORT='0'` before starting and open the printed address.
    uppercase eyebrow, and How to play should explain fertilizer, the forecast,
    Storage upkeep, Technologies and exports. After a few Years, the Country
    chronicle table should list the newest Year first, label any Famine Year in
-   text with a warning sign, and fit at 320 px; with doubled text it may scroll
+   text with a warning sign, show Event Years in bold gold with "No event"
+   muted on ordinary Years, and fit at 320 px; with doubled text it may scroll
    inside its own box but never widens the page.
 8. On a fresh run the chronicle shows "Your first Harvest will begin the
    story."; resolve a Harvest and the line should be gone during allocation,
@@ -353,6 +369,13 @@ set `$env:PORT='0'` before starting and open the printed address.
    look like editable fields with a clear border in light and dark mode. At
    390 px, no label should touch the slider or input below it on the plan,
    allocation or report screens.
+9. Use seed 5 with Population and highest Population 1,950, 2,000 ha prepared
+   and 20,000 coins, and resolve the carried plan. The Year report should lead
+   with "2,000 people — Milestone reached" in gold beside a trophy, with
+   "+98 people" beneath, and the banner should read "Your population has
+   doubled since Year 1." The Milestone meter should fill, glow and refill
+   toward 4,000 people; with reduced motion it should simply show 2,048 of
+   4,000. Finish the next Year and expect the ordinary headline again.
 
 For deterministic checks, use the developer console on the disposable page:
 
@@ -360,6 +383,8 @@ For deterministic checks, use the developer console on the disposable page:
 const { newSave, persist } = await import("/dist/persistence.js");
 const save = newSave(5); // use 29 for the flood fixture
 // save.state.storageTons = 2000; // enable for the flood fixture
+// Object.assign(save.state, { population: 1950, highestPopulation: 1950,
+//   preparedLandHectares: 2000, budgetCoins: 20000 }); // Milestone fixture
 persist(save);
 location.reload();
 ```
@@ -383,7 +408,7 @@ fields and Technology cards,
 forecasts without save mutations, the food bar's description and 3:1 non-text
 contrast in light and dark mode, allocation accounting and reloads, purchase
 timing, Technology placement and keyboard order within the plan, landmarks,
-milestones, Collapse summaries for total famine, a fall below half and a
+milestones (the Milestone headline and banner, the meter refill and its reduced-motion final state), Collapse summaries for total famine, a fall below half and a
 flood (cause, Event line, Score, hidden Milestone progress, restart), mobile dark mode, reduced motion, unavailable audio, and
 the four-resource header with its opening-values note and at most two visible
 mentions of the current Year at 390 and 1,280 px. `tests/header.test.ts` covers
@@ -435,8 +460,10 @@ from the digit glyphs' ink, not the computed style), that number inputs are
 not darker than their panel in light mode and have a border of at
 least 3:1 against it in light and dark mode, that no label row touches the
 next control below it at 390 px on the plan, allocation and report screens,
-and that the chronicle's empty state hides once a Harvest is committed, across
-a reload. Existing game, persistence
+that the chronicle's empty state hides once a Harvest is committed, across
+a reload, that every header stat carries an icon, that Year headings use the
+"· Year N" form and the Sound tag is not uppercased, and that ordinary chronicle
+Years are muted and lighter than Event Years while keeping "No event". Existing game, persistence
 and layout checks remain in place.
 Run `npm.cmd run verify` for the canonical full gate.
 
