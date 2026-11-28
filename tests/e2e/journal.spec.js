@@ -325,7 +325,7 @@ test("the allocation slider preserves retained-food bounds and agrees with saved
   await expect(page.locator("#stats-note")).toBeVisible();
   await expect(page.locator("#allocation-title")).toBeFocused();
   await expect(page.locator("#plan-store-range")).toHaveText(
-    "500 t–1,460 t affordable · 500 t of old food must stay",
+    "500 t–1,460 t affordable · 500 t of last Year's Storage is left after feeding everyone and can't be exported, so it must stay",
   );
   await expect(page.locator("#plan-store-slider")).toHaveAttribute(
     "min",

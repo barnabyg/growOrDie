@@ -50,10 +50,12 @@ hectares under the default configuration. Each Year has two decisions:
 2. **Allocate the actual Surplus.** The game reveals one Event, Harvest,
    Consumption/Famine, available Surplus, and the applicable Export price.
    The Surplus is written out as a sum: Harvest plus opening Storage, less any
-   Storage lost to a Flood and Consumption. Choose how much food to keep within the affordable Storage range, then
-   confirm allocation. Surviving old food must stay stored; the permitted
-   remainder of new food is exported automatically. Upkeep uses the current
-   Budget; tax and export revenue fund the next Year along with unspent coins.
+   Storage lost to a Flood and Consumption. Choose how much food to keep within
+   the affordable Storage range, then confirm allocation. Last Year's Storage
+   left after feeding everyone can't be exported, so it must stay stored; the
+   permitted remainder of new food is exported automatically. Upkeep uses the
+   current Budget; tax and export revenue fund the next Year along with unspent
+   coins.
    Land prepared this Year appears in the country legend as arriving, for
    example **Prepared 400 ha (+136 ha next Year)**.
 
@@ -61,7 +63,8 @@ For a first attempt at the default settings, cultivate and fertilize all 400
 prepared hectares. That costs 2,000 coins before Storage upkeep and produces
 1,600 tons before Events, against 1,000 tons of Consumption. Weather can still
 cause a shortfall. Keeping food provides a buffer but costs upkeep; exporting
-provides money instead. Storage has no capacity limit.
+provides money instead. Storage has no capacity limit, but a Flood destroys 25%
+of the food in Storage.
 
 The Field journal interface pairs sliders with exact number inputs. **All prepared**
 and **All cultivated** are shortcuts; the first-Year suggestion fills both without

@@ -15,7 +15,9 @@ export function storageRangeText(range: StorageRange): string {
   if (range.surplusTons <= TOLERANCE) return "No affordable Surplus to store";
   const parts = [storageLimit(range)];
   if (range.minTons > 0)
-    parts.push(`${exactTons(range.minTons)} of old food must stay`);
+    parts.push(
+      `${exactTons(range.minTons)} of last Year's Storage is left after feeding everyone and can't be exported, so it must stay`,
+    );
   return parts.join(" · ");
 }
 

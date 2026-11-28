@@ -3265,7 +3265,7 @@
                 id="plan-store"
                 min="0"
                 step="any"
-                aria-describedby="plan-store-range"
+                aria-describedby="plan-store-range plan-store-flood"
               />
             </div>
             <div class="field-actions">
@@ -3282,6 +3282,7 @@
               </button>
             </div>
             <p class="helper field-limit" id="plan-store-range"></p>
+            <p class="field-detail" id="plan-store-flood"></p>
             <p id="allocation-error" role="alert" hidden></p>
             <div class="allocation-totals" id="allocation-totals">
               <p>Keep <strong id="allocation-stored"></strong> for next year</p>
@@ -3343,9 +3344,10 @@
           Feed your people before growing your country: fertilizing cultivated
           land raises Yield, though weather can still reduce it. The food
           outlook is an estimate; the Event is rolled when you resolve the
-          Harvest. Plan spending includes the mandatory upkeep for surviving old
-          food that must stay in Storage; you choose how much new food to keep
-          after the Harvest.
+          Harvest. Plan spending includes the mandatory upkeep for old food left
+          in Storage after feeding everyone, which can't be exported and must
+          stay. You choose how much new food to keep after the Harvest. A Flood
+          destroys part of the food in Storage.
         </p>
         <p>
           Technologies are one-off purchases whose effects start the next Year.

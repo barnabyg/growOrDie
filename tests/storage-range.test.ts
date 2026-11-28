@@ -39,7 +39,7 @@ describe("Storage range helper", () => {
         budgetLeftCoins: 0,
       }),
     ).toBe(
-      "500 t affordable: your plan left 0 coins for upkeep at 1 coin/t · 500 t of old food must stay",
+      "500 t affordable: your plan left 0 coins for upkeep at 1 coin/t · 500 t of last Year's Storage is left after feeding everyone and can't be exported, so it must stay",
     );
   });
 
@@ -63,7 +63,9 @@ describe("Storage range helper", () => {
         maxTons: 1460,
         surplusTons: 1460,
       }),
-    ).toBe("500 t–1,460 t affordable · 500 t of old food must stay");
+    ).toBe(
+      "500 t–1,460 t affordable · 500 t of last Year's Storage is left after feeding everyone and can't be exported, so it must stay",
+    );
   });
 
   it("treats rounding noise at the Surplus as unlimited", () => {
