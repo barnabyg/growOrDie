@@ -27,7 +27,7 @@ import {
   sliderMaximum,
 } from "./turn.js";
 import type { ProductionInput } from "./turn.js";
-import { economyRates } from "./economy.js";
+import { economyRates, landIsFull } from "./economy.js";
 import { carriedPlan } from "./carryover.js";
 import { collapseSummary } from "./collapse.js";
 import { CONFIG } from "./config.js";
@@ -189,6 +189,16 @@ function renderPlan(state: GameState): void {
     economyRates(state, CONFIG).preparation,
     "ha",
   );
+  // Land reclamation takes the place of preparation once the land is full.
+  const full = landIsFull(state);
+  el<HTMLElement>("preparation-field").hidden = full;
+  el<HTMLElement>("reclamation-field").hidden = !full;
+  el<HTMLElement>("plan-reclaim-cost-row").hidden = !full;
+  text("plan-reclaim-arable", hectares(state.arableLandHectares));
+  text(
+    "plan-reclaim-price",
+    coinRate(CONFIG.landReclamationCostPerHectare, "ha"),
+  );
   el<HTMLElement>("plan-upkeep-price").textContent = coinRate(
     economyRates(state, CONFIG).upkeep,
     "t",
@@ -205,6 +215,7 @@ function renderPlan(state: GameState): void {
   const prepInput = productionInput("plan-prep");
   prepInput.max = String(maxPrep);
   prepInput.value = "0";
+  productionInput("plan-reclaim").value = "0";
   // Settlement is a one-Year choice: every plan starts with nobody settling.
   productionInput("plan-settle").value = "0";
   text("plan-settle-price", coinRate(CONFIG.settlementCostPerPerson, "person"));
@@ -242,6 +253,11 @@ function readPlanInputs(state: GameState): PlayerPlan {
   const preparedHectares = !Number.isFinite(rawPrep)
     ? 0
     : Math.max(0, Math.min(Math.floor(rawPrep), maxPrep));
+  const rawReclaim = Number(productionInput("plan-reclaim").value);
+  const reclaimedHectares =
+    landIsFull(state) && Number.isFinite(rawReclaim)
+      ? Math.max(0, Math.floor(rawReclaim))
+      : 0;
   const rawSettlers = Number(productionInput("plan-settle").value);
   const settlers = !Number.isFinite(rawSettlers)
     ? 0
@@ -259,6 +275,7 @@ function readPlanInputs(state: GameState): PlayerPlan {
     storeTons: 0,
     purchaseTechnologies,
     settlers,
+    reclaimedHectares,
   };
 }
 
@@ -295,6 +312,7 @@ function updatePlanPreview(state: GameState): void {
   el<HTMLElement>("plan-prep-cost").textContent = coins(prepCost);
   el<HTMLElement>("plan-tech-cost").textContent = coins(technologyCost);
   text("plan-settle-cost", coins(costs.settlement));
+  text("plan-reclaim-cost", coins(costs.reclamation));
   text("plan-civic-cost", coins(costs.civic));
   el<HTMLElement>("plan-total-cost").textContent = coins(totalCost);
 
@@ -389,6 +407,7 @@ const PRODUCTION_INPUTS = {
   "plan-hectares": "cultivatedHectares",
   "plan-fertilizer": "fertilizedHectares",
   "plan-prep": "preparedHectares",
+  "plan-reclaim": "reclaimedHectares",
   "plan-settle": "settlers",
 } as const satisfies Record<string, ProductionInput>;
 type ProductionInputId = keyof typeof PRODUCTION_INPUTS;
@@ -515,17 +534,21 @@ function renderLandOutlook(state: GameState, plan: PlayerPlan): void {
     "forecast-next-year",
     `Next Year: about ${tons(land.nextConsumptionTons)} Consumption if everyone is fed`,
   );
+  // Once the land is full the same outlook sits under Reclaim land.
+  const full = landIsFull(state);
+  const field = full ? "plan-reclaim" : "plan-prep";
+  const added = full ? (plan.reclaimedHectares ?? 0) : plan.preparedHectares;
   text(
-    "plan-prep-capacity",
-    `Fully fertilized, ${hectares(land.preparedHectares)}${plan.preparedHectares > 0 ? " next Year" : ""} feeds ${people(land.peopleFed)}`,
+    `${field}-capacity`,
+    `Fully fertilized, ${hectares(land.preparedHectares)}${added > 0 ? " next Year" : ""} feeds ${people(land.peopleFed)}`,
   );
-  const hint = el<HTMLElement>("plan-prep-keep-up");
+  const hint = el<HTMLElement>(`${field}-keep-up`);
   // Even preparing every hectare cannot keep up: say so rather than fall
-  // silent once no unprepared land is left.
+  // silent; reclamation opens once that land is prepared.
   const message = land.outgrowsLand
-    ? "Even all arable land, fully fertilized, cannot grow next Year's Consumption"
-    : plan.preparedHectares < land.keepUpHectares
-      ? `Prepare at least ${hectares(land.keepUpHectares)} this Year to keep up`
+    ? "Even all arable land, fully fertilized, cannot grow next Year's Consumption; once it is all prepared you can reclaim more"
+    : added < land.keepUpHectares
+      ? `${full ? "Reclaim" : "Prepare"} at least ${hectares(land.keepUpHectares)} this Year to keep up`
       : "";
   hint.hidden = message === "";
   hint.textContent = message;
@@ -755,6 +778,13 @@ function renderReport(result: TurnResult): void {
         : `-${coins(settled)} (nobody came: Famine)`,
   );
   text("report-civic", `-${coins(report.civicUpkeepCoins ?? 0)}`);
+  const reclaimed = report.reclamationCostCoins ?? 0;
+  text(
+    "report-reclamation",
+    reclaimed === 0
+      ? "—"
+      : `-${coins(reclaimed)} (${hectares(report.reclaimedHectares ?? 0)})`,
+  );
 
   el<HTMLElement>("report-seeds").textContent =
     `-${coins(report.seedCostCoins)}`;
@@ -854,11 +884,12 @@ function renderCountry(state: GameState, preview?: PlayerPlan): void {
     cultivated === undefined
       ? ""
       : `: ${formatCount(cultivated)} of ${formatCount(state.arableLandHectares)} ha cultivated (${Math.round(fraction * 100)}%)`;
+  const arriving = preview
+    ? preview.preparedHectares + (preview.reclaimedHectares ?? 0)
+    : 0;
   const notes = [
-    ...(preview && preview.preparedHectares > 0
-      ? [
-          `${hectares(preview.preparedHectares)} of new land available next Year.`,
-        ]
+    ...(arriving > 0
+      ? [`${hectares(arriving)} of new land available next Year.`]
       : []),
     ...(villageHouses(population, state.highestPopulation).faded > 0
       ? ["Faded houses show Population lost since its peak."]

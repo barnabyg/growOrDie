@@ -2906,6 +2906,10 @@
                 <td id="report-prep"></td>
               </tr>
               <tr>
+                <td>Budget: Land reclamation</td>
+                <td id="report-reclamation"></td>
+              </tr>
+              <tr>
                 <td>Budget: storage upkeep</td>
                 <td id="report-upkeep"></td>
               </tr>
@@ -3022,7 +3026,7 @@
                   </button>
                 </div>
               </div>
-              <div class="plan-field">
+              <div class="plan-field" id="preparation-field">
                 <div class="field-heading">
                   <label for="plan-prep">Prepare new land</label
                   ><span class="field-detail"
@@ -3057,6 +3061,42 @@
                 </p>
                 <p class="field-detail" id="plan-prep-capacity"></p>
                 <p class="field-detail" id="plan-prep-keep-up" hidden></p>
+              </div>
+              <div class="plan-field" id="reclamation-field" hidden>
+                <div class="field-heading">
+                  <label for="plan-reclaim">Reclaim land</label
+                  ><span class="field-detail"
+                    ><span id="plan-reclaim-price"></span> · one-off</span
+                  >
+                </div>
+                <div class="input-pair">
+                  <span class="budget-range" id="plan-reclaim-range"
+                    ><input
+                      type="range"
+                      id="plan-reclaim-slider"
+                      min="0"
+                      step="1"
+                      aria-label="Adjust land to reclaim"
+                      aria-describedby="plan-reclaim-affordable plan-reclaim-error" /></span
+                  ><input
+                    type="number"
+                    id="plan-reclaim"
+                    min="0"
+                    step="1"
+                    aria-describedby="reclamation-help plan-reclaim-capacity plan-reclaim-keep-up plan-reclaim-affordable plan-reclaim-error"
+                  />
+                </div>
+                <p
+                  class="field-detail field-limit"
+                  id="plan-reclaim-affordable"
+                ></p>
+                <p class="field-error" id="plan-reclaim-error" hidden></p>
+                <p class="field-detail" id="reclamation-help">
+                  All <span id="plan-reclaim-arable"></span> of Arable land is
+                  prepared · reclaimed land is ready to cultivate next Year
+                </p>
+                <p class="field-detail" id="plan-reclaim-capacity"></p>
+                <p class="field-detail" id="plan-reclaim-keep-up" hidden></p>
               </div>
             </div>
             <div class="outlook-column">
@@ -3385,6 +3425,10 @@
                   <td>Land preparation</td>
                   <td id="plan-prep-cost"></td>
                 </tr>
+                <tr id="plan-reclaim-cost-row" hidden>
+                  <td>Land reclamation</td>
+                  <td id="plan-reclaim-cost"></td>
+                </tr>
                 <tr>
                   <td>Technologies</td>
                   <td id="plan-tech-cost"></td>
@@ -3559,7 +3603,9 @@
           join at the end of a Year without Famine, on top of ordinary growth. A
           Famine Year spends the money but brings nobody. Every person above
           your founding Population costs mandatory Civic upkeep each Year, so a
-          large country needs income to match.
+          large country needs income to match. Once all Arable land is prepared,
+          Reclaim land replaces Prepare new land: it costs more per hectare, and
+          the reclaimed land is ready to cultivate next Year.
         </p>
         <p>
           Only new Harvest can be exported; food in Storage never leaves the

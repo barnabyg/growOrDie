@@ -18,8 +18,9 @@ starting population means Collapse; otherwise the run remains playable. Stale
 saved Collapse flags and causes do not override these rules.
 
 Older version 1 saves without Technologies, Score, Collapse, or an event log remain
-readable. Year reports and committed plans saved before Settlement and Civic
-upkeep existed have no newcomer or Civic upkeep fields; they load as zero. Missing Technologies and logs default to empty lists. Malformed
+readable. Year reports and committed plans saved before Settlement, Civic
+upkeep and Land reclamation existed have no newcomer, Civic upkeep or
+reclamation fields; they load as zero. Missing Technologies and logs default to empty lists. Malformed
 display-only log entries are dropped. Invalid core state, unsupported save
 versions, malformed JSON, and invalid committed harvest outcomes cause the game
 to display a fresh run instead. Loading alone does not delete or overwrite the

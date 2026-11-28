@@ -48,7 +48,10 @@ hectares under the default configuration. Each Year has two decisions:
    200 coins a person to bring people in: they join at the end of the Year,
    on top of ordinary growth, if nobody starves, and the money is spent even
    if a Famine keeps them away. Every person above the founding 1,000 costs
-   3 coins of mandatory Civic upkeep a Year. The preview includes the
+   3 coins of mandatory Civic upkeep a Year. Once all Arable land is
+   prepared, **Reclaim land** takes the place of **Prepare new land**: it
+   costs 150 coins a hectare and adds land that is ready to cultivate next
+   Year. The preview includes the
    mandatory Civic upkeep and upkeep for retained food and blocks unaffordable
    commitments. Select **Resolve harvest** to commit the plan. If the ordinary
    forecast falls short of Consumption, the button turns to a warning such as
@@ -56,13 +59,13 @@ hectares under the default configuration. Each Year has two decisions:
    Year 1 opens with all prepared land cultivated and fertilized.
    From Year 2, cultivation and fertilization start at the previous Year's
    values, reduced if needed to fit prepared land and the Budget (fertilizer is
-   dropped before cultivation). Preparation, Settlement and Technologies start
-   at zero.
+   dropped before cultivation). Preparation, Land reclamation, Settlement and
+   Technologies start at zero.
    The plan also looks one Year ahead: the food outlook states next Year's
    Consumption if everyone is fed, newcomers included, and **Prepare new land** says how many people
    the prepared land feeds when fully fertilized. When that falls short of next
-   Year's Consumption it suggests how much land to prepare this Year, because
-   new land only helps from next Year.
+   Year's Consumption it suggests how much land to prepare (or, once the land
+   is full, reclaim) this Year, because new land only helps from next Year.
 2. **Allocate the actual Surplus.** The game reveals one Event, Harvest,
    Consumption/Famine, available Surplus, and the applicable Export price.
    The Surplus is written out as a sum: Harvest plus opening Storage, less any
@@ -91,7 +94,7 @@ production input shows the most hectares affordable with the rest of the plan
 and explains an overspend beside the
 field that caused it, or on the Technology card when selecting that Technology
 did. Cultivate and Fertilize mark the unaffordable part of their sliders;
-the Prepare new land and Settle newcomers sliders stop at the affordable
+the Prepare new land, Reclaim land and Settle newcomers sliders stop at the affordable
 maximum, while their number inputs accept more and explain the overspend. Expand
 **Weather scenarios** for ordinary, Drought, and Flood food balances. These are
 possible outcomes, not a forecast of the hidden Event; they include opening
