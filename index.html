@@ -947,7 +947,8 @@
         height: 0.9rem;
         background: var(--text);
       }
-      .drought-outcome {
+      .drought-outcome,
+      .next-consumption {
         margin-top: 0.3rem;
         font-size: 0.85rem;
       }
@@ -2938,7 +2939,7 @@
                     id="plan-prep"
                     min="0"
                     step="1"
-                    aria-describedby="preparation-help plan-prep-affordable plan-prep-error"
+                    aria-describedby="preparation-help plan-prep-capacity plan-prep-keep-up plan-prep-affordable plan-prep-error"
                   />
                 </div>
                 <p
@@ -2950,6 +2951,8 @@
                   <span id="plan-prep-max"></span> unprepared · available to
                   cultivate next Year
                 </p>
+                <p class="field-detail" id="plan-prep-capacity"></p>
+                <p class="field-detail" id="plan-prep-keep-up" hidden></p>
               </div>
             </div>
             <section class="food-outlook" aria-labelledby="forecast-title">
@@ -2994,6 +2997,7 @@
                 aria-live="polite"
               ></p>
               <p class="drought-outcome" id="forecast-drought-outcome"></p>
+              <p class="next-consumption" id="forecast-next-year"></p>
               <details>
                 <summary>Weather scenarios</summary>
                 <table class="scenario-table">

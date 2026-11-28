@@ -924,3 +924,36 @@ for (const width of [390, 1280]) {
     expect(await visibleYearMentions(page, 2)).toBeLessThanOrEqual(2);
   });
 }
+
+test("the plan looks one Year ahead: next Year's Consumption and the land needed to keep up", async ({
+  page,
+}) => {
+  await fixture(page);
+  await expect(page.locator("#forecast-next-year")).toHaveText(
+    "Next Year: about 1,050 t Consumption if everyone is fed",
+  );
+  await expect(page.locator("#plan-prep-capacity")).toHaveText(
+    "Fully fertilized, 400 ha feeds 1,600 people",
+  );
+  await expect(page.locator("#plan-prep-keep-up")).toBeHidden();
+
+  // 1,950 people grow to 2,048: 400 ha grow 1,600 t, so 112 ha more are needed.
+  await fixture(page, {
+    state: { population: 1950, highestPopulation: 1950, budgetCoins: 20000 },
+  });
+  await expect(page.locator("#forecast-next-year")).toHaveText(
+    "Next Year: about 2,048 t Consumption if everyone is fed",
+  );
+  const keepUp = page.locator("#plan-prep-keep-up");
+  await expect(keepUp).toHaveText(
+    "Prepare at least 112 ha this Year to keep up",
+  );
+  await expect(page.locator("#plan-prep")).toHaveAccessibleDescription(
+    /Prepare at least 112 ha/,
+  );
+  await page.locator("#plan-prep").fill("112");
+  await expect(keepUp).toBeHidden();
+  await expect(page.locator("#plan-prep-capacity")).toHaveText(
+    "Fully fertilized, 512 ha next Year feeds 2,048 people",
+  );
+});

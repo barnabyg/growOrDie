@@ -65,6 +65,15 @@ any shortfall up to the marker is shaded in the danger colour. Labelled values
 beneath the bar identify each part, and the bar's accessible description states
 available food, Consumption and the balance. The drought outcome is always
 visible; the full scenario table stays in the Weather scenarios disclosure.
+Beneath it, one line looks a Year ahead: "Next Year: about 1,050 t Consumption
+if everyone is fed", from the current Population, the growth rate and
+Consumption per person. Under Prepare new land, a field detail says what
+prepared land feeds when fully fertilized, using owned Technology only ("Fully
+fertilized, 400 ha feeds 1,600 people", or "450 ha next Year" while land is
+being prepared). When that is below next Year's Consumption a second detail
+reads "Prepare at least 112 ha this Year to keep up" until the planned
+preparation covers it, so the procedural late game's Famine is visible Years
+before new land can no longer arrive in time. Neither is a forecast of Events.
 
 Cultivate, Fertilize and Prepare each show the most hectares affordable while
 keeping the other current choices, including mandatory Storage upkeep and
@@ -330,7 +339,10 @@ location.reload();
 `tests/outlook.test.ts` compares forecasts with real simulation outcomes under
 ordinary, drought and flood events, including tuned configuration, owned
 Technology and delayed purchases, plus the food bar's segment and marker
-positions. `tests/carryover.test.ts` covers the carried
+positions, and the one-Year land look-ahead (next Year's Consumption, what
+prepared land feeds and the preparation needed to keep up). The journal browser
+suite checks those lines on a fresh run and at 1,950 people.
+`tests/carryover.test.ts` covers the carried
 plan's derivation, clamping and legacy fallback. `tests/affordability.test.ts`
 checks each input's affordable maximum against the Resolve gate.
 `tests/overspend.test.ts` covers which production inputs or Technology card

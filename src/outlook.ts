@@ -1,5 +1,6 @@
 import type { GameConfig } from "./config.js";
 import { estimateHarvestTons } from "./simulation.js";
+import { TOLERANCE } from "./tolerance.js";
 import type { GameState, PlayerPlan } from "./types.js";
 
 /** Food for one weather scenario. */
@@ -76,4 +77,52 @@ export function foodBarLayout(
     ),
     consumptionPercent: percent(outlook.consumptionTons),
   };
+}
+
+/** What prepared land can do next Year, derived from configuration and owned
+ * Technology only (never a forecast of Events): next Year's Consumption if
+ * everyone is fed this Year, how many people the land prepared by then feeds
+ * when fully fertilized, and the least land to prepare this Year to keep up. */
+export interface LandOutlook {
+  nextConsumptionTons: number;
+  /** Prepared land next Year: today's plus this plan's preparation. */
+  preparedHectares: number;
+  /** People that land feeds when fully cultivated and fertilized. */
+  peopleFed: number;
+  /** Hectares to prepare this Year so prepared land covers next Year's
+   * Consumption; 0 when it already does, capped at unprepared land. */
+  keepUpHectares: number;
+}
+
+export function landOutlook(
+  state: GameState,
+  plan: PlayerPlan,
+  config: GameConfig,
+): LandOutlook {
+  const seeds = state.ownedTechnologies.includes("highYieldSeeds");
+  const tonsPerHectare = estimateHarvestTons(config, 1, 1, seeds);
+  // Population grows exactly as the simulation grows it in a fed Year.
+  const nextConsumptionTons =
+    Math.round(state.population * (1 + config.populationGrowthRate)) *
+    config.consumptionPerPerson;
+  const preparedHectares = state.preparedLandHectares + plan.preparedHectares;
+  const peopleFed =
+    config.consumptionPerPerson > 0
+      ? Math.floor(
+          (preparedHectares * tonsPerHectare) / config.consumptionPerPerson,
+        )
+      : 0;
+  const missingTons =
+    nextConsumptionTons - state.preparedLandHectares * tonsPerHectare;
+  const unprepared = state.arableLandHectares - state.preparedLandHectares;
+  const keepUpHectares =
+    missingTons <= 0
+      ? 0
+      : tonsPerHectare > 0
+        ? Math.min(
+            unprepared,
+            Math.ceil(missingTons / tonsPerHectare - TOLERANCE),
+          )
+        : unprepared;
+  return { nextConsumptionTons, preparedHectares, peopleFed, keepUpHectares };
 }

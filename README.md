@@ -53,6 +53,11 @@ hectares under the default configuration. Each Year has two decisions:
    From Year 2, cultivation and fertilization start at the previous Year's
    values, reduced if needed to fit prepared land and the Budget (fertilizer is
    dropped before cultivation). Preparation and Technologies start at zero.
+   The plan also looks one Year ahead: the food outlook states next Year's
+   Consumption if everyone is fed, and **Prepare new land** says how many people
+   the prepared land feeds when fully fertilized. When that falls short of next
+   Year's Consumption it suggests how much land to prepare this Year, because
+   new land only helps from next Year.
 2. **Allocate the actual Surplus.** The game reveals one Event, Harvest,
    Consumption/Famine, available Surplus, and the applicable Export price.
    The Surplus is written out as a sum: Harvest plus opening Storage, less any

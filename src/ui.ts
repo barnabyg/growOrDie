@@ -4,7 +4,7 @@ import {
   settleLandscape,
   villageHouses,
 } from "./landscape.js";
-import { foodBarLayout, foodOutlook } from "./outlook.js";
+import { foodBarLayout, foodOutlook, landOutlook } from "./outlook.js";
 import type { FoodOutlook } from "./outlook.js";
 import { finishButton, resolveButton } from "./commit.js";
 import type { CommitButtonState } from "./commit.js";
@@ -345,6 +345,7 @@ function updatePlanPreview(state: GameState): void {
     );
   }
   renderOutlook(state, outlook);
+  renderLandOutlook(state, plan);
   if (!save.pendingTurn) {
     renderCommitBar(resolve, [
       {
@@ -486,6 +487,26 @@ function renderOutlook(state: GameState, outlook: FoodOutlook): void {
     "forecast-flood-note",
     `${floodStorageRisk(CONFIG)} ${Math.round(floodLossTons) > 0 ? `Flood scenario includes ${tons(floodLossTons)} of opening Storage lost. ` : ""}Purchases and new land preparation take effect next Year.`,
   );
+}
+
+/** Look ahead one Year: next Year's Consumption, what prepared land can feed
+ * and, when it falls short, the preparation needed this Year to keep up. */
+function renderLandOutlook(state: GameState, plan: PlayerPlan): void {
+  const land = landOutlook(state, plan, CONFIG);
+  text(
+    "forecast-next-year",
+    `Next Year: about ${tons(land.nextConsumptionTons)} Consumption if everyone is fed`,
+  );
+  text(
+    "plan-prep-capacity",
+    `Fully fertilized, ${hectares(land.preparedHectares)}${plan.preparedHectares > 0 ? " next Year" : ""} feeds ${formatCount(land.peopleFed)} ${land.peopleFed === 1 ? "person" : "people"}`,
+  );
+  const keepUp = el<HTMLElement>("plan-prep-keep-up");
+  const short = plan.preparedHectares < land.keepUpHectares;
+  keepUp.hidden = !short;
+  keepUp.textContent = short
+    ? `Prepare at least ${hectares(land.keepUpHectares)} this Year to keep up`
+    : "";
 }
 
 function renderCommitButton(
