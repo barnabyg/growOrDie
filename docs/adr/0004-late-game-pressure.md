@@ -44,14 +44,18 @@ Newcomers count towards the Score and Milestones and eat from the next Year.
 
 **Land reclamation** is a production choice that becomes available once every
 Arable hectare is prepared. The player pays a per-hectare price, above the
-price of preparing ordinary land, and the reclaimed hectares join both the
+price of preparing ordinary land, that rises by a fixed step for every hectare
+already reclaimed, and the reclaimed hectares join both the
 Arable and the prepared land at the end of the Year, so they can be cultivated
 from the next Year like newly prepared land. Reclamation does not depend on the
 Year's weather. It gives spare cash a use after the land is full: without it,
 Settlement stops once the population reaches what the fixed land can feed, and
 the first blind play of Civic upkeep and Settlement ended Year 30 holding
 146,000–233,000 coins. Keeping it closed until the land is full leaves the
-opening and middle game unchanged.
+opening and middle game unchanged. The price must rise: a fully fertilized
+hectare earns 35–68 coins a Year in exports and needs nobody to farm it, so at
+a flat price reclaimed land pays for itself within a few Years and turns the
+sink into a source of cash.
 
 ## Rejected alternatives
 
@@ -68,6 +72,6 @@ opening and middle game unchanged.
   use of the export market and a recurring bill with no lasting asset; land is
   simpler to reason about and already part of the plan.
 
-All three prices live in the configuration block and are tuned with
+All the prices live in the configuration block and are tuned with
 `scripts/balance-study.js`; the results are recorded in
 `docs/balance-playtests.md`.
