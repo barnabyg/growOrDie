@@ -11,6 +11,7 @@ import type { CommitButtonState } from "./commit.js";
 import { resourceHeader } from "./header.js";
 import { outcomeHeadline, populationTransition } from "./outcome.js";
 import { restartWarning } from "./restart.js";
+import { storageRangeText } from "./storage-range.js";
 import { GameSound } from "./sound.js";
 import {
   affordableHectares,
@@ -556,14 +557,18 @@ function renderAllocation(): void {
     );
   }
   text("plan-upkeep-price", coinRate(pending.storageUpkeepPerTon, "t"));
-  const range = `${exactTons(pending.minStoreTons)}–${exactTons(pending.maxStoreTons)} affordable`;
   text(
     "plan-store-range",
-    pending.maxStoreTons === 0
-      ? "No affordable Surplus to store"
-      : pending.minStoreTons > 0
-        ? `${range} · ${exactTons(pending.minStoreTons)} of old food must stay`
-        : range,
+    storageRangeText({
+      minTons: pending.minStoreTons,
+      maxTons: pending.maxStoreTons,
+      surplusTons: Math.max(
+        0,
+        report.availableFoodTons - report.consumptionTons,
+      ),
+      budgetLeftCoins: Math.max(0, report.budgetCarryOverCoins),
+      upkeepPerTon: pending.storageUpkeepPerTon,
+    }),
   );
   updateAllocationPreview();
 }

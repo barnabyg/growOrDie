@@ -17,7 +17,11 @@ them. Each panel keeps at most one short helper line, marked `.helper`: the
 Technologies timing ("One-off · effects start next Year") in the plan and the
 Storage range in allocation ("500 t–1,460 t affordable · 500 t of old food must
 stay"), which carries only decision information: the affordable range and any
-mandatory minimum, with the upkeep rate beside the Storage label. The general
+mandatory minimum, with the upkeep rate beside the Storage label. When the
+Budget the plan left, rather than the Surplus, caps Storage, the line names that
+Budget and the upkeep rate ("0 t–14 t affordable: your plan left 14 coins for
+upkeep at 1 coin/t", or "None of the Surplus is affordable: …" when it left
+nothing); with no Surplus it reads "No affordable Surplus to store". The general
 explanations (fertilizer and weather, the forecast being an estimate until the
 Event is rolled, mandatory Storage upkeep in plan spending, Technology timing
 and landmarks, the Storage and export trade-off, export of new Harvest only,

@@ -481,6 +481,28 @@ test("the next Year carries the previous plan forward and Resolve warns about a 
   await expect(page.locator("#allocation")).toBeVisible();
 });
 
+test("the Storage helper names the Budget left when it limits Storage", async ({
+  page,
+}) => {
+  await fixture(page);
+  await page.locator("#suggest-plan-btn").click();
+  await page.locator("#tech-irrigation").check();
+  await page.locator("#confirm-btn").click();
+  await expect(page.locator("#allocation-surplus")).toHaveText("600 t");
+  await expect(page.locator("#plan-store")).toBeDisabled();
+  await expect(page.locator("#plan-store-range")).toHaveText(
+    "None of the Surplus is affordable: your plan left 0 coins for upkeep at 1 coin/t",
+  );
+
+  await fixture(page, { state: { budgetCoins: 4014 } });
+  await page.locator("#suggest-plan-btn").click();
+  await page.locator("#tech-irrigation").check();
+  await page.locator("#confirm-btn").click();
+  await expect(page.locator("#plan-store-range")).toHaveText(
+    "0 t–14 t affordable: your plan left 14 coins for upkeep at 1 coin/t",
+  );
+});
+
 test("Technology cards and landmarks respect next-Turn timing", async ({
   page,
 }) => {
