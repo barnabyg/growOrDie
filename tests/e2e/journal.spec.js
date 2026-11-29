@@ -214,6 +214,15 @@ test("production inputs show the affordable maximum and an inline overspend mess
   await expect(page.locator("#plan-prep")).toHaveAttribute("max", "1600");
   expect(Number(await affordableShare("plan-prep"))).toBe(1);
   expect(Number(await affordableShare("plan-hectares"))).toBe(1);
+  // A fully affordable range draws no red band at all, not even past the
+  // thumb at the end of the track (#83).
+  const bandShown = (id) =>
+    page
+      .locator(`#${id}-range`)
+      .evaluate((node) => getComputedStyle(node, "::after").content !== "none");
+  for (const id of ["plan-hectares", "plan-fertilizer", "plan-prep"]) {
+    expect(await bandShown(id)).toBe(false);
+  }
   await prepSlider.press("End");
   await expect(page.locator("#plan-prep")).toHaveValue("33");
   await prepSlider.press("ArrowLeft");
@@ -242,6 +251,7 @@ test("production inputs show the affordable maximum and an inline overspend mess
   await expect(page.locator("#plan-hectares-affordable")).toHaveText(
     "Up to 0 ha affordable",
   );
+  expect(await bandShown("plan-hectares")).toBe(true);
   await expect(page.locator("#plan-error")).toBeVisible();
   await expect(page.locator("#confirm-btn")).toBeDisabled();
 
@@ -250,6 +260,7 @@ test("production inputs show the affordable maximum and an inline overspend mess
 
   await page.locator("#plan-prep").fill("0");
   await expect(inline).toBeHidden();
+  expect(await bandShown("plan-hectares")).toBe(false);
   await expect(page.locator("#plan-prep")).toHaveAttribute(
     "aria-invalid",
     "false",
