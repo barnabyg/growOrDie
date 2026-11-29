@@ -154,7 +154,15 @@ test("money and rates show their units with correct plurals", async ({
   await expect(page.locator("#plan-prep-price")).toHaveText("60 coins/ha");
   await expect(page.locator("#plan-total-cost")).toHaveText("2,000 coins");
   await expect(page.locator("#plan-seed-cost")).toHaveText("800 coins");
-  await expect(page.locator("#plan-upkeep-cost")).toHaveText("0 coins");
+  // Nothing-to-pay lines are hidden; the total still counts everything.
+  await page
+    .locator("details", { hasText: "Spending breakdown" })
+    .locator("summary")
+    .click();
+  await expect(page.locator("#plan-upkeep-cost")).toBeHidden();
+  await expect(page.locator("#plan-prep-cost")).toBeHidden();
+  await expect(page.locator("#plan-tech-cost")).toBeHidden();
+  await expect(page.locator("#plan-seed-cost")).toBeVisible();
   await page.locator("#confirm-btn").click();
   await expect(page.locator("#allocation-price")).toHaveText("10.00 coins/t");
   await expect(page.locator("#plan-upkeep-price")).toHaveText("1 coin/t");
@@ -164,6 +172,41 @@ test("money and rates show their units with correct plurals", async ({
   await expect(page.locator("#report-carryover")).toHaveText("1,800 coins");
   await expect(page.locator("#report-tax")).toHaveText("+8,200 coins");
   await expect(page.locator("#report-new-budget")).toHaveText("10,000 coins");
+
+  // The details read as Food, Spending and Income groups without a repeated
+  // prefix, a negative zero or a second Population row; zero rows are hidden
+  // and the next-Year Budget stays last (#84).
+  const details = page.locator("#report-details");
+  await details.locator("summary").click();
+  await expect(details.locator('th[scope="rowgroup"]')).toHaveText([
+    "Food",
+    "Spending",
+    "Income",
+  ]);
+  await expect(details).not.toContainText("Budget:");
+  await expect(details).not.toContainText(/-0\b/);
+  await expect(page.locator("#report-pop-change")).toBeHidden();
+  await expect(page.locator("#report-prep")).toBeHidden();
+  await expect(page.locator("#report-technologies")).toBeHidden();
+  await expect(page.locator("#report-upkeep")).toHaveText("-200 coins");
+  await expect(details.locator("tr:visible").last()).toHaveText(
+    /Next-year Budget\s*10,000 coins/,
+  );
+});
+
+test("a Year that spends nothing shows no empty Spending heading", async ({
+  page,
+}) => {
+  await fixture(page);
+  await plan(page, 0, 0);
+  await page.locator("#confirm-btn").click();
+  await page.locator("#allocate-btn").click();
+  const details = page.locator("#report-details");
+  await details.locator("summary").click();
+  await expect(details.locator('th[scope="rowgroup"]:visible')).toHaveText([
+    "Food",
+    "Income",
+  ]);
 });
 
 test("the flood note mentions lost Storage only when some would be lost", async ({

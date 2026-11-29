@@ -761,9 +761,6 @@ test("Settlement and Civic upkeep are priced in the plan and charged in the Year
   await page.locator("#confirm-btn").click();
   await expect(page.locator("#allocation")).toBeVisible();
   await page.locator("#allocate-btn").click();
-  await expect(page.locator("#report-pop-change")).toHaveText(
-    "1,200 → 1,290 (+90, incl. 30 newcomers)",
-  );
   await expect(page.locator("#report-settlement")).toHaveText(
     "-6,000 coins (30 newcomers)",
   );

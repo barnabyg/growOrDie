@@ -3,9 +3,11 @@ import type { FamineSeverity } from "./types.js";
 /** Player-facing formatting shared by every screen: counts, units, rates,
  * plurals and plain-language labels for simulation values. */
 
-/** Whole number rounded and grouped, e.g. "1,600". */
+/** Whole number rounded and grouped, e.g. "1,600". Values that round to zero
+ * read "0", never "-0". */
 export function formatCount(n: number): string {
-  return Math.round(n).toLocaleString("en-US");
+  // Adding 0 turns a rounded -0 into +0.
+  return (Math.round(n) + 0).toLocaleString("en-US");
 }
 
 /** Whole-number change with an explicit sign, e.g. "+50", "-1,200"; no change
@@ -28,6 +30,18 @@ function coinWord(displayed: string): string {
 export function coins(n: number): string {
   const value = formatCount(n);
   return `${value} ${coinWord(value)}`;
+}
+
+/** Whether an amount shows as "0" once rounded to a whole number. */
+export function roundsToZero(n: number): boolean {
+  return Math.round(n) === 0;
+}
+
+/** Money spent, as a deduction, e.g. "-800 coins"; nothing spent is
+ * "0 coins", never "-0 coins". */
+export function cost(n: number): string {
+  const spent = coins(n);
+  return roundsToZero(n) ? spent : `-${spent}`;
 }
 
 /** Money keeping decimals, for configured prices, e.g. "1.5 coins". */
