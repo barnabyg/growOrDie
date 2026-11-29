@@ -819,6 +819,9 @@ function renderReport(result: TurnResult): void {
     report.technologyCostCoins,
     `${cost(report.technologyCostCoins)} (${report.technologiesPurchased.map((id) => TECHNOLOGY_NAMES[id]).join(", ")})`,
   );
+  // A Year that paid for nothing drops the Spending heading as well.
+  const spending = el<HTMLTableSectionElement>("report-spending");
+  spending.hidden = [...spending.rows].slice(1).every((row) => row.hidden);
   el<HTMLElement>("report-export").textContent =
     `${tons(report.exportTons)} for +${coins(report.exportIncomeCoins)}`;
   el<HTMLElement>("report-carryover").textContent = coins(

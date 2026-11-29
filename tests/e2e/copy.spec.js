@@ -194,6 +194,21 @@ test("money and rates show their units with correct plurals", async ({
   );
 });
 
+test("a Year that spends nothing shows no empty Spending heading", async ({
+  page,
+}) => {
+  await fixture(page);
+  await plan(page, 0, 0);
+  await page.locator("#confirm-btn").click();
+  await page.locator("#allocate-btn").click();
+  const details = page.locator("#report-details");
+  await details.locator("summary").click();
+  await expect(details.locator('th[scope="rowgroup"]:visible')).toHaveText([
+    "Food",
+    "Income",
+  ]);
+});
+
 test("the flood note mentions lost Storage only when some would be lost", async ({
   page,
 }) => {
