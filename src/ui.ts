@@ -472,10 +472,10 @@ function renderProductionLimits(
     const amount = input === "settlers" ? newcomers(max) : hectares(max);
     text(`${id}-affordable`, `Up to ${amount} affordable`);
     const range = Number(el<HTMLInputElement>(`${id}-slider`).max);
-    el<HTMLElement>(`${id}-range`).style.setProperty(
-      "--affordable",
-      String(range > 0 ? Math.min(1, max / range) : 1),
-    );
+    const share = range > 0 ? Math.min(1, max / range) : 1;
+    const band = el<HTMLElement>(`${id}-range`);
+    band.style.setProperty("--affordable", String(share));
+    band.toggleAttribute("data-short", share < 1);
     renderFieldError(
       id,
       blamed.includes(input)
