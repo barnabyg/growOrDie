@@ -819,6 +819,11 @@ function renderReport(result: TurnResult): void {
     report.technologyCostCoins,
     `${cost(report.technologyCostCoins)} (${report.technologiesPurchased.map((id) => TECHNOLOGY_NAMES[id]).join(", ")})`,
   );
+  // A Technology bought for nothing (a tuned price) is still named.
+  el<HTMLElement>("report-technologies").parentElement?.toggleAttribute(
+    "hidden",
+    report.technologiesPurchased.length === 0,
+  );
   // A Year that paid for nothing drops the Spending heading as well.
   const spending = el<HTMLTableSectionElement>("report-spending");
   spending.hidden = [...spending.rows].slice(1).every((row) => row.hidden);
