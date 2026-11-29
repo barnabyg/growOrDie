@@ -786,7 +786,7 @@
          --affordable is the affordable share of the range; 8px and 16px follow
          the native thumb so the boundary lines up with the thumb centre.
          The band is drawn only while part of the range is unaffordable
-         (data-short); otherwise the half-thumb past the last thumb centre
+         (data-unaffordable); otherwise the half-thumb past the last thumb centre
          would still show red on a fully affordable range. */
       .budget-range {
         --affordable: 1;
@@ -795,7 +795,7 @@
         min-width: 0;
         display: flex;
       }
-      .budget-range[data-short]::after {
+      .budget-range[data-unaffordable]::after {
         content: "";
         position: absolute;
         inset: calc(50% + 0.45rem) 0 auto;

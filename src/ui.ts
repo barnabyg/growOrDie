@@ -473,9 +473,9 @@ function renderProductionLimits(
     text(`${id}-affordable`, `Up to ${amount} affordable`);
     const range = Number(el<HTMLInputElement>(`${id}-slider`).max);
     const share = range > 0 ? Math.min(1, max / range) : 1;
-    const band = el<HTMLElement>(`${id}-range`);
-    band.style.setProperty("--affordable", String(share));
-    band.toggleAttribute("data-short", share < 1);
+    const wrapper = el<HTMLElement>(`${id}-range`);
+    wrapper.style.setProperty("--affordable", String(share));
+    wrapper.toggleAttribute("data-unaffordable", share < 1);
     renderFieldError(
       id,
       blamed.includes(input)
