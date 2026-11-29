@@ -185,7 +185,7 @@ test("money and rates show their units with correct plurals", async ({
   ]);
   await expect(details).not.toContainText("Budget:");
   await expect(details).not.toContainText(/-0\b/);
-  await expect(page.locator("#report-pop-change")).toHaveCount(0);
+  await expect(page.locator("#report-pop-change")).toBeHidden();
   await expect(page.locator("#report-prep")).toBeHidden();
   await expect(page.locator("#report-technologies")).toBeHidden();
   await expect(page.locator("#report-upkeep")).toHaveText("-200 coins");

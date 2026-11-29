@@ -12,6 +12,7 @@ import { resourceHeader } from "./header.js";
 import {
   milestoneMessage,
   outcomeHeadline,
+  populationTransition,
   reportHeadline,
   surplusTerms,
 } from "./outcome.js";
@@ -778,6 +779,8 @@ function renderReport(result: TurnResult): void {
       : milestoneMessage(report.milestoneLevel),
   );
 
+  el<HTMLElement>("report-pop-row").hidden = !state.collapsed;
+  text("report-pop-change", populationTransition(report));
   const settled = report.settlementCostCoins ?? 0;
   costLine(
     "report-settlement",
