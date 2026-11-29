@@ -12,7 +12,6 @@ import { resourceHeader } from "./header.js";
 import {
   milestoneMessage,
   outcomeHeadline,
-  populationTransition,
   reportHeadline,
   surplusTerms,
 } from "./outcome.js";
@@ -43,6 +42,7 @@ import { chronicleRows, UNKNOWN } from "./chronicle.js";
 import {
   coinRate,
   coins,
+  cost,
   exactCoins,
   exactTons,
   formatCount,
@@ -109,6 +109,15 @@ const sound = new GameSound();
 
 function text(id: string, value: string): void {
   el<HTMLElement>(id).textContent = value;
+}
+
+/** Fill a cost cell and hide its row when nothing is spent, so the spending
+ * lists show only what this Year actually pays for; totals still count all. */
+function costLine(id: string, amount: number, value: string): void {
+  const cell = el<HTMLElement>(id);
+  cell.textContent = value;
+  const row = cell.parentElement;
+  if (row) row.hidden = formatCount(amount) === "0";
 }
 
 /** "600 t Surplus" or "200 t shortfall"; `format` spells out the amount. */
@@ -198,7 +207,6 @@ function renderPlan(state: GameState): void {
   const full = landIsFull(state);
   el<HTMLElement>("preparation-field").hidden = full;
   el<HTMLElement>("reclamation-field").hidden = !full;
-  el<HTMLElement>("plan-reclaim-cost-row").hidden = !full;
   text("plan-reclaim-arable", hectares(state.arableLandHectares));
   text("plan-reclaim-price", coinRate(reclamationPrice(state, CONFIG), "ha"));
   text(
@@ -311,13 +319,13 @@ function updatePlanPreview(state: GameState): void {
   const prepCost = costs.preparation;
   const technologyCost = costs.technologies;
   const totalCost = costs.total;
-  el<HTMLElement>("plan-seed-cost").textContent = coins(seedCost);
-  el<HTMLElement>("plan-fert-cost").textContent = coins(fertilizerCost);
-  el<HTMLElement>("plan-prep-cost").textContent = coins(prepCost);
-  el<HTMLElement>("plan-tech-cost").textContent = coins(technologyCost);
-  text("plan-settle-cost", coins(costs.settlement));
-  text("plan-reclaim-cost", coins(costs.reclamation));
-  text("plan-civic-cost", coins(costs.civic));
+  costLine("plan-seed-cost", seedCost, coins(seedCost));
+  costLine("plan-fert-cost", fertilizerCost, coins(fertilizerCost));
+  costLine("plan-prep-cost", prepCost, coins(prepCost));
+  costLine("plan-tech-cost", technologyCost, coins(technologyCost));
+  costLine("plan-settle-cost", costs.settlement, coins(costs.settlement));
+  costLine("plan-reclaim-cost", costs.reclamation, coins(costs.reclamation));
+  costLine("plan-civic-cost", costs.civic, coins(costs.civic));
   el<HTMLElement>("plan-total-cost").textContent = coins(totalCost);
 
   const remaining = state.budgetCoins - totalCost;
@@ -337,7 +345,7 @@ function updatePlanPreview(state: GameState): void {
   });
   renderCommitButton("confirm-btn", "confirm-label", resolve);
 
-  el<HTMLElement>("plan-upkeep-cost").textContent = coins(costs.upkeep);
+  costLine("plan-upkeep-cost", costs.upkeep, coins(costs.upkeep));
   el<HTMLElement>("budget-summary").classList.toggle(
     "over-budget",
     !costs.affordable,
@@ -770,38 +778,43 @@ function renderReport(result: TurnResult): void {
       : milestoneMessage(report.milestoneLevel),
   );
 
-  el<HTMLElement>("report-pop-change").textContent =
-    populationTransition(report);
   const settled = report.settlementCostCoins ?? 0;
-  text(
+  costLine(
     "report-settlement",
-    settled === 0
-      ? "—"
-      : report.famine === "none"
-        ? `-${coins(settled)} (${newcomers(report.settlersArrived ?? 0)})`
-        : `-${coins(settled)} (nobody came: Famine)`,
+    settled,
+    report.famine === "none"
+      ? `${cost(settled)} (${newcomers(report.settlersArrived ?? 0)})`
+      : `${cost(settled)} (nobody came: Famine)`,
   );
-  text("report-civic", `-${coins(report.civicUpkeepCoins ?? 0)}`);
+  const civic = report.civicUpkeepCoins ?? 0;
+  costLine("report-civic", civic, cost(civic));
   const reclaimed = report.reclamationCostCoins ?? 0;
-  text(
+  costLine(
     "report-reclamation",
-    reclaimed === 0
-      ? "—"
-      : `-${coins(reclaimed)} (${hectares(report.reclaimedHectares ?? 0)})`,
+    reclaimed,
+    `${cost(reclaimed)} (${hectares(report.reclaimedHectares ?? 0)})`,
   );
-
-  el<HTMLElement>("report-seeds").textContent =
-    `-${coins(report.seedCostCoins)}`;
-  el<HTMLElement>("report-fertilizer").textContent =
-    `-${coins(report.fertilizerCostCoins)}`;
-  el<HTMLElement>("report-prep").textContent =
-    `-${coins(report.landPrepCostCoins)}`;
-  el<HTMLElement>("report-upkeep").textContent =
-    `-${coins(report.storageUpkeepCoins)}`;
-  el<HTMLElement>("report-technologies").textContent =
-    report.technologiesPurchased.length > 0
-      ? `-${coins(report.technologyCostCoins)} (${report.technologiesPurchased.map((id) => TECHNOLOGY_NAMES[id]).join(", ")})`
-      : "—";
+  costLine("report-seeds", report.seedCostCoins, cost(report.seedCostCoins));
+  costLine(
+    "report-fertilizer",
+    report.fertilizerCostCoins,
+    cost(report.fertilizerCostCoins),
+  );
+  costLine(
+    "report-prep",
+    report.landPrepCostCoins,
+    cost(report.landPrepCostCoins),
+  );
+  costLine(
+    "report-upkeep",
+    report.storageUpkeepCoins,
+    cost(report.storageUpkeepCoins),
+  );
+  costLine(
+    "report-technologies",
+    report.technologyCostCoins,
+    `${cost(report.technologyCostCoins)} (${report.technologiesPurchased.map((id) => TECHNOLOGY_NAMES[id]).join(", ")})`,
+  );
   el<HTMLElement>("report-export").textContent =
     `${tons(report.exportTons)} for +${coins(report.exportIncomeCoins)}`;
   el<HTMLElement>("report-carryover").textContent = coins(

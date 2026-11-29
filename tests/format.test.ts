@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   coinRate,
   coins,
+  cost,
   exactCoins,
   exactTons,
   famineLabel,
@@ -20,6 +21,20 @@ describe("player-facing formatter", () => {
     expect(formatCount(1234.6)).toBe("1,235");
     expect(formatCount(-1500)).toBe("-1,500");
     expect(formatCount(0)).toBe("0");
+  });
+
+  it("never shows a negative zero", () => {
+    expect(formatCount(-0)).toBe("0");
+    expect(formatCount(-0.4)).toBe("0");
+    expect(coins(-0.4)).toBe("0 coins");
+    expect(tons(-0)).toBe("0 t");
+  });
+
+  it("writes a cost as a deduction, but nothing spent as 0 coins", () => {
+    expect(cost(800)).toBe("-800 coins");
+    expect(cost(1)).toBe("-1 coin");
+    expect(cost(0)).toBe("0 coins");
+    expect(cost(0.4)).toBe("0 coins");
   });
 
   it("signs changes, showing zero as +0", () => {

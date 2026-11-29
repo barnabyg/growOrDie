@@ -734,9 +734,6 @@ test("Collapse replaces planning and supports a confirmed restart without losing
   );
   await details.locator("summary").click();
   await expect(page.locator("#report-available")).toBeVisible();
-  await expect(page.locator("#report-pop-change")).toHaveText(
-    "1,000 → 0 (-1,000)",
-  );
   await page.locator("#collapse-restart-btn").click();
   await page.locator("#restart-confirm-btn").click();
   await expect(page.locator("#production")).toBeVisible();

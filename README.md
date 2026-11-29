@@ -131,7 +131,7 @@ the Population change beneath and a banner saying how far the population has
 grown since Year 1. Allocation states the Event once beneath it, and the other
 figures share one readable stat row. While planning, the Year report is a
 compact strip (headline, Famine outcome and Event)
-because the header already shows Population, Storage and Budget. Detailed accounting is under **Harvest, Event & Budget details**.
+because the header already shows Population, Storage and Budget. Detailed accounting is under **Harvest, Event & Budget details**, grouped as Food, Spending and Income above the next-Year Budget; costs the Year did not pay are left out, as they are in the plan's **Spending breakdown**.
 Earlier outcomes remain in the **Country chronicle**, a table of Year, Event,
 Harvest, Population change and Budget, newest first, with Famine Years labelled
 in text. Collapse replaces planning

@@ -3,7 +3,6 @@ import { CONFIG } from "../src/config.js";
 import {
   milestoneMessage,
   outcomeHeadline,
-  populationTransition,
   reportHeadline,
   surplusTerms,
 } from "../src/outcome.js";
@@ -82,35 +81,6 @@ describe("outcome headline", () => {
     expect(outcomeHeadline(report).lead).toBe(
       `${report.consumptionTons - report.availableFoodTons} t shortfall`,
     );
-  });
-});
-
-describe("Population change", () => {
-  it("shows start, end and signed change", () => {
-    expect(populationTransition(fed)).toBe("1,000 → 1,050 (+50)");
-    expect(
-      populationTransition({ populationStart: 1000, populationEnd: 880 }),
-    ).toBe("1,000 → 880 (-120)");
-    expect(
-      populationTransition({ populationStart: 1000, populationEnd: 1000 }),
-    ).toBe("1,000 → 1,000 (+0)");
-  });
-
-  it("names Settlement newcomers within the change", () => {
-    expect(
-      populationTransition({
-        populationStart: 1200,
-        populationEnd: 1290,
-        settlersArrived: 30,
-      }),
-    ).toBe("1,200 → 1,290 (+90, incl. 30 newcomers)");
-    expect(
-      populationTransition({
-        populationStart: 1000,
-        populationEnd: 1051,
-        settlersArrived: 1,
-      }),
-    ).toBe("1,000 → 1,051 (+51, incl. 1 newcomer)");
   });
 });
 

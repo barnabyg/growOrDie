@@ -993,6 +993,20 @@
         text-align: left;
         color: var(--muted);
       }
+      /* Year report details: Food, Spending and Income subheadings. */
+      .report th[scope="rowgroup"] {
+        padding: 0.75rem 0 0.25rem;
+        border-bottom: 1px solid var(--border);
+        color: var(--muted);
+        font-weight: 600;
+        text-align: left;
+      }
+      .report caption + tbody th[scope="rowgroup"] {
+        padding-top: 0.4rem;
+      }
+      .report tfoot {
+        font-weight: 600;
+      }
       .scenario-table td:last-child,
       .scenario-table th:last-child,
       .report td:last-child {
@@ -2873,74 +2887,87 @@
               <caption class="sr-only">
                 Detailed year accounting
               </caption>
-              <tr>
-                <td>Harvest</td>
-                <td id="report-harvest"></td>
-              </tr>
-              <tr>
-                <td>Consumption</td>
-                <td id="report-consumption"></td>
-              </tr>
-              <tr>
-                <td>Available food (harvest + opening storage)</td>
-                <td id="report-available"></td>
-              </tr>
-              <tr>
-                <td>Event</td>
-                <td id="report-event"></td>
-              </tr>
-              <tr>
-                <td>Population</td>
-                <td id="report-pop-change"></td>
-              </tr>
-              <tr>
-                <td>Budget: seeds</td>
-                <td id="report-seeds"></td>
-              </tr>
-              <tr>
-                <td>Budget: fertilizer</td>
-                <td id="report-fertilizer"></td>
-              </tr>
-              <tr>
-                <td>Budget: land preparation</td>
-                <td id="report-prep"></td>
-              </tr>
-              <tr>
-                <td>Budget: Land reclamation</td>
-                <td id="report-reclamation"></td>
-              </tr>
-              <tr>
-                <td>Budget: storage upkeep</td>
-                <td id="report-upkeep"></td>
-              </tr>
-              <tr>
-                <td>Budget: technologies</td>
-                <td id="report-technologies"></td>
-              </tr>
-              <tr>
-                <td>Budget: Settlement</td>
-                <td id="report-settlement"></td>
-              </tr>
-              <tr>
-                <td>Budget: Civic upkeep</td>
-                <td id="report-civic"></td>
-              </tr>
-              <tr>
-                <td>Exported (auto, at World price)</td>
-                <td id="report-export"></td>
-              </tr>
-              <tr>
-                <td>Budget: carry-over (unspent)</td>
-                <td id="report-carryover"></td>
-              </tr>
-              <tr>
-                <td>Budget: revenue (tax + exports)</td>
-                <td id="report-tax"></td>
-              </tr>
-              <tr>
-                <td>Next-year Budget</td>
-                <td id="report-new-budget"></td>
-              </tr>
+              <tbody>
+                <tr>
+                  <th scope="rowgroup" colspan="2">Food</th>
+                </tr>
+                <tr>
+                  <td>Harvest</td>
+                  <td id="report-harvest"></td>
+                </tr>
+                <tr>
+                  <td>Consumption</td>
+                  <td id="report-consumption"></td>
+                </tr>
+                <tr>
+                  <td>Available food (harvest + opening storage)</td>
+                  <td id="report-available"></td>
+                </tr>
+                <tr>
+                  <td>Event</td>
+                  <td id="report-event"></td>
+                </tr>
+              </tbody>
+              <tbody>
+                <tr>
+                  <th scope="rowgroup" colspan="2">Spending</th>
+                </tr>
+                <tr>
+                  <td>Seeds</td>
+                  <td id="report-seeds"></td>
+                </tr>
+                <tr>
+                  <td>Fertilizer</td>
+                  <td id="report-fertilizer"></td>
+                </tr>
+                <tr>
+                  <td>Land preparation</td>
+                  <td id="report-prep"></td>
+                </tr>
+                <tr>
+                  <td>Land reclamation</td>
+                  <td id="report-reclamation"></td>
+                </tr>
+                <tr>
+                  <td>Storage upkeep</td>
+                  <td id="report-upkeep"></td>
+                </tr>
+                <tr>
+                  <td>Technologies</td>
+                  <td id="report-technologies"></td>
+                </tr>
+                <tr>
+                  <td>Settlement</td>
+                  <td id="report-settlement"></td>
+                </tr>
+                <tr>
+                  <td>Civic upkeep</td>
+                  <td id="report-civic"></td>
+                </tr>
+              </tbody>
+              <tbody>
+                <tr>
+                  <th scope="rowgroup" colspan="2">Income</th>
+                </tr>
+                <tr>
+                  <td>Exported (auto, at World price)</td>
+                  <td id="report-export"></td>
+                </tr>
+                <tr>
+                  <td>Carry-over (unspent)</td>
+                  <td id="report-carryover"></td>
+                </tr>
+                <tr>
+                  <td>Revenue (tax + exports)</td>
+                  <td id="report-tax"></td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td>Next-year Budget</td>
+                  <td id="report-new-budget"></td>
+                </tr>
+              </tfoot>
             </table>
           </details>
         </section>
