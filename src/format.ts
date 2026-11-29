@@ -32,11 +32,16 @@ export function coins(n: number): string {
   return `${value} ${coinWord(value)}`;
 }
 
+/** Whether an amount shows as "0" once rounded to a whole number. */
+export function roundsToZero(n: number): boolean {
+  return Math.round(n) === 0;
+}
+
 /** Money spent, as a deduction, e.g. "-800 coins"; nothing spent is
  * "0 coins", never "-0 coins". */
 export function cost(n: number): string {
   const spent = coins(n);
-  return formatCount(n) === "0" ? spent : `-${spent}`;
+  return roundsToZero(n) ? spent : `-${spent}`;
 }
 
 /** Money keeping decimals, for configured prices, e.g. "1.5 coins". */

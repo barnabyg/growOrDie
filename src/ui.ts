@@ -52,6 +52,7 @@ import {
   newcomers,
   people,
   preparedLand,
+  roundsToZero,
   tons,
 } from "./format.js";
 import type {
@@ -118,7 +119,7 @@ function costLine(id: string, amount: number, value: string): void {
   const cell = el<HTMLElement>(id);
   cell.textContent = value;
   const row = cell.parentElement;
-  if (row) row.hidden = formatCount(amount) === "0";
+  if (row) row.hidden = roundsToZero(amount);
 }
 
 /** "600 t Surplus" or "200 t shortfall"; `format` spells out the amount. */
